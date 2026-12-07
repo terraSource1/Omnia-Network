@@ -1,0 +1,24 @@
+# HTTPS in front of Omnia: Caddy listens on 443 and forwards to Omnia on loopback.
+# Replace omnia.lan with the name (or IP) the LAN uses to reach this server.
+# See README.md in this folder before enabling it.
+
+omnia.lan {
+	# No public certificate on a LAN: Caddy's own CA. Install its root certificate
+	# on the client PCs (caddy trust, or the file under /var/lib/caddy/.local/share/caddy/pki).
+	tls internal
+
+	header Strict-Transport-Security "max-age=31536000"
+
+	reverse_proxy 127.0.0.1:8000 {
+		# Replace, never append: Omnia reads the LAST X-Forwarded-For entry, and only from the
+		# proxies listed in OMNIA_TRUSTED_PROXY (set OMNIA_TRUSTED_PROXY=127.0.0.1 in Omnia's .env
+		# or in omnia-gateway-loopback.conf). Without that setting Omnia ignores the header and every
+		# client looks like 127.0.0.1 (one login limit for everybody).
+		header_up X-Forwarded-For {remote_host}
+	}
+}
+
+# Plain HTTP only redirects to HTTPS.
+http://omnia.lan {
+	redir https://{host}{uri} permanent
+}

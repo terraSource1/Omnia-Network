@@ -1,0 +1,49 @@
+{
+ "value": [
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkInterfaces/web01-nic",
+   "name": "web01-nic",
+   "location": "westeurope",
+   "properties": {
+    "virtualMachine": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/RG-PROD/providers/Microsoft.Compute/virtualMachines/web01"
+    },
+    "networkSecurityGroup": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkSecurityGroups/web-nsg"
+    },
+    "ipConfigurations": [
+     {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkInterfaces/web01-nic/ipConfigurations/ipconfig1",
+      "properties": {
+       "privateIPAddress": "10.0.0.4",
+       "publicIPAddress": {
+        "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/publicIPAddresses/web01-ip"
+       },
+       "subnet": {
+        "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/virtualNetworks/vnet1/subnets/web"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkInterfaces/spare-nic",
+   "name": "spare-nic",
+   "location": "westeurope",
+   "properties": {
+    "ipConfigurations": [
+     {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkInterfaces/spare-nic/ipConfigurations/ipconfig1",
+      "properties": {
+       "privateIPAddress": "10.0.0.9",
+       "subnet": {
+        "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/virtualNetworks/vnet1/subnets/web"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

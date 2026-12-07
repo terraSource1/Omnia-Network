@@ -1,0 +1,222 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* "Omnia Shield" view (frontend/js/views/shield_*.js, session 12, virtual patching) */
+
+.sh-view {
+    padding: 20px;
+}
+
+.sh-header h2 {
+    margin: 0 0 4px 0;
+}
+
+.sh-muted {
+    color: var(--fg-slate-500);
+    font-size: 0.8rem;
+}
+
+.sh-banner {
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+.sh-banner-warn {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.sh-banner-info {
+    background: var(--bg-sky-100);
+    color: var(--fg-sky-800);
+}
+
+.sh-banner-ok {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.sh-panel {
+    margin: 14px 0;
+    padding: 14px 16px;
+}
+
+.sh-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sh-panel h3 {
+    margin: 0 0 6px 0;
+}
+
+.sh-table-wrap {
+    overflow-x: auto;
+}
+
+.sh-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+}
+
+.sh-table th,
+.sh-table td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    vertical-align: top;
+}
+
+.sh-row-selected {
+    background: var(--bg-slate-100);
+}
+
+.sh-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    margin: 0 2px 2px 0;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.sh-badge-kev {
+    background: var(--bg-red-900);
+    color: var(--fg-white);
+}
+
+.sh-badge-reach {
+    background: var(--bg-red-600);
+    color: var(--fg-white);
+}
+
+.sh-badge-ok {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.sh-badge-warn {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.sh-badge-unknown,
+.sh-st-none {
+    background: var(--bg-slate-100);
+    color: var(--fg-slate-600);
+}
+
+.sh-cvss-critical {
+    background: var(--bg-red-600);
+    color: var(--fg-white);
+}
+
+.sh-cvss-high {
+    background: var(--bg-orange-500);
+    color: var(--fg-white);
+}
+
+.sh-cvss-medium {
+    background: var(--bg-yellow-400);
+    color: var(--fg-yellow-950);
+}
+
+.sh-cvss-low {
+    background: var(--bg-slate-200);
+    color: var(--fg-slate-700);
+}
+
+.sh-st-proposed {
+    background: var(--bg-indigo-100);
+    color: var(--fg-indigo-800);
+}
+
+.sh-st-copied {
+    background: var(--bg-violet-100);
+    color: var(--fg-violet-800);
+}
+
+.sh-st-applied {
+    background: var(--bg-blue-900);
+    color: var(--fg-white);
+}
+
+/* recorded only: the traffic is NOT blocked */
+.sh-st-recorded {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+    border: 1px solid var(--ln-amber-500);
+}
+
+.sh-st-removed {
+    background: var(--bg-slate-200);
+    color: var(--fg-slate-600);
+    text-decoration: line-through;
+}
+
+.sh-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 760px;
+}
+
+.sh-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.85rem;
+}
+
+.sh-form textarea {
+    font-family: monospace;
+}
+
+.sh-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    margin: 6px 0;
+}
+
+.sh-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.sh-pack {
+    margin: 10px 0;
+}
+
+.sh-pack-head {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sh-rule {
+    background: var(--bg-slate-900);
+    color: var(--fg-slate-200);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 320px;
+    overflow: auto;
+}
+
+.sh-refs {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}

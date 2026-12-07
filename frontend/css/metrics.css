@@ -1,0 +1,198 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Omnia Monitoring: "Metrics" view (views/metrics_view.js, metrics_triggers.js, metrics_checks.js) */
+
+.metrics-view {
+    padding: 20px;
+}
+
+.metrics-header h2 {
+    margin: 0 0 4px;
+}
+
+.metrics-muted {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+.metrics-error {
+    color: var(--fg-red-600);
+    font-size: 0.88rem;
+}
+
+.metrics-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0;
+}
+
+.metrics-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.metrics-picker label,
+.metrics-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.metrics-picker select {
+    min-width: 200px;
+}
+
+.metrics-chart-box {
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 10px;
+    padding: 8px;
+}
+
+.metrics-canvas {
+    display: block;
+    width: 100%;
+    height: 320px;
+    color: var(--text-secondary);
+}
+
+.metrics-legend {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.metrics-legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+}
+
+.metrics-legend-name {
+    overflow-wrap: anywhere;
+}
+
+.metrics-legend-last {
+    color: var(--text-secondary);
+}
+
+.metrics-remove {
+    padding: 2px 8px;
+}
+
+/* same colours as Omnia.metricsChart.color(index) */
+.metrics-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 4px;
+    border-radius: 2px;
+}
+.metrics-swatch-0 { background: var(--bg-blue-600); }
+.metrics-swatch-1 { background: var(--bg-red-600); }
+.metrics-swatch-2 { background: var(--bg-green-600); }
+.metrics-swatch-3 { background: var(--bg-amber-600); }
+.metrics-swatch-4 { background: var(--bg-violet-600); }
+.metrics-swatch-5 { background: var(--bg-cyan-600); }
+.metrics-swatch-6 { background: var(--bg-pink-600); }
+.metrics-swatch-7 { background: var(--bg-gray-600); }
+
+.metrics-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin: 10px 0;
+}
+
+.metrics-table th,
+.metrics-table td {
+    text-align: left;
+    padding: 8px 6px;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.metrics-row-off {
+    opacity: 0.55;
+}
+
+.metrics-actions {
+    white-space: nowrap;
+}
+
+.metrics-actions .btn {
+    margin-left: 4px;
+}
+
+.metrics-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.metrics-badge-ok {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.metrics-badge-bad {
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+}
+
+.metrics-form-box {
+    margin-top: 14px;
+}
+
+.metrics-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 10px;
+}
+
+.metrics-form h3,
+.metrics-form .metrics-muted,
+.metrics-form-actions,
+.metrics-channels {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.metrics-channels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    border: none;
+    padding: 0;
+}
+
+.metrics-channels legend {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.metrics-form .metrics-check {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+.metrics-form-actions {
+    display: flex;
+    gap: 8px;
+}

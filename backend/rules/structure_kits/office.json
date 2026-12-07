@@ -1,0 +1,101 @@
+{
+ "id": "office",
+ "title": {
+  "it": "Ufficio",
+  "de": "Büro",
+  "en": "Office",
+  "fr": "Bureau",
+  "es": "Oficina"
+ },
+ "buildings": [
+  {
+   "name": {
+    "it": "Edificio principale",
+    "de": "Hauptgebäude",
+    "en": "Main building",
+    "fr": "Bâtiment principal",
+    "es": "Edificio principal"
+   },
+   "floors": [
+    {
+     "name": {
+      "it": "Piano terra",
+      "de": "Erdgeschoss",
+      "en": "Ground floor",
+      "fr": "Rez-de-chaussée",
+      "es": "Planta baja"
+     },
+     "level": 0,
+     "zones": [
+      {
+       "name": {
+        "it": "Reception",
+        "de": "Empfang",
+        "en": "Reception",
+        "fr": "Accueil",
+        "es": "Recepción"
+       }
+      },
+      {
+       "name": {
+        "it": "Sala riunioni",
+        "de": "Besprechungsraum",
+        "en": "Meeting room",
+        "fr": "Salle de réunion",
+        "es": "Sala de reuniones"
+       }
+      },
+      {
+       "name": {
+        "it": "Sala server",
+        "de": "Serverraum",
+        "en": "Server room",
+        "fr": "Salle serveurs",
+        "es": "Sala de servidores"
+       }
+      }
+     ]
+    },
+    {
+     "name": {
+      "it": "Primo piano",
+      "de": "Erstes Obergeschoss",
+      "en": "First floor",
+      "fr": "Premier étage",
+      "es": "Primera planta"
+     },
+     "level": 1,
+     "zones": [
+      {
+       "name": {
+        "it": "Open space",
+        "de": "Großraumbüro",
+        "en": "Open space",
+        "fr": "Open space",
+        "es": "Espacio abierto"
+       }
+      },
+      {
+       "name": {
+        "it": "Uffici",
+        "de": "Büros",
+        "en": "Offices",
+        "fr": "Bureaux",
+        "es": "Oficinas"
+       }
+      },
+      {
+       "name": {
+        "it": "Area stampa",
+        "de": "Druckbereich",
+        "en": "Printing area",
+        "fr": "Espace impression",
+        "es": "Zona de impresión"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

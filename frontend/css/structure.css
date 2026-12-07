@@ -1,0 +1,349 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Structure Monitor 2.0: tree navigation (structure_tree.js), editing (structure_tree_edit.js) and ready-made kits (structure_kit_wizard.js) */
+.structure-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 16px;
+}
+
+.structure-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.structure-title {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--fg-slate-900);
+}
+
+.structure-actions,
+.structkit-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.structure-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.structure-hint,
+.structure-node-meta {
+    color: var(--fg-slate-500);
+    font-size: 0.78rem;
+}
+
+.structure-error {
+    color: var(--fg-red-700);
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.structure-empty,
+.structure-empty-tree {
+    color: var(--fg-slate-500);
+    font-size: 0.84rem;
+}
+
+.structure-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.82rem;
+}
+
+.structure-breadcrumb li + li::before {
+    content: "›";
+    color: var(--fg-slate-400);
+    margin-right: 4px;
+}
+
+.structure-crumb {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--fg-sky-700);
+    cursor: pointer;
+    font: inherit;
+    text-decoration: underline;
+}
+
+.structure-crumb-current {
+    font-weight: 700;
+    color: var(--fg-slate-900);
+}
+
+.structure-summary,
+.structure-current {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.structure-current-name {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--fg-slate-900);
+}
+
+.structure-nodes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.structure-node {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 10px 12px;
+    background: var(--bg-white);
+    border: 1px solid var(--ln-slate-300);
+    border-left: 4px solid var(--ln-slate-400);
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+}
+
+.structure-node:hover,
+.structure-node:focus-visible {
+    background: var(--bg-slate-50);
+    outline: 2px solid var(--ln-sky-400);
+    outline-offset: 1px;
+}
+
+.structure-node-ok { border-left-color: var(--ln-green-600); }
+.structure-node-warning { border-left-color: var(--ln-amber-600); }
+.structure-node-critical { border-left-color: var(--ln-red-600); }
+
+.structure-node-level {
+    color: var(--fg-slate-500);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.structure-node-name {
+    color: var(--fg-slate-900);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.structure-node-counts {
+    color: var(--fg-slate-700);
+    font-size: 0.78rem;
+}
+
+.structure-status {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+}
+
+.structure-status-ok { background: var(--bg-green-100); color: var(--fg-green-800); border-color: var(--ln-green-300); }
+.structure-status-warning { background: var(--bg-amber-100); color: var(--fg-amber-800); border-color: var(--ln-amber-300); }
+.structure-status-critical { background: var(--bg-red-100); color: var(--fg-red-800); border-color: var(--ln-red-300); }
+.structure-status-unknown,
+.structure-status-empty { background: var(--bg-slate-100); color: var(--fg-slate-600); border-color: var(--ln-slate-300); }
+
+.structure-devices {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+}
+
+.structure-devices caption {
+    text-align: left;
+    font-weight: 700;
+    color: var(--fg-slate-900);
+    padding-bottom: 4px;
+}
+
+.structure-devices th,
+.structure-devices td {
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    text-align: left;
+}
+
+.structure-mono {
+    font-family: var(--font-mono, monospace);
+    color: var(--fg-sky-700);
+}
+
+.structure-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 6px;
+    background: var(--bg-slate-400);
+}
+
+.structure-dot-online { background: var(--bg-green-600); }
+.structure-dot-offline { background: var(--bg-red-600); }
+
+/* kit wizard */
+.structkit-wizard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.structkit-wizard h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--fg-slate-900);
+}
+
+.structkit-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 6px;
+    padding: 10px 12px;
+}
+
+.structkit-choices legend {
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: var(--fg-slate-900);
+}
+
+.structkit-choice {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.84rem;
+    cursor: pointer;
+}
+
+.structkit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--fg-slate-800);
+    max-width: 360px;
+}
+
+.structkit-field input,
+.structkit-field select {
+    padding: 5px 8px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 4px;
+    font-size: 0.84rem;
+}
+
+.structkit-plan,
+.structkit-plan ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.82rem;
+    line-height: 1.7;
+}
+
+.structkit-badge {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.structkit-badge-new { background: var(--bg-blue-100); color: var(--fg-blue-800); }
+.structkit-badge-kept { background: var(--bg-slate-100); color: var(--fg-slate-600); }
+
+/* tree editing (Administrators) */
+.structure-edit-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.structure-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 6px;
+    padding: 10px 12px;
+}
+
+.structure-edit-form h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--fg-slate-900);
+}
+
+.structure-edit-form p {
+    margin: 0;
+}
+
+.structure-picker-search {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.structure-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.structure-picker-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--ln-slate-100);
+    font-size: 0.84rem;
+}
+
+/* deleting a zone that holds devices: where they go (structure_tree_move.js) */
+.structure-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.structure-choice {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+}

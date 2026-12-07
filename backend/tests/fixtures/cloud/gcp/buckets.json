@@ -1,0 +1,32 @@
+{
+ "kind": "storage#buckets",
+ "items": [
+  {
+   "id": "omnia-public-assets",
+   "name": "omnia-public-assets",
+   "location": "EU",
+   "iamConfiguration": {
+    "publicAccessPrevention": "inherited",
+    "uniformBucketLevelAccess": {
+     "enabled": true
+    }
+   }
+  },
+  {
+   "id": "omnia-backups",
+   "name": "omnia-backups",
+   "location": "EUROPE-WEST1",
+   "iamConfiguration": {
+    "publicAccessPrevention": "enforced"
+   }
+  },
+  {
+   "id": "omnia-logs",
+   "name": "omnia-logs",
+   "location": "EU",
+   "iamConfiguration": {
+    "publicAccessPrevention": "inherited"
+   }
+  }
+ ]
+}

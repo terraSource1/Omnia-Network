@@ -1,0 +1,11 @@
+#!/bin/sh
+# Omnia agent .pkg: creates the private data folder. It never enrols, never loads the daemon and
+# never changes firewall or system settings. Enrolment is a separate step (docs/AGENT.md).
+set -e
+
+DATA="/Library/Application Support/Omnia Agent"
+install -d -m 0700 -o root -g wheel "$DATA"
+# an existing folder keeps its content (token, configuration, queue) but not looser access
+chown root:wheel "$DATA"
+chmod 0700 "$DATA"
+exit 0

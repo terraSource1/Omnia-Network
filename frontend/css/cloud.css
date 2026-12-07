@@ -1,0 +1,283 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* "Cloud" view: read-only check of the company's cloud accounts (frontend/js/views/cloud_*.js, session 16b).
+   Tables, severity badges and banners reuse the vuln-* classes of css/vuln.css. */
+
+.cloud-view {
+    padding: 14px 16px;
+}
+
+.cloud-view h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.15rem;
+}
+
+.cloud-view h3 {
+    margin: 0 0 10px 0;
+    font-size: 1rem;
+}
+
+.cloud-view h4 {
+    margin: 14px 0 6px 0;
+}
+
+.cloud-limits,
+.cloud-rules {
+    margin: 8px 0;
+    font-size: 0.84rem;
+}
+
+.cloud-limits ul,
+.cloud-rules ul {
+    margin: 6px 0;
+    padding-left: 20px;
+}
+
+.cloud-rules li {
+    margin-bottom: 6px;
+}
+
+.cloud-hint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+    padding: 8px 12px;
+    border-left: 4px solid var(--ln-sky-600);
+    background: var(--bg-sky-50);
+    border-radius: 4px;
+    font-size: 0.86rem;
+}
+
+.cloud-hint p {
+    margin: 0;
+    flex: 1 1 320px;
+}
+
+.cloud-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    margin: 12px 0;
+}
+
+.cloud-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.cloud-tab {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--fg-slate-600);
+}
+
+.cloud-tab-active {
+    color: var(--fg-slate-900);
+    border-bottom-color: var(--ln-sky-600);
+}
+
+.cloud-tab:focus-visible,
+.cloud-subtab:focus-visible {
+    outline: 2px solid var(--ln-sky-600);
+    outline-offset: 2px;
+}
+
+.cloud-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+    margin-bottom: 6px;
+}
+
+.cloud-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 8px 0;
+}
+
+.cloud-subtab {
+    border: 1px solid var(--ln-slate-300);
+    background: var(--bg-white);
+    border-radius: 999px;
+    padding: 4px 12px;
+    cursor: pointer;
+    font-size: 0.84rem;
+    color: var(--fg-slate-700);
+}
+
+.cloud-subtab-active {
+    background: var(--bg-sky-600);
+    border-color: var(--ln-sky-600);
+    color: var(--fg-white);
+}
+
+.cloud-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0 10px 0;
+}
+
+.cloud-toolbar-actions {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.cloud-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.cloud-provider,
+.cloud-badge,
+.cloud-status {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+    background: var(--bg-slate-100);
+    color: var(--fg-slate-700);
+}
+
+.cloud-provider-aws { background: var(--bg-orange-50); color: var(--fg-orange-800); }
+.cloud-provider-azure { background: var(--bg-blue-50); color: var(--fg-blue-700); }
+.cloud-provider-gcp { background: var(--bg-green-50); color: var(--fg-green-800); }
+.cloud-provider-hetzner { background: var(--bg-red-50); color: var(--fg-red-700); }
+
+.cloud-status-ok { background: var(--bg-green-100); color: var(--fg-green-800); }
+.cloud-status-partial { background: var(--bg-amber-100); color: var(--fg-amber-800); }
+.cloud-status-error { background: var(--bg-red-100); color: var(--fg-red-700); }
+.cloud-status-running { background: var(--bg-sky-100); color: var(--fg-sky-800); }
+
+.cloud-error-text {
+    margin-top: 2px;
+    font-size: 0.8rem;
+    color: var(--fg-red-700);
+}
+
+.cloud-count-bad {
+    color: var(--fg-red-700);
+    font-weight: 700;
+}
+
+.cloud-bad {
+    color: var(--fg-red-700);
+    font-weight: 700;
+}
+
+.cloud-good {
+    color: var(--fg-green-800);
+}
+
+.cloud-unknown {
+    color: var(--fg-amber-800);
+    font-style: italic;
+}
+
+.cloud-fw-rules,
+.cloud-detail {
+    margin: 2px 0;
+    padding-left: 16px;
+    font-size: 0.8rem;
+}
+
+.cloud-explain {
+    margin-top: 4px;
+    font-size: 0.82rem;
+}
+
+.cloud-explain p {
+    margin: 4px 0;
+}
+
+.cloud-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.cloud-form {
+    margin: 0 0 14px 0;
+    padding: 14px 16px;
+}
+
+.cloud-form-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(260px, 1fr);
+    gap: 18px;
+}
+
+@media (max-width: 860px) {
+    .cloud-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.cloud-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.cloud-field input,
+.cloud-field textarea {
+    font-weight: 400;
+    padding: 6px 8px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+    font-family: inherit;
+}
+
+.cloud-field small {
+    font-weight: 400;
+}
+
+.cloud-secret-area {
+    font-family: var(--font-mono, monospace);
+    resize: vertical;
+}
+
+.cloud-guide {
+    font-size: 0.84rem;
+    background: var(--bg-slate-50);
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+    padding: 10px 14px;
+}
+
+.cloud-guide h4 {
+    margin-top: 0;
+}
+
+.cloud-guide ol {
+    padding-left: 20px;
+}
+
+.cloud-provider-list,
+.cloud-form-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}

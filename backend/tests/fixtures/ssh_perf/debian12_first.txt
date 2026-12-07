@@ -1,0 +1,38 @@
+#omnia-file loadavg
+0.42 0.36 0.30 1/312 48211
+#omnia-file uptime
+86400.50 690000.10
+#omnia-file meminfo
+MemTotal:        4028232 kB
+MemFree:          512344 kB
+MemAvailable:    3021174 kB
+Buffers:          120332 kB
+Cached:          2100120 kB
+SwapCached:            0 kB
+SwapTotal:       1048572 kB
+SwapFree:        1048572 kB
+#omnia-file net/dev
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo: 2077914    4659    0    0    0     0          0         0  2077914    4659    0    0    0     0       0          0
+  ens18: 1000000000  985987    0    0    0     0          0     18468 500000000  396082    0    0    0     0       0          0
+docker0: 7000000    1200    0    0    0     0          0         0  9000000    1300    0    0    0     0       0          0
+veth1a2b3c: 7000000    1200    0    0    0     0          0         0  9000000    1300    0    0    0     0       0          0
+#omnia-file diskstats
+   7       0 loop0 120 0 2400 10 0 0 0 0 0 20 10 0 0 0 0 0 0
+   8       0 sda 641621 288906 24390294 128577 227258 1053031 33927098 9668720 0 161238 9820354 0 0 0 0 7313 23056
+   8       1 sda1 225 21 13350 46 2 0 2 7 0 44 53 0 0 0 0 0 0
+   8       2 sda2 641301 288885 24373208 128490 227256 1053031 33927096 9668712 0 176179 9797203 0 0 0 0 0 0
+ 253       0 dm-0 600000 0 24000000 120000 1200000 0 33000000 9000000 0 170000 9100000 0 0 0 0 0 0
+#omnia-file stat
+cpu  243279 269179 74863 1298976 37264 0 3602 0 0 0
+#omnia-df
+Filesystem     1024-blocks      Used Available Capacity Mounted on
+udev               1990000         0   1990000       0% /dev
+tmpfs               402824      1032    401792       1% /run
+/dev/sda2         30832548  12000000  17241000      42% /
+tmpfs              2014116         0   2014116       0% /dev/shm
+/dev/sda1           523248      6288    516960       2% /boot/efi
+/dev/sdb1        103081248  92000000   5839000      95% /var/lib/backup data
+/dev/loop0           56832     56832         0     100% /snap/core20/2318
+overlay           30832548  12000000  17241000      42% /var/lib/docker/overlay2/abc/merged

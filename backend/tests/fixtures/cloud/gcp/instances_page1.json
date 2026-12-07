@@ -1,0 +1,55 @@
+{
+ "kind": "compute#instanceAggregatedList",
+ "items": {
+  "zones/europe-west1-b": {
+   "instances": [
+    {
+     "id": "1001",
+     "name": "web-1",
+     "zone": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/zones/europe-west1-b",
+     "status": "RUNNING",
+     "machineType": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/zones/europe-west1-b/machineTypes/e2-small",
+     "selfLink": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/zones/europe-west1-b/instances/web-1",
+     "tags": {
+      "items": [
+       "web"
+      ]
+     },
+     "networkInterfaces": [
+      {
+       "network": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/global/networks/default",
+       "networkIP": "10.132.0.2",
+       "accessConfigs": [
+        {
+         "type": "ONE_TO_ONE_NAT",
+         "natIP": "34.1.2.3"
+        }
+       ]
+      }
+     ],
+     "serviceAccounts": [
+      {
+       "email": "web@omnia-test-project.iam.gserviceaccount.com"
+      }
+     ],
+     "disks": [
+      {
+       "boot": true,
+       "source": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/zones/europe-west1-b/disks/web-1",
+       "licenses": [
+        "https://www.googleapis.com/compute/v1/projects/debian-cloud/global/licenses/debian-12-bookworm"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "zones/us-central1-a": {
+   "warning": {
+    "code": "NO_RESULTS_ON_PAGE",
+    "message": "There are no results for scope 'zones/us-central1-a' on this page."
+   }
+  }
+ },
+ "nextPageToken": "page/2+="
+}

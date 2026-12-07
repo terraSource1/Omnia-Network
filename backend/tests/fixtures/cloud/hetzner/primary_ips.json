@@ -1,0 +1,7 @@
+{
+  "primary_ips": [
+    { "id": 501, "name": "primary_ip-501", "ip": "203.0.113.10", "type": "ipv4", "assignee_id": 42, "assignee_type": "server", "auto_delete": true, "blocked": false, "datacenter": { "id": 4, "name": "fsn1-dc14", "location": { "id": 1, "name": "fsn1" } } },
+    { "id": 504, "name": "spare-ip", "ip": "203.0.113.99", "type": "ipv4", "assignee_id": null, "assignee_type": "server", "auto_delete": false, "blocked": false, "datacenter": { "id": 4, "name": "fsn1-dc14", "location": { "id": 1, "name": "fsn1" } } }
+  ],
+  "meta": { "pagination": { "page": 1, "per_page": 50, "previous_page": null, "next_page": null, "last_page": 1, "total_entries": 2 } }
+}

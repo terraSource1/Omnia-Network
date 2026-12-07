@@ -1,0 +1,15 @@
+base-files	12ubuntu4.6
+curl	7.81.0-1ubuntu1.18
+haproxy	2.4.24-0ubuntu0.22.04.1
+libc6	2.35-0ubuntu3.8
+libssl3	3.0.2-0ubuntu1.15
+mysql-server-8.0	8.0.39-0ubuntu0.22.04.1
+nginx	1.18.0-6ubuntu14.4
+nginx-core	1.18.0-6ubuntu14.4
+openssh-server	1:8.9p1-3ubuntu0.10
+openssl	3.0.2-0ubuntu1.15
+php8.1-common	8.1.2-1ubuntu2.19
+redis-server	5:6.0.16-1ubuntu1
+snapd	2.63+22.04ubuntu0.1
+vim-common	2:8.2.3995-1ubuntu2.17
+xz-utils	5.2.5-2ubuntu1

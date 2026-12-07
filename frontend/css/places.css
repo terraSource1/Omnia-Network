@@ -1,0 +1,62 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Places and rooms (session 4p): places_view.js, places_edit.js, places_assign.js, places_home.js */
+.places-page { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+.places-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--ln-slate-300); padding-bottom: 12px; }
+.places-title { margin: 0; font-size: 1.35rem; color: var(--fg-slate-900); font-weight: 700; }
+.places-summary { margin: 2px 0 0; color: var(--fg-slate-500); font-size: 0.84rem; }
+.places-actions, .places-tools, .places-form-actions, .places-assign-tools, .places-filters { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-end; }
+.places-more { position: relative; }
+.places-more > summary { list-style: none; cursor: pointer; }
+.places-more-menu { position: absolute; right: 0; z-index: 5; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--bg-white); border: 1px solid var(--ln-slate-300); border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
+.places-hint { color: var(--fg-slate-500); font-size: 0.78rem; margin: 0; }
+.places-error { color: var(--fg-red-700); font-size: 0.84rem; font-weight: 600; }
+.places-mono { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; }
+.places-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; background: var(--bg-yellow-100); border: 1px solid var(--ln-yellow-400); border-radius: 6px; color: var(--fg-yellow-900); }
+.places-filter { border: 1px solid var(--ln-slate-300); background: var(--bg-white); border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 0.82rem; }
+.places-filter[aria-pressed="true"] { background: var(--bg-slate-900); color: var(--fg-white); border-color: var(--ln-slate-900); }
+.places-filter-field, .places-field { display: flex; flex-direction: column; gap: 2px; font-size: 0.78rem; color: var(--fg-slate-600); }
+.places-field input, .places-field select, .places-filter-field input, .places-filter-field select, .places-select { padding: 5px 8px; border: 1px solid var(--ln-slate-300); border-radius: 4px; font-size: 0.85rem; }
+.places-card { background: var(--bg-white); border: 1px solid var(--ln-slate-300); border-left-width: 6px; border-radius: 6px; padding: 0; }
+.places-card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; cursor: pointer; }
+.places-card-name { font-size: 1.05rem; font-weight: 700; color: var(--fg-slate-900); }
+.places-card-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.places-card-dashed { border-style: dashed; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.places-status-ok { border-left-color: var(--ln-green-600); }
+.places-status-warning { border-left-color: var(--ln-yellow-500); }
+.places-status-critical { border-left-color: var(--ln-red-600); }
+.places-status-unknown, .places-status-empty { border-left-color: var(--ln-slate-400); }
+.places-status { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.places-status.places-status-ok { color: var(--fg-green-700); }
+.places-status.places-status-warning { color: var(--fg-yellow-700); }
+.places-status.places-status-critical { color: var(--fg-red-700); }
+.places-status.places-status-unknown, .places-status.places-status-empty { color: var(--fg-slate-500); }
+.places-group { display: flex; flex-direction: column; gap: 8px; }
+.places-group-label { margin: 6px 0 0; font-size: 0.8rem; color: var(--fg-slate-600); text-transform: uppercase; letter-spacing: 0.04em; }
+.places-room, .places-home-room { border: 1px solid var(--ln-slate-200); border-left-width: 4px; border-radius: 6px; padding: 8px 10px; background: var(--bg-slate-50); }
+.places-room-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.places-room-name { margin: 0; font-size: 0.95rem; }
+.places-chip { font-size: 0.74rem; background: var(--bg-sky-100); color: var(--fg-sky-800); border-radius: 999px; padding: 1px 8px; }
+.places-count { font-weight: 700; color: var(--fg-slate-700); }
+.places-devices { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.places-device { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; }
+.places-device[draggable="true"] { cursor: grab; }
+.places-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.places-dot-online { background: var(--bg-green-600); }
+.places-dot-offline { background: var(--bg-red-600); }
+.places-dot-unknown { background: var(--bg-slate-400); }
+.places-link { background: none; border: 0; color: var(--fg-sky-700); cursor: pointer; padding: 2px 0; text-decoration: underline; font-size: 0.8rem; }
+.places-menu { position: relative; margin-left: auto; }
+.places-menu > summary { list-style: none; cursor: pointer; padding: 0 8px; font-weight: 700; }
+.places-menu-list { position: absolute; right: 0; z-index: 5; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--bg-white); border: 1px solid var(--ln-slate-300); border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
+.places-form, .places-assign, .places-departments { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--ln-slate-300); border-radius: 6px; background: var(--bg-white); }
+.places-form h3, .places-assign h2, .places-departments h2 { margin: 0; font-size: 1rem; }
+.places-form-more > summary { cursor: pointer; color: var(--fg-slate-600); font-size: 0.82rem; }
+.places-choices { border: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.places-suggest { display: inline-flex; gap: 6px; align-items: center; font-size: 0.8rem; color: var(--fg-sky-800); }
+.places-add { border: 2px dashed var(--ln-slate-300); background: transparent; border-radius: 6px; padding: 10px; cursor: pointer; color: var(--fg-slate-600); font-weight: 600; }
+.places-home { display: flex; flex-direction: column; gap: 10px; }
+.places-home-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+@media (max-width: 600px) { .places-head { align-items: stretch; } .places-device { align-items: flex-start; } }
+table.structkit-plan { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+table.structkit-plan th, table.structkit-plan td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--ln-slate-200); }

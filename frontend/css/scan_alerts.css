@@ -1,0 +1,24 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Malware scanner: notice of the threats a scan recorded in the threat list */
+.scan-alerts-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 10px 0;
+    padding: 8px 12px;
+    border: 1px solid var(--ln-red-300);
+    border-radius: 6px;
+    background: var(--bg-white);
+    color: var(--fg-red-900);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.scan-alerts-notice .scan-alerts-link {
+    font-size: 0.76rem;
+    padding: 4px 10px;
+    white-space: nowrap;
+}

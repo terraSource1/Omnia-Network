@@ -1,0 +1,59 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Sensitive networks: the list in the scanner view (js/views/sensitive_networks.js) */
+.sens-net {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sens-net-kinds {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.8rem;
+    color: var(--fg-slate-700);
+}
+
+.sens-net-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+}
+
+.sens-net-table th {
+    text-align: left;
+    font-weight: 700;
+    color: var(--fg-slate-600);
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--ln-slate-200);
+}
+
+.sens-net-table td {
+    padding: 4px 6px;
+    vertical-align: middle;
+}
+
+.sens-net-input {
+    width: 100%;
+    min-width: 150px;
+    font-family: var(--font-mono);
+}
+
+.sens-net-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.sens-net-never {
+    color: var(--fg-slate-500);
+}
+
+/* "My menu" opened from the user menu of the top bar (js/views/settings_my_menu.js) */
+.my-menu-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+}

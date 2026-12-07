@@ -1,0 +1,8 @@
+# Security contact of the Omnia project (RFC 9116).
+# Omnia is open source software (AGPL-3.0-only); this file ships with every installation and names
+# the project that makes the software, not the organisation that runs this installation.
+# Report vulnerabilities privately: see SECURITY.md in the Omnia repository.
+# The contact address below is a placeholder until the first public release.
+Contact: mailto:security@<to be set at release>
+Expires: 2027-11-01T00:00:00.000Z
+Preferred-Languages: en, it, de

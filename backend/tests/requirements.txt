@@ -1,0 +1,5 @@
+# Python side of the test suite (backend/tests/test_rust_*.py): it drives the Rust binary and replays recorded answers of the old backend
+pytest==9.1.1
+requests==2.34.2
+websockets==17.3
+cryptography==50.0.2

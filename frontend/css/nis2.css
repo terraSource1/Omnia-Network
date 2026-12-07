@@ -1,0 +1,109 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* "NIS2 incidents" view (frontend/js/views/nis2_*.js): list, countdown, wizard, drafts */
+
+.nis2-countdown {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.nis2-countdown-ok {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.nis2-countdown-soon {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.nis2-countdown-late {
+    background: var(--bg-red-100);
+    color: var(--fg-red-700);
+}
+
+.nis2-countdown-sent {
+    background: var(--bg-sky-100);
+    color: var(--fg-sky-800);
+}
+
+.nis2-stages {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.nis2-stage {
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.nis2-stage h4,
+.nis2-facts h4 {
+    margin: 0 0 6px;
+}
+
+.nis2-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.nis2-field textarea,
+.nis2-text textarea {
+    width: 100%;
+    font-family: inherit;
+}
+
+.nis2-edited {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--fg-amber-800);
+}
+
+.nis2-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.nis2-facts ul {
+    margin: 0 0 12px;
+    padding-left: 20px;
+    word-break: break-word;
+}
+
+.nis2-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.nis2-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nis2-threat-pick {
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+    padding: 6px;
+}
+
+.nis2-threat-pick label {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    align-items: baseline;
+}

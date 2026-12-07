@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Threat-intel sources line in the diagnostics modal (navigation_diagnostics.js) */
+.threat-feeds-sources {
+    font-size: 0.74rem;
+    color: var(--fg-slate-600);
+    margin-bottom: 10px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}

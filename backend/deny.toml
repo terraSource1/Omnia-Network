@@ -1,0 +1,106 @@
+# cargo-deny configuration for the Omnia backend (and, by copy, the agent crate).
+# Run from backend/:  cargo deny check
+# Omnia is AGPL-3.0-only. Every dependency must carry a licence that can be combined with it
+# and that does not stop a later relicensing under the CLA: only permissive licences and the
+# file-level copyleft MPL-2.0 are allowed. Anything not listed below is refused, including an
+# unknown or missing licence and the strong copyleft family (GPL, LGPL, AGPL, SSPL, EUPL).
+
+[graph]
+# Empty: check the dependencies of every target (Linux, Windows, macOS), as the release
+# ships for all of them.
+targets = []
+all-features = false
+no-default-features = false
+
+[output]
+feature-depth = 1
+
+[advisories]
+# RustSec advisory database. A vulnerable crate fails the check; an exception goes in
+# `ignore` with its id and the reason it does not affect Omnia. Review this list at every
+# dependency update: drop an entry as soon as the patched version is in Cargo.lock.
+ignore = [
+    # Bundled SQLite < 3.54 can return stale page-cache memory when it opens a database together
+    # with a crafted sibling `-wal` file. Omnia opens only its own database; a restored backup
+    # (Admin only) is copied from the zip's single `.db` entry, never with a `-wal` file.
+    # Fixed in libsqlite3-sys 0.39, which sqlx 0.8 does not accept yet.
+    { id = "RUSTSEC-2026-0459", reason = "no untrusted -wal file is ever opened; needs a sqlx major update" },
+    # quick-xml 0.36: quadratic duplicate-attribute check and unbounded NsReader namespaces.
+    # Omnia's only attributes() call (threat_news/parse.rs) turns the check off, NsReader is not
+    # used, and typst's citationberg parses only typst's own bundled CSL data. Fixed in 0.41.
+    { id = "RUSTSEC-2026-0194", reason = "duplicate check disabled where Omnia parses untrusted XML" },
+    { id = "RUSTSEC-2026-0195", reason = "NsReader is not used" },
+    # rsa (Marvin attack) is a timing leak of private-key operations. It comes in through yara-x,
+    # which only verifies Authenticode signatures with public keys. No stable fixed release
+    # (0.10.0 final) exists yet.
+    { id = "RUSTSEC-2023-0071", reason = "only public-key verification in yara-x; no private key" },
+    # zip: ZipArchive::extract / ZipStreamReader::extract keep SUID bits, follow symlinks and
+    # abort on huge symlink entries. Omnia never calls them: the update unpacker
+    # (updates/apply/package.rs) refuses symlinks and special files and writes every entry
+    # itself with fixed permissions; the backup restore copies one `.db` entry. Fixed in zip 9.
+    { id = "RUSTSEC-2026-0367", reason = "zip extract() APIs are not used" },
+    { id = "RUSTSEC-2026-0368", reason = "zip extract() APIs are not used" },
+    { id = "RUSTSEC-2026-0369", reason = "zip extract() APIs are not used" },
+    { id = "RUSTSEC-2026-0429", reason = "zip extract() APIs are not used" },
+]
+unmaintained = "workspace"
+yanked = "deny"
+
+[licenses]
+# Permissive licences (and MPL-2.0) compatible with AGPL-3.0-only.
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-1-Clause",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    # Data licence of the Mozilla CA root list in webpki-roots: permissive, attribution only.
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    # File-level copyleft: compatible with the GNU licences (MPL-2.0 section 3.3); the
+    # modified files, if any, stay under MPL-2.0. Omnia does not modify them.
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.8
+# The same allow-list serves the backend and the agent crate; an entry one of them does not need
+# is not an error.
+unused-allowed-license = "allow"
+# Omnia's own crates carry Omnia's licence. They are the only AGPL code allowed.
+exceptions = [
+    { crate = "omnia_backend_rust", allow = ["AGPL-3.0-only"] },
+    { crate = "file_inspect", allow = ["AGPL-3.0-only"] },
+]
+
+[licenses.private]
+ignore = false
+registries = []
+
+[bans]
+# Duplicate versions are common in a dependency tree this size: reported, not fatal.
+multiple-versions = "warn"
+# A `*` version requirement would make the build depend on whatever is newest.
+wildcards = "deny"
+allow-wildcard-paths = true
+highlight = "all"
+workspace-default-features = "allow"
+external-default-features = "allow"
+allow = []
+deny = [
+    # OpenSSL is not used: TLS goes through rustls. Keep it out of the tree.
+    { crate = "openssl-sys", reason = "TLS uses rustls; no system OpenSSL" },
+]
+skip = []
+skip-tree = []
+
+[sources]
+# Only crates.io; no git or private registry dependency.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

@@ -1,0 +1,12 @@
+{
+  "name": "omnia-network",
+  "version": "1.0.0",
+  "description": "Omnia Network Enterprise - Industrial Intranet Application",
+  "scripts": {
+    "check:limits": "node verify_js_file_limits.js",
+    "test:syntax": "node verify_js_file_limits.js"
+  },
+  "author": "Omnia Core Engineering",
+  "license": "AGPL-3.0-only",
+  "private": true
+}

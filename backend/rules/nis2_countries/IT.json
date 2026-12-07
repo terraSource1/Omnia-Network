@@ -1,0 +1,83 @@
+{
+  "country": "IT",
+  "name": { "it": "Italia", "de": "Italien", "en": "Italy", "fr": "Italie", "es": "Italia" },
+  "law": "D.Lgs. 4 settembre 2024, n. 138, art. 25 (recepimento della direttiva (UE) 2022/2555, art. 23)",
+  "authority": {
+    "name": "CSIRT Italia (Agenzia per la Cybersicurezza Nazionale)",
+    "portal_url": "https://www.csirt.gov.it/segnalazione",
+    "verified": true
+  },
+  "awareness": {
+    "rule": "Deadlines run from when the entity became aware of the significant incident: per ACN, from when it holds objective evidence of one of the significant-incident cases, even after only a summary analysis.",
+    "verified": true
+  },
+  "stages": [
+    {
+      "id": "early_warning",
+      "local_name": "Pre-notifica",
+      "deadline_hours": 24,
+      "from": "awareness",
+      "law_ref": "D.Lgs. 138/2024, art. 25, comma 5, lett. a)",
+      "contents": ["suspected_malicious", "cross_border"],
+      "verified": true
+    },
+    {
+      "id": "notification",
+      "local_name": "Notifica",
+      "deadline_hours": 72,
+      "from": "awareness",
+      "law_ref": "D.Lgs. 138/2024, art. 25, comma 5, lett. b)",
+      "contents": ["update_early_warning", "initial_assessment", "severity_impact", "indicators_of_compromise"],
+      "verified": true,
+      "note": "The decree counts 72 hours from awareness of the significant incident; the ACN FAQ words it as 72 hours 'following the pre-notification'. Omnia counts from awareness, the earlier and legally stated deadline."
+    },
+    {
+      "id": "final_report",
+      "local_name": "Relazione finale",
+      "deadline_months": 1,
+      "from": "notification_sent",
+      "law_ref": "D.Lgs. 138/2024, art. 25, comma 5, lett. d)",
+      "contents": ["detailed_description", "threat_or_root_cause", "mitigation_measures", "cross_border_impact"],
+      "verified": true
+    }
+  ],
+  "other_reports": [
+    {
+      "id": "intermediate_report",
+      "local_name": "Relazione intermedia",
+      "when": "on_request",
+      "law_ref": "D.Lgs. 138/2024, art. 25, comma 5, lett. c)",
+      "verified": true
+    },
+    {
+      "id": "progress_report",
+      "local_name": "Relazione mensile sui progressi",
+      "when": "monthly_while_ongoing",
+      "note": "If the incident is still ongoing when the final report is due: a monthly progress report, then the final report within one month of the end of the incident handling.",
+      "law_ref": "D.Lgs. 138/2024, art. 25, comma 5, lett. e)",
+      "verified": true
+    }
+  ],
+  "significant_incident_cases": [
+    { "code": "IS-1", "applies_to": ["important", "essential"], "summary": "Evidence of loss of confidentiality, towards the outside, of digital data the entity owns or controls (even partially).", "verified": true },
+    { "code": "IS-2", "applies_to": ["important", "essential"], "summary": "Evidence of loss of integrity, with external impact, of digital data the entity owns or controls (even partially).", "verified": true },
+    { "code": "IS-3", "applies_to": ["important", "essential"], "summary": "Evidence of a breach of the expected service levels of its services or activities, as set under measure DE.CM-01.", "verified": true },
+    { "code": "IS-4", "applies_to": ["essential"], "summary": "Evidence of unauthorised access, or access abusing granted privileges, to digital data the entity owns or controls (even partially), also based on the DE.CM-01 parameters.", "verified": true }
+  ],
+  "applies_from": {
+    "text": "Determinazione ACN 379907 of 19 December 2025 applies from 15 January 2026; each entity's notification obligation starts nine months after it received notice of its inclusion in the national NIS list (entities first listed in 2026: from 1 January 2027, per the ACN FAQ).",
+    "verified": true
+  },
+  "notes": "Omnia never sends anything to CSIRT Italia: the company submits each report itself through the channel above. A notification can never be undone by Omnia; mark each stage as sent after submitting it.",
+  "sources": [
+    { "title": "D.Lgs. 4 settembre 2024, n. 138, art. 25 (Normattiva)", "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2024;138~art25" },
+    { "title": "Directive (EU) 2022/2555, art. 23 (EUR-Lex)", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555" },
+    { "title": "ACN - FAQ NIS: misure di sicurezza e notifica di incidenti", "url": "https://www.acn.gov.it/portale/en/faq/nis/misure-di-sicurezza-e-notifica-di-incidenti" },
+    { "title": "ACN - Modalità e specifiche di base (Determinazione 379907/2025)", "url": "https://www.acn.gov.it/portale/en/nis/modalita-specifiche-base" },
+    { "title": "ACN - Determinazione 379907/2025", "url": "https://www.acn.gov.it/portale/documents/d/guest/detacn_obblighi_2511-v3_signed" },
+    { "title": "ACN - Allegato 3, incidenti significativi di base (soggetti importanti)", "url": "https://www.acn.gov.it/portale/documents/d/guest/allegato-3-v2" },
+    { "title": "ACN - Allegato 4, incidenti significativi di base (soggetti essenziali)", "url": "https://www.acn.gov.it/portale/documents/d/guest/allegato-4-v2" },
+    { "title": "CSIRT Italia - Segnalazione di un incidente", "url": "https://www.csirt.gov.it/segnalazione" }
+  ],
+  "checked_at": "2026-11-05"
+}

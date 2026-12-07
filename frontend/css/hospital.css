@@ -1,0 +1,370 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Hospital structure (session 19b, part A): the template wizard (hospital_wizard.js) and the Monitor
+   Struttura grouped by area -> department -> room (hospital_structure.js); a device found by a scan
+   is sorted in the "New hardware" window (css/hardware_triage.css); the sensitive networks have
+   css/sensitive_networks.css */
+
+/* ---- wizard ---- */
+.hosp-wizard {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.hosp-wizard-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--ln-slate-300);
+    padding-bottom: 10px;
+}
+
+.hosp-wizard-title {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--fg-slate-900);
+}
+
+.hosp-hint {
+    margin: 0;
+    color: var(--fg-slate-500);
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+.hosp-quick {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px;
+}
+
+.hosp-quick-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 8px 10px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 8px;
+    background: var(--bg-white);
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    color: var(--fg-slate-900);
+}
+
+.hosp-quick-btn.is-active {
+    border-color: var(--ln-sky-600);
+    background: var(--bg-sky-50);
+    box-shadow: 0 0 0 1px var(--ln-sky-600) inset;
+}
+
+.hosp-quick-label {
+    font-weight: 700;
+    font-size: 0.88rem;
+}
+
+.hosp-quick-desc {
+    font-size: 0.74rem;
+    color: var(--fg-slate-500);
+}
+
+.hosp-areas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    max-height: 48vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.hosp-area {
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin: 0;
+    background: var(--bg-slate-50);
+}
+
+.hosp-area-legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: var(--fg-slate-900);
+    padding: 0 4px;
+}
+
+.hosp-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--fg-slate-700);
+    padding: 3px 0;
+    cursor: pointer;
+}
+
+.hosp-check-rooms {
+    color: var(--fg-slate-400);
+    font-size: 0.72rem;
+}
+
+.hosp-summary {
+    font-weight: 700;
+    color: var(--fg-slate-900);
+    font-size: 0.86rem;
+}
+
+.hosp-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 1px solid var(--ln-slate-200);
+    padding-top: 10px;
+}
+
+.hosp-footer-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.hosp-result {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+.hosp-result-item {
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    background: var(--bg-slate-50);
+}
+
+.hosp-result-value {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--fg-slate-900);
+}
+
+.hosp-error {
+    color: var(--fg-red-700);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.hosp-ok {
+    color: var(--fg-emerald-700);
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+/* ---- Monitor Struttura grouped by area ---- */
+.hosp-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.hosp-group-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px 0;
+    font-size: 0.95rem;
+    color: var(--fg-slate-700);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.hosp-group-count {
+    font-size: 0.74rem;
+    color: var(--fg-slate-400);
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.hosp-dept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 12px;
+}
+
+.hosp-dept {
+    display: flex;
+    flex-direction: column;
+}
+
+.hosp-dept.is-open {
+    grid-column: 1 / -1;
+}
+
+.hosp-dept-head {
+    background: var(--bg-slate-50);
+}
+
+.hosp-dept-title {
+    font-size: 0.95rem;
+}
+
+.hosp-dept-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.hosp-dept-meta {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    color: var(--fg-slate-500);
+    border-bottom: 1px solid var(--ln-slate-200);
+}
+
+.hosp-dept-devices {
+    padding: 8px 12px;
+    flex: 1;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.hosp-device {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px dotted var(--ln-slate-200);
+    font-size: 0.8rem;
+}
+
+.hosp-device-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.hosp-device-type {
+    font-size: 0.7rem;
+    color: var(--fg-slate-500);
+}
+
+.hosp-device-ip {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg-sky-600);
+}
+
+.hosp-device-move {
+    font-size: 0.72rem;
+    max-width: 150px;
+}
+
+.hosp-empty {
+    font-size: 0.78rem;
+    color: var(--fg-slate-400);
+    text-align: center;
+    padding: 10px;
+}
+
+.hosp-rooms-toggle {
+    margin: 6px 12px 10px 12px;
+    align-self: flex-start;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.hosp-rooms {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 12px 12px 12px;
+}
+
+.hosp-room-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px;
+}
+
+.hosp-room {
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: var(--bg-white);
+}
+
+.hosp-room.is-unassigned {
+    border-style: dashed;
+    background: var(--bg-slate-50);
+}
+
+.hosp-room-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.84rem;
+    color: var(--fg-slate-900);
+}
+
+.hosp-room-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.hosp-room-form {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.hosp-room-form input {
+    flex: 1;
+    min-width: 140px;
+}
+
+.hosp-products {
+    margin-top: 6px;
+}
+
+.hosp-notice {
+    border: 1px solid var(--ln-amber-200);
+    background: var(--bg-amber-50);
+    color: var(--fg-amber-800);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+}
+
+/* Suggestion after a scan (session 19e, sector_suggest.js): device type and department */
+.sector-suggest-chip {
+    padding: 3px 8px;
+    font-size: 0.75rem;
+    border-style: dashed;
+}
+
+.sector-suggest-text {
+    color: var(--fg-slate-600);
+    font-size: 0.8rem;
+}
+
+.sector-suggest-ot {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+    font-size: 0.72rem;
+}

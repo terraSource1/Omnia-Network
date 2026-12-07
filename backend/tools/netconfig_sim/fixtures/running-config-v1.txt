@@ -1,0 +1,132 @@
+!
+! Last configuration change at 09:12:44 CET Mon Nov 3 2026 by netadmin
+!
+version 15.2
+no service pad
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname SIM-SW01
+!
+boot-start-marker
+boot-end-marker
+!
+logging buffered 16384 informational
+enable secret 9 $9$SIMULATORv1onlyNotARealHash$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+!
+username netadmin privilege 15 secret 9 $9$SIMULATORnetadminNotRealHash$BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+username omnia-ro privilege 5 secret 9 $9$SIMULATORomniaroNotRealHash$CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+aaa new-model
+!
+aaa authentication login default local
+aaa authorization exec default local
+!
+aaa session-id common
+file privilege 5
+clock timezone CET 1 0
+clock summer-time CEST recurring last Sun Mar 2:00 last Sun Oct 3:00
+system mtu routing 1500
+!
+ip domain-name example.test
+ip name-server 192.0.2.53
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+!
+vtp mode transparent
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+spanning-tree portfast bpduguard default
+!
+vlan internal allocation policy ascending
+!
+vlan 10
+ name OFFICE
+!
+vlan 20
+ name PRODUCTION
+!
+vlan 30
+ name PRINTERS
+!
+vlan 99
+ name MANAGEMENT
+!
+interface GigabitEthernet0/1
+ description Uplink to CORE-01 Gi1/0/24
+ switchport trunk allowed vlan 10,20,30,99
+ switchport mode trunk
+!
+interface GigabitEthernet0/2
+ description Office PC 2.14
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+!
+interface GigabitEthernet0/3
+ description Line 3 PLC
+ switchport access vlan 20
+ switchport mode access
+ spanning-tree portfast
+!
+interface GigabitEthernet0/4
+ description Printer reception
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+!
+interface GigabitEthernet0/5
+ description unused
+ switchport access vlan 10
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/6
+ description unused
+ switchport access vlan 10
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ description Management
+ ip address 192.0.2.21 255.255.255.0
+!
+ip default-gateway 192.0.2.1
+no ip http server
+no ip http secure-server
+!
+ip access-list standard MGMT-ONLY
+ permit 192.0.2.0 0.0.0.255
+ deny   any log
+!
+logging host 192.0.2.10
+snmp-server community SIM-READONLY RO MGMT-ONLY
+snmp-server location Plant A - rack 2
+snmp-server contact it@example.test
+!
+banner motd ^C
+Authorised access only. This is the Omnia network configuration simulator.
+^C
+!
+line con 0
+ logging synchronous
+line vty 0 4
+ access-class MGMT-ONLY in
+ exec-timeout 10 0
+ transport input ssh
+line vty 5 15
+ access-class MGMT-ONLY in
+ exec-timeout 10 0
+ transport input ssh
+!
+ntp server 192.0.2.123
+privilege exec level 5 show running-config
+privilege exec level 5 show startup-config
+privilege exec level 5 show
+end

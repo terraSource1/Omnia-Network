@@ -1,0 +1,13 @@
+#!/bin/sh
+# Omnia agent package: stops and disables the service before its files are removed.
+# An upgrade leaves it as the Admin set it.
+set -e
+
+if [ "$1" = "remove" ] && [ -d /run/systemd/system ]; then
+    systemctl stop omnia-agent.service >/dev/null 2>&1 || true
+    systemctl disable omnia-agent.service >/dev/null 2>&1 || true
+fi
+
+#DEBHELPER#
+
+exit 0

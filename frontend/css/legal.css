@@ -1,0 +1,179 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* About Omnia (js/views/about_omnia.js) and its source-link field in Settings → System (session 20a) */
+.about-omnia {
+    width: 620px;
+    max-width: 100%;
+    color: var(--fg-slate-800);
+    font-size: 0.9rem;
+}
+
+.about-omnia-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+}
+
+.about-omnia-title {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--fg-slate-900);
+}
+
+.about-omnia-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 16px;
+    margin: 0 0 12px 0;
+    background: var(--bg-slate-50);
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+
+.about-omnia-facts dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--fg-slate-500);
+    text-transform: uppercase;
+    align-self: center;
+}
+
+.about-omnia-facts dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.about-omnia-source-link {
+    color: var(--fg-sky-700);
+    font-weight: 700;
+    margin-right: 8px;
+}
+
+.about-omnia-source-url {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.8rem;
+    color: var(--fg-slate-600);
+}
+
+.about-omnia-source-none {
+    margin: 0;
+    font-weight: 500;
+    color: var(--fg-amber-800);
+}
+
+.about-omnia-note {
+    margin: 0 0 8px 0;
+    color: var(--fg-slate-600);
+    line-height: 1.45;
+}
+
+.about-omnia-text {
+    margin-top: 10px;
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+
+.about-omnia-text summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--fg-slate-900);
+}
+
+.about-omnia-pre {
+    max-height: 280px;
+    overflow: auto;
+    margin: 8px 0 0 0;
+    padding: 10px;
+    background: var(--bg-slate-50);
+    border-radius: 6px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.about-source-form {
+    background: var(--bg-slate-50);
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 10px;
+    padding: 14px;
+}
+
+.about-source-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--fg-slate-500);
+    text-transform: uppercase;
+}
+
+.about-source-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+}
+
+.about-source-input {
+    flex: 1;
+    min-width: 220px;
+    padding: 8px 12px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.about-source-note {
+    margin: 8px 0 0 0;
+    font-size: 0.82rem;
+    color: var(--fg-green-700);
+}
+
+.about-source-note-error {
+    color: var(--fg-red-700);
+}
+
+/* Session 20b-lic: "Licence and responsibility" panel of About Omnia */
+.about-licence-panel {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ln-slate-200);
+}
+
+.about-licence-title {
+    margin: 0 0 10px 0;
+    font-size: 1rem;
+    color: var(--fg-slate-900);
+}
+
+.about-licence-warning {
+    margin: 0 0 8px 0;
+    padding: 8px 12px;
+    border-left: 4px solid var(--ln-amber-600);
+    border-radius: 6px;
+    background: var(--bg-amber-50);
+    color: var(--fg-amber-900);
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.about-licence-hash {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+.about-source-admin-only {
+    margin: 4px 0 0 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--fg-slate-600);
+}

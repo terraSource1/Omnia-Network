@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Omnia agent MSI (WiX Toolset v3 + WixUtilExtension, built by build_msi.ps1). Same layout as the
+  session-8 script installer (backend/deploy/windows_vm/install_agent.ps1):
+    %ProgramFiles%\Omnia\omnia-agent.exe      program (only Administrators can write there)
+    %ProgramData%\Omnia\                       token, agent.json, queue: SYSTEM and Administrators only
+    service "OmniaAgent" (LocalSystem, automatic start, restart after 1 minute twice, reset after a day)
+
+  Interactive or silent without properties: files and service only, NOT enrolled (the service stops
+  at once until `omnia-agent.exe enrol` ran). Silent with enrolment (GPO startup script, Intune):
+    msiexec /i omnia-agent-<version>-x64.msi /qn SERVER=https://omnia:8000 PUBLICKEY=<hex>
+            CERTSHA256=<hex> ENROLCODE=<one-time code>   [ALLOWHTTP=1 only for a test server]
+  ENROLCODE is a hidden property (kept out of the MSI log). The installer never changes the
+  firewall, updates or any setting. Uninstall keeps the data folder unless PURGE=1 is given:
+    msiexec /x omnia-agent-<version>-x64.msi /qn [PURGE=1]
+  Not code-signed (session 20). Not built yet: no Windows machine in this session.
+-->
+<?ifndef ProgramFolderName?><?define ProgramFolderName = "Omnia" ?><?endif?>
+<?ifndef DataFolderName?><?define DataFolderName = "Omnia" ?><?endif?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
+  <Product Id="*" Name="Omnia Agent" Manufacturer="Omnia-Network community" Language="1033"
+           Version="$(var.Version)" UpgradeCode="D3B105A2-BA83-472E-AA12-770ECE1FD9B6">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64"
+             Description="Omnia endpoint agent (read-only)" />
+    <MajorUpgrade DowngradeErrorMessage="A newer Omnia Agent is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- public properties for the silent install; Secure: passed on to the elevated part -->
+    <Property Id="SERVER" Secure="yes" />
+    <Property Id="PUBLICKEY" Secure="yes" />
+    <Property Id="CERTSHA256" Secure="yes" />
+    <Property Id="ALLOWHTTP" Secure="yes" />
+    <Property Id="ENROLCODE" Secure="yes" Hidden="yes" />
+    <Property Id="PURGE" Secure="yes" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="$(var.ProgramFolderName)" />
+      </Directory>
+      <Directory Id="System64Folder" />
+      <Directory Id="CommonAppDataFolder">
+        <Directory Id="DATADIR" Name="$(var.DataFolderName)" />
+      </Directory>
+    </Directory>
+
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="AgentProgram" Guid="*" Win64="yes">
+        <File Id="AgentExe" Source="$(var.AgentExe)" KeyPath="yes" />
+        <ServiceInstall Id="AgentService" Name="OmniaAgent" DisplayName="Omnia Agent" Type="ownProcess"
+                        Start="auto" ErrorControl="normal" Account="LocalSystem" Arguments="service"
+                        Description="Omnia endpoint agent: reads inventory, status, security settings and chosen folders, and reports to Omnia. Changes nothing, never uploads files.">
+          <util:ServiceConfig FirstFailureActionType="restart" SecondFailureActionType="restart"
+                              ThirdFailureActionType="none" RestartServiceDelayInSeconds="60" ResetPeriodInDays="1" />
+        </ServiceInstall>
+        <ServiceControl Id="AgentServiceControl" Name="OmniaAgent" Stop="both" Remove="uninstall" Wait="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- the licence, NOTICE and the third-party notices next to the program -->
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="AgentLegal" Guid="*" Win64="yes">
+        <File Id="AgentLicense" Name="LICENSE.txt" Source="$(var.RepoRoot)\LICENSE" KeyPath="yes" />
+        <File Id="AgentNotice" Name="NOTICE.txt" Source="$(var.RepoRoot)\NOTICE" />
+        <File Id="AgentThirdPartyNotices" Name="THIRD_PARTY_NOTICES.md" Source="$(var.RepoRoot)\THIRD_PARTY_NOTICES.md" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- The data folder: SYSTEM and Administrators only, inheritance cut (the agent refuses any
+         other entry, and a folder owned by someone else: then enrolment fails and the install rolls back) -->
+    <DirectoryRef Id="DATADIR">
+      <Component Id="AgentDataFolder" Guid="6F0B7C55-2E7B-4C61-9B0A-3E5D2C8A41F7" Win64="yes" KeyPath="yes" Permanent="yes">
+        <CreateFolder>
+          <PermissionEx Sddl="D:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)" />
+        </CreateFolder>
+      </Component>
+      <!-- PURGE=1 at uninstall: delete token, configuration, queue and log too -->
+      <Component Id="AgentDataPurge" Guid="0C7E3B9A-5D41-4E2B-8F6A-7A9C1D2E3F40" Win64="yes" KeyPath="yes">
+        <util:RemoveFolderEx On="uninstall" Property="OMNIA_PURGE_DIR" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- extra enrol arguments, only when given -->
+    <SetProperty Id="ENROL_EXTRA" Action="SetEnrolCert" Value="--cert-sha256 &quot;[CERTSHA256]&quot;"
+                 Before="InstallInitialize" Sequence="execute">CERTSHA256</SetProperty>
+    <SetProperty Id="ENROL_EXTRA" Action="SetEnrolHttp" Value="[ENROL_EXTRA] --allow-http"
+                 After="SetEnrolCert" Sequence="execute">ALLOWHTTP = "1"</SetProperty>
+    <SetProperty Id="OMNIA_PURGE_DIR" Action="SetPurgeDir" Value="[CommonAppDataFolder]$(var.DataFolderName)"
+                 Before="CostInitialize" Sequence="execute">PURGE = "1" AND REMOVE ~= "ALL"</SetProperty>
+
+    <!-- Enrolment as SYSTEM with the one-time code; a failure rolls the install back.
+         HideTarget keeps the command (with the code) out of the MSI log. -->
+    <CustomAction Id="EnrolAgent" FileKey="AgentExe" Execute="deferred" Impersonate="no" Return="check" HideTarget="yes"
+                  ExeCommand="enrol --server &quot;[SERVER]&quot; --public-key &quot;[PUBLICKEY]&quot; --code &quot;[ENROLCODE]&quot; [ENROL_EXTRA]" />
+    <!-- starts the service with the fixed sc.exe command (no shell); a failure is not fatal -->
+    <CustomAction Id="StartAgent" Directory="System64Folder" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="&quot;[System64Folder]sc.exe&quot; start OmniaAgent" />
+    <InstallExecuteSequence>
+      <Custom Action="EnrolAgent" After="InstallFiles">ENROLCODE AND SERVER AND PUBLICKEY AND NOT (REMOVE ~= "ALL")</Custom>
+      <Custom Action="StartAgent" After="StartServices">NOT (REMOVE ~= "ALL")</Custom>
+    </InstallExecuteSequence>
+
+    <Feature Id="OmniaAgent" Title="Omnia Agent" Level="1">
+      <ComponentRef Id="AgentProgram" />
+      <ComponentRef Id="AgentLegal" />
+      <ComponentRef Id="AgentDataFolder" />
+      <ComponentRef Id="AgentDataPurge" />
+    </Feature>
+  </Product>
+</Wix>

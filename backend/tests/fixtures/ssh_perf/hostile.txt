@@ -1,0 +1,21 @@
+#omnia-file loadavg
+NaN inf -1 x/y z
+#omnia-file uptime
+-5 1
+#omnia-file meminfo
+MemTotal:        0 kB
+MemAvailable:    99999999999 kB
+#omnia-file net/dev
+  eth0: notanumber 1 2 3 4 5 6 7 8 9
+  bad line without colon
+#omnia-file diskstats
+   8 0 sda 1 2
+#omnia-file stat
+cpu  a b c d
+#omnia-file secrets
+should be ignored
+#omnia-df
+Filesystem 1024-blocks Used Available Capacity Mounted on
+/dev/sda1 100 200 -50 9% /
+/dev/sda2 abc def ghi 1% /x
+/dev/sda3 1000 500 500 50% /very/long/mount/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

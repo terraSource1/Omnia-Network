@@ -1,0 +1,101 @@
+{
+ "id": "warehouse",
+ "title": {
+  "it": "Magazzino",
+  "de": "Lager",
+  "en": "Warehouse",
+  "fr": "Entrepôt",
+  "es": "Almacén"
+ },
+ "buildings": [
+  {
+   "name": {
+    "it": "Magazzino",
+    "de": "Lager",
+    "en": "Warehouse",
+    "fr": "Entrepôt",
+    "es": "Almacén"
+   },
+   "floors": [
+    {
+     "name": {
+      "it": "Piano terra",
+      "de": "Erdgeschoss",
+      "en": "Ground floor",
+      "fr": "Rez-de-chaussée",
+      "es": "Planta baja"
+     },
+     "level": 0,
+     "zones": [
+      {
+       "name": {
+        "it": "Ricevimento merci",
+        "de": "Wareneingang",
+        "en": "Goods receiving",
+        "fr": "Réception marchandises",
+        "es": "Recepción de mercancías"
+       }
+      },
+      {
+       "name": {
+        "it": "Area stoccaggio",
+        "de": "Lagerbereich",
+        "en": "Storage area",
+        "fr": "Zone de stockage",
+        "es": "Zona de almacenamiento"
+       }
+      },
+      {
+       "name": {
+        "it": "Picking",
+        "de": "Kommissionierung",
+        "en": "Picking",
+        "fr": "Préparation de commandes",
+        "es": "Preparación de pedidos"
+       }
+      },
+      {
+       "name": {
+        "it": "Spedizioni",
+        "de": "Warenausgang",
+        "en": "Shipping",
+        "fr": "Expédition",
+        "es": "Expedición"
+       }
+      },
+      {
+       "name": {
+        "it": "Ufficio magazzino",
+        "de": "Lagerbüro",
+        "en": "Warehouse office",
+        "fr": "Bureau entrepôt",
+        "es": "Oficina de almacén"
+       }
+      }
+     ]
+    },
+    {
+     "name": {
+      "it": "Soppalco",
+      "de": "Zwischengeschoss",
+      "en": "Mezzanine",
+      "fr": "Mezzanine",
+      "es": "Entreplanta"
+     },
+     "level": 1,
+     "zones": [
+      {
+       "name": {
+        "it": "Locale tecnico",
+        "de": "Technikraum",
+        "en": "Technical room",
+        "fr": "Local technique",
+        "es": "Sala técnica"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

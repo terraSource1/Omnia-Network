@@ -1,0 +1,300 @@
+{
+ "entries": [
+  {
+   "cve": "CVE-2017-0144",
+   "measures": [
+    "smbv1_disable",
+    "smb_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2017-0144"
+   ]
+  },
+  {
+   "cve": "CVE-2017-0143",
+   "measures": [
+    "smbv1_disable",
+    "smb_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2017-0143"
+   ]
+  },
+  {
+   "cve": "CVE-2020-0796",
+   "measures": [
+    "smb_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2020-0796"
+   ]
+  },
+  {
+   "cve": "CVE-2019-0708",
+   "measures": [
+    "rdp_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2019-0708"
+   ]
+  },
+  {
+   "cve": "CVE-2021-34527",
+   "measures": [
+    "print_spooler_disable"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-34527"
+   ]
+  },
+  {
+   "cve": "CVE-2020-1472",
+   "measures": [
+    "dc_rpc_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2020-1472"
+   ]
+  },
+  {
+   "cve": "CVE-2021-44228",
+   "measures": [
+    "web_restrict",
+    "generic_monitor"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-44228"
+   ]
+  },
+  {
+   "cve": "CVE-2022-22965",
+   "measures": [
+    "web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2022-22965"
+   ]
+  },
+  {
+   "cve": "CVE-2021-26855",
+   "measures": [
+    "web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-26855"
+   ]
+  },
+  {
+   "cve": "CVE-2022-26134",
+   "measures": [
+    "web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2022-26134"
+   ]
+  },
+  {
+   "cve": "CVE-2023-22515",
+   "measures": [
+    "web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-22515"
+   ]
+  },
+  {
+   "cve": "CVE-2023-34362",
+   "measures": [
+    "web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-34362"
+   ]
+  },
+  {
+   "cve": "CVE-2024-1709",
+   "measures": [
+    "web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2024-1709"
+   ]
+  },
+  {
+   "cve": "CVE-2024-23897",
+   "measures": [
+    "mgmt_web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2024-23897"
+   ]
+  },
+  {
+   "cve": "CVE-2021-22205",
+   "measures": [
+    "web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-22205"
+   ]
+  },
+  {
+   "cve": "CVE-2023-27350",
+   "measures": [
+    "papercut_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-27350"
+   ]
+  },
+  {
+   "cve": "CVE-2021-21972",
+   "measures": [
+    "mgmt_web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-21972"
+   ]
+  },
+  {
+   "cve": "CVE-2022-1388",
+   "measures": [
+    "mgmt_web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2022-1388"
+   ]
+  },
+  {
+   "cve": "CVE-2020-5902",
+   "measures": [
+    "mgmt_web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2020-5902"
+   ]
+  },
+  {
+   "cve": "CVE-2023-20198",
+   "measures": [
+    "mgmt_web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-20198"
+   ]
+  },
+  {
+   "cve": "CVE-2022-40684",
+   "measures": [
+    "mgmt_web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2022-40684"
+   ]
+  },
+  {
+   "cve": "CVE-2018-13379",
+   "measures": [
+    "vpn_portal_monitor"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2018-13379"
+   ]
+  },
+  {
+   "cve": "CVE-2019-11510",
+   "measures": [
+    "vpn_portal_monitor"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2019-11510"
+   ]
+  },
+  {
+   "cve": "CVE-2019-19781",
+   "measures": [
+    "vpn_portal_monitor",
+    "mgmt_web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2019-19781"
+   ]
+  },
+  {
+   "cve": "CVE-2023-4966",
+   "measures": [
+    "vpn_portal_monitor"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-4966"
+   ]
+  },
+  {
+   "cve": "CVE-2024-3400",
+   "measures": [
+    "vpn_portal_monitor"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2024-3400"
+   ]
+  },
+  {
+   "cve": "CVE-2023-46805",
+   "measures": [
+    "vpn_portal_monitor",
+    "mgmt_web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-46805"
+   ]
+  },
+  {
+   "cve": "CVE-2024-21887",
+   "measures": [
+    "vpn_portal_monitor",
+    "mgmt_web_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2024-21887"
+   ]
+  },
+  {
+   "cve": "CVE-2018-14847",
+   "measures": [
+    "mikrotik_mgmt_restrict"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2018-14847"
+   ]
+  },
+  {
+   "cve": "CVE-2018-0171",
+   "measures": [
+    "cisco_smart_install_disable"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2018-0171"
+   ]
+  },
+  {
+   "cve": "CVE-2017-6742",
+   "measures": [
+    "snmp_restrict",
+    "snmp_write_disable"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2017-6742"
+   ]
+  },
+  {
+   "cve": "CVE-2014-0160",
+   "measures": [
+    "web_restrict",
+    "generic_monitor"
+   ],
+   "refs": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2014-0160"
+   ]
+  }
+ ]
+}

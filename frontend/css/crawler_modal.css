@@ -1,0 +1,183 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+            .crawler-modal-backdrop {
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, 0.75);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+                z-index: 99999;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.25s ease, visibility 0.25s ease;
+                padding: 16px;
+            }
+            .crawler-modal-backdrop.open {
+                opacity: 1;
+                visibility: visible;
+            }
+            .crawler-modal-container {
+                width: 100%;
+                max-width: 900px;
+                max-height: 88vh;
+                background: var(--bg-white);
+                border-radius: 16px;
+                border: 1px solid var(--ln-slate-200);
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                transform: translateY(20px) scale(0.98);
+                transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .crawler-modal-backdrop.open .crawler-modal-container {
+                transform: translateY(0) scale(1);
+            }
+            .crawler-header {
+                padding: 16px 20px;
+                background: linear-gradient(135deg, var(--bg-sky-600) 0%, var(--bg-sky-700) 100%);
+                color: var(--fg-white);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .crawler-header h3 {
+                margin: 0;
+                font-size: 1.15rem;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .crawler-close-btn {
+                background: rgba(255, 255, 255, 0.2);
+                border: none;
+                color: var(--fg-white);
+                width: 32px;
+                height: 32px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 1.1rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: background 0.2s;
+            }
+            .crawler-close-btn:hover {
+                background: rgba(255, 255, 255, 0.35);
+            }
+            .crawler-tabs-bar {
+                display: flex;
+                background: var(--bg-slate-50);
+                border-bottom: 1px solid var(--ln-slate-200);
+                padding: 0 16px;
+                gap: 6px;
+                overflow-x: auto;
+            }
+            .crawler-tab-btn {
+                padding: 10px 14px;
+                font-size: 0.88rem;
+                font-weight: 600;
+                color: var(--fg-slate-500);
+                border: none;
+                background: transparent;
+                cursor: pointer;
+                border-bottom: 3px solid transparent;
+                transition: all 0.2s;
+                white-space: nowrap;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .crawler-tab-btn:hover {
+                color: var(--fg-sky-600);
+            }
+            .crawler-tab-btn.active {
+                color: var(--fg-sky-600);
+                border-bottom-color: var(--ln-sky-600);
+                background: var(--bg-white);
+            }
+            .crawler-body {
+                padding: 20px;
+                overflow-y: auto;
+                flex: 1;
+            }
+            .crawler-pane {
+                display: none;
+            }
+            .crawler-pane.active {
+                display: block;
+                animation: fadeInPane 0.2s ease-in-out;
+            }
+            @keyframes fadeInPane {
+                from { opacity: 0; transform: translateY(4px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .crawler-form-grid {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 12px;
+                align-items: flex-end;
+                margin-bottom: 16px;
+            }
+            .crawler-input-group label {
+                display: block;
+                font-size: 0.82rem;
+                font-weight: 600;
+                color: var(--fg-slate-700);
+                margin-bottom: 6px;
+            }
+            .crawler-input {
+                width: 100%;
+                padding: 9px 12px;
+                border: 1px solid var(--ln-slate-300);
+                border-radius: 8px;
+                font-size: 0.92rem;
+                color: var(--fg-slate-900);
+                outline: none;
+                transition: border-color 0.2s, box-shadow 0.2s;
+            }
+            .crawler-input:focus {
+                border-color: var(--ln-sky-600);
+                box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+            }
+            .crawler-result-card {
+                background: var(--bg-slate-50);
+                border: 1px solid var(--ln-slate-200);
+                border-radius: 12px;
+                padding: 16px;
+                margin-top: 14px;
+            }
+            .crawler-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                padding: 3px 8px;
+                border-radius: 6px;
+                font-size: 0.75rem;
+                font-weight: 600;
+            }
+            .crawler-badge-tech {
+                background: var(--bg-sky-100);
+                color: var(--fg-sky-700);
+                border: 1px solid var(--ln-sky-200);
+            }
+            .crawler-badge-ssl {
+                background: var(--bg-green-100);
+                color: var(--fg-green-700);
+                border: 1px solid var(--ln-green-200);
+            }
+            .crawler-badge-warning {
+                background: var(--bg-amber-100);
+                color: var(--fg-amber-700);
+                border: 1px solid var(--ln-amber-200);
+            }
+            .crawler-badge-danger {
+                background: var(--bg-red-100);
+                color: var(--fg-red-700);
+                border: 1px solid var(--ln-red-200);
+            }
+        `;

@@ -1,0 +1,13 @@
+<GetAccountSummaryResponse xmlns="https://iam.amazonaws.com/doc/2010-05-08/">
+  <GetAccountSummaryResult>
+    <SummaryMap>
+      <entry><key>Groups</key><value>3</value></entry>
+      <entry><key>AccountMFAEnabled</key><value>0</value></entry>
+      <entry><key>AccountAccessKeysPresent</key><value>1</value></entry>
+      <entry><key>Users</key><value>2</value></entry>
+      <entry><key>AccountSigningCertificatesPresent</key><value>0</value></entry>
+      <entry><key>MFADevicesInUse</key><value>1</value></entry>
+    </SummaryMap>
+  </GetAccountSummaryResult>
+  <ResponseMetadata><RequestId>f1e38443-f1ad-11df-b1ef-a9265EXAMPLE</RequestId></ResponseMetadata>
+</GetAccountSummaryResponse>

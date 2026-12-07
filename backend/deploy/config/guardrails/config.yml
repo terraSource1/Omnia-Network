@@ -1,0 +1,22 @@
+# config/guardrails/config.yml
+# Omnia-Network guardrail rails (NeMo Guardrails / Colang 1.0 format).
+# No language model: Omnia works with fixed rules. The binary applies the deterministic
+# prompt checks in backend/src/guardrails.rs and only reports this folder's path
+# (keep it here). The flows below and rails.co are the reference list of blocked requests.
+
+rails:
+  input:
+    flows:
+      - check arp spoofing
+      - check rogue dhcp
+      - check stealth port scan
+      - check mac spoofing
+      - check network dos flooding
+      - check peripheral sabotage
+      - check dns tunneling
+      - check jailbreak
+      - check prompt injection
+      - check command injection
+  output:
+    flows:
+      - check credential leakage

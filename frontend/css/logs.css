@@ -1,0 +1,145 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Logs and file integrity view (frontend/js/views/logs_view.js, logs_settings.js, fim_panel.js, wazuh_settings.js) */
+
+.logs-view {
+    padding: 20px;
+}
+
+.logs-header h2 {
+    margin: 0 0 4px 0;
+}
+
+.logs-muted {
+    color: var(--fg-slate-500);
+    font-size: 0.8rem;
+}
+
+.logs-warning {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.logs-state {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--ln-slate-200);
+    font-size: 0.88rem;
+}
+
+.logs-filters,
+.logs-settings-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 12px;
+}
+
+.logs-settings-form label,
+.logs-filters label,
+.fim-editor label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.85rem;
+}
+
+.logs-settings-form textarea,
+.fim-editor textarea {
+    min-width: 320px;
+    font-family: var(--font-mono, monospace);
+}
+
+.logs-toggle {
+    flex-direction: row !important;
+    align-items: center;
+}
+
+.logs-table-wrap {
+    overflow-x: auto;
+}
+
+.logs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+.logs-table th,
+.logs-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    text-align: left;
+    vertical-align: top;
+}
+
+.logs-message {
+    max-width: 520px;
+    word-break: break-word;
+    font-family: var(--font-mono, monospace);
+}
+
+.logs-sev {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.logs-sev-critical {
+    background: var(--bg-red-100);
+    color: var(--fg-red-700);
+}
+
+.logs-sev-error {
+    background: var(--bg-orange-100);
+    color: var(--fg-orange-700);
+}
+
+.logs-sev-warning {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.logs-sev-info {
+    background: var(--bg-sky-100);
+    color: var(--fg-sky-700);
+}
+
+.fim-agent {
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 10px 0;
+}
+
+.fim-agent h4 {
+    margin: 0 0 4px 0;
+}
+
+.fim-paths {
+    margin: 6px 0;
+    padding-left: 18px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.8rem;
+}
+
+.fim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+/* Session 20a-net: website folder suggested for file integrity */
+.fim-web {
+    margin-top: 12px;
+}
+
+.fim-web h5 {
+    margin: 0;
+}

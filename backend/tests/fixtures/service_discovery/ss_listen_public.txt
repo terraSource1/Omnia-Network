@@ -1,0 +1,14 @@
+udp   UNCONN 0      0                  0.0.0.0:51820         0.0.0.0:*
+udp   UNCONN 0      0               127.0.0.54:53            0.0.0.0:*    users:(("systemd-resolve",pid=612,fd=16))
+tcp   LISTEN 0      4096               0.0.0.0:22            0.0.0.0:*    users:(("sshd",pid=902,fd=3))
+tcp   LISTEN 0      4096                  [::]:22               [::]:*    users:(("sshd",pid=902,fd=4))
+tcp   LISTEN 0      511                0.0.0.0:80            0.0.0.0:*    users:(("nginx",pid=1210,fd=6),("nginx",pid=1209,fd=6))
+tcp   LISTEN 0      511                0.0.0.0:443           0.0.0.0:*    users:(("nginx",pid=1210,fd=8),("nginx",pid=1209,fd=8))
+tcp   LISTEN 0      511                   [::]:443              [::]:*    users:(("nginx",pid=1210,fd=9))
+tcp   LISTEN 0      200                0.0.0.0:5432          0.0.0.0:*    users:(("postgres",pid=1301,fd=6))
+tcp   LISTEN 0      511              127.0.0.1:6379          0.0.0.0:*    users:(("redis-server",pid=1402,fd=6))
+tcp   LISTEN 0      80                10.0.0.5:3306          0.0.0.0:*
+tcp   LISTEN 0      4096               0.0.0.0:8080          0.0.0.0:*    users:(("docker-proxy",pid=2210,fd=4))
+tcp   LISTEN 0      100                0.0.0.0:25            0.0.0.0:*    users:(("master",pid=1550,fd=13))
+tcp   LISTEN 0      100                0.0.0.0:993           0.0.0.0:*    users:(("dovecot",pid=1601,fd=40))
+tcp   LISTEN 0      4096             127.0.0.1:2019          0.0.0.0:*    users:(("caddy",pid=1700,fd=7))

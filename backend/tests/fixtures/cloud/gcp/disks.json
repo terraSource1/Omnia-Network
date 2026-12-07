@@ -1,0 +1,30 @@
+{
+ "items": {
+  "zones/europe-west1-b": {
+   "disks": [
+    {
+     "id": "3001",
+     "name": "web-1",
+     "zone": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/zones/europe-west1-b",
+     "sizeGb": "10",
+     "selfLink": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/zones/europe-west1-b/disks/web-1",
+     "users": [
+      "https://www.googleapis.com/compute/v1/projects/omnia-test-project/zones/europe-west1-b/instances/web-1"
+     ],
+     "sourceImage": "https://www.googleapis.com/compute/v1/projects/debian-cloud/global/images/debian-12-bookworm-v20241112"
+    }
+   ]
+  },
+  "regions/europe-west1": {
+   "disks": [
+    {
+     "id": "3002",
+     "name": "orphan-data",
+     "region": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/regions/europe-west1",
+     "sizeGb": "200",
+     "selfLink": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/regions/europe-west1/disks/orphan-data"
+    }
+   ]
+  }
+ }
+}

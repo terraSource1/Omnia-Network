@@ -1,0 +1,118 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* "Unauthorized devices" view (frontend/js/views/rogue_devices.js, rogue_settings.js) */
+
+.rogue-view {
+    padding: 20px;
+}
+
+.rogue-header h2 {
+    margin: 0 0 4px 0;
+}
+
+.rogue-muted {
+    color: var(--fg-slate-500);
+    font-size: 0.8rem;
+}
+
+.rogue-settings {
+    margin: 14px 0;
+}
+
+.rogue-settings-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+}
+
+.rogue-warning {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.rogue-watch-state {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--ln-slate-200);
+    font-size: 0.88rem;
+}
+
+.rogue-watch-state.is-on {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.rogue-watch-state.is-off {
+    background: var(--bg-slate-100);
+    color: var(--fg-slate-600);
+}
+
+.rogue-toolbar {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.rogue-table-wrap {
+    overflow-x: auto;
+}
+
+.rogue-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.rogue-table th,
+.rogue-table td {
+    padding: 8px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    text-align: left;
+    vertical-align: top;
+}
+
+.rogue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.rogue-risk,
+.rogue-state,
+.rogue-flag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    background: var(--bg-slate-200);
+    color: var(--fg-slate-700);
+}
+
+.rogue-risk-low {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.rogue-risk-unknown {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.rogue-risk-suspicious,
+.rogue-state-open {
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+}
+
+.rogue-state-registered {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.rogue-empty {
+    padding: 16px;
+    color: var(--fg-slate-500);
+}

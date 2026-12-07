@@ -1,0 +1,26 @@
+services:
+  omnia-network:
+    build:
+      context: ../..
+      dockerfile: backend/deploy/Dockerfile
+    image: omnia-network:latest
+    container_name: omnia-network
+    restart: unless-stopped
+    network_mode: "host"
+    pids_limit: 4096
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    environment:
+      - DOCKER_CONTAINER=1
+      - OMNIA_PROJECT_ROOT=/app
+      - OMNIA_GATEWAY_ADDR=0.0.0.0:8000
+    volumes:
+      - ../../data:/app/data
+      - ../../logs:/app/logs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8000/api/status || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

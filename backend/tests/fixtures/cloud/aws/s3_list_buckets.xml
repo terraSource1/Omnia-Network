@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListAllMyBucketsResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
+    <Owner><ID>75aa57f09aa0c8caeab4f8c24e99d10f8e7faeebf76c078efc7c6caea54ba06a</ID><DisplayName>omnia</DisplayName></Owner>
+    <Buckets>
+        <Bucket><Name>public-site</Name><CreationDate>2025-02-01T08:00:00.000Z</CreationDate><BucketRegion>eu-west-1</BucketRegion></Bucket>
+        <Bucket><Name>private.logs.example</Name><CreationDate>2025-03-01T08:00:00.000Z</CreationDate><BucketRegion>eu-west-1</BucketRegion></Bucket>
+        <Bucket><Name>legacy-bucket</Name><CreationDate>2014-01-01T08:00:00.000Z</CreationDate></Bucket>
+    </Buckets>
+    <Prefix/>
+</ListAllMyBucketsResult>

@@ -1,0 +1,115 @@
+[package]
+name = "omnia-agent"
+version = "0.2.6"
+edition = "2021"
+license = "AGPL-3.0-only"
+description = "Omnia endpoint agent for Windows, macOS and Linux: YARA/hash folder scan, auth/event logs, FIM, installed software, inventory, status and posture. Read-only; sends results only, never files."
+publish = false
+
+# Standalone crate: NOT part of the backend build. The Windows parts (service, Event Log,
+# registry) are compiled only on Windows, the Unix parts (SIGTERM stop, hostname, auth log,
+# package list) on Linux and macOS; the core (queue, protocol, signature check, folder scan,
+# FIM diff) and every parser are tested on Linux.
+
+[[bin]]
+name = "omnia-agent"
+path = "src/main.rs"
+
+[features]
+default = ["yara"]
+# YARA scanning with yara-x (BSD-3-Clause); without it the agent matches SHA-256 hashes only
+yara = ["dep:yara-x"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+# float_roundtrip: a stored FIM snapshot reads back the exact mtimes (the default parser can be 1 ulp
+# off, which reported metadata-only files such as /etc/shadow as changed)
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+# Ed25519 signature check of the rule bundle (BSD-3-Clause)
+ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+# small blocking HTTPS client (MIT OR Apache-2.0), rustls inside
+ureq = { version = "2", default-features = false, features = ["tls", "json"] }
+# the same rustls ureq uses (Apache-2.0 OR ISC OR MIT), for the pinned server certificate
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+# OS, CPU, RAM, disks, uptime and MAC addresses for inventory/status (MIT); no processes, users,
+# components or GPU, no rayon thread pool
+sysinfo = { version = "0.40", default-features = false, features = ["system", "disk", "network"] }
+yara-x = { version = "1.22", default-features = false, optional = true, features = ["constant-folding", "exact-atoms", "fast-regexp", "pe-module", "math-module", "hash-module", "string-module"] }
+
+[target.'cfg(unix)'.dependencies]
+# SIGTERM handler, gethostname, sysconf (MIT OR Apache-2.0; already in the tree through ring)
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+# Windows service plumbing (MIT OR Apache-2.0)
+windows-service = "0.7"
+# Event Log (EvtQuery/EvtNext/EvtRender), registry (Uninstall keys) and the TCP/UDP tables with
+# their owning process (IP Helper) (MIT OR Apache-2.0)
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_System_EventLog", "Win32_System_Registry", "Win32_System_Threading", "Win32_System_ProcessStatus", "Win32_NetworkManagement_IpHelper"] }
+
+[dev-dependencies]
+# throwaway CA, intermediate and leaf certificates for the TLS trust tests (MIT OR Apache-2.0)
+rcgen = { version = "0.13", default-features = false, features = ["ring", "pem"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# s13b-D: Linux packages (`cargo deb`, `cargo generate-rpm`; macOS and Windows: packaging/).
+# They only install files: no enrolment, no start, no firewall or settings change (docs/AGENT.md).
+[package.metadata.deb]
+name = "omnia-agent"
+maintainer = "Omnia-Network community"
+copyright = "Copyright (C) 2026 Salvatore Lombardo (TerraSource), AGPL-3.0-only"
+extended-description = "Read-only Omnia endpoint agent: inventory, status and security posture, signed-rule folder scan, failed logins and file integrity, sent only to the enrolled Omnia server. Installed disabled and not enrolled."
+section = "admin"
+priority = "optional"
+depends = "$auto"
+maintainer-scripts = "packaging/linux/debian/"
+systemd-units = { unit-name = "omnia-agent", unit-scripts = "packaging/linux", enable = false, start = false }
+assets = [
+    ["target/release/omnia-agent", "usr/bin/", "755"],
+    ["../../docs/AGENT.md", "usr/share/doc/omnia-agent/", "644"],
+    ["../../LICENSE", "usr/share/doc/omnia-agent/", "644"],
+    ["../../NOTICE", "usr/share/doc/omnia-agent/", "644"],
+    ["../../THIRD_PARTY_NOTICES.md", "usr/share/doc/omnia-agent/", "644"],
+]
+
+[package.metadata.generate-rpm]
+name = "omnia-agent"
+license = "AGPL-3.0-only"
+summary = "Read-only Omnia endpoint agent (installed disabled and not enrolled)"
+assets = [
+    { source = "target/release/omnia-agent", dest = "/usr/bin/omnia-agent", mode = "755" },
+    { source = "packaging/linux/omnia-agent.service", dest = "/usr/lib/systemd/system/omnia-agent.service", mode = "644" },
+    { source = "../../docs/AGENT.md", dest = "/usr/share/doc/omnia-agent/AGENT.md", mode = "644", doc = true },
+    { source = "../../LICENSE", dest = "/usr/share/doc/omnia-agent/LICENSE", mode = "644", doc = true },
+    { source = "../../NOTICE", dest = "/usr/share/doc/omnia-agent/NOTICE", mode = "644", doc = true },
+    { source = "../../THIRD_PARTY_NOTICES.md", dest = "/usr/share/doc/omnia-agent/THIRD_PARTY_NOTICES.md", mode = "644", doc = true },
+]
+# the same steps as packaging/linux/debian: private folders only; never enrol, start or change settings
+post_install_script = """
+install -d -m 0700 -o root -g root /etc/omnia-agent /var/lib/omnia-agent
+chown root:root /etc/omnia-agent /var/lib/omnia-agent
+chmod 0700 /etc/omnia-agent /var/lib/omnia-agent
+systemctl daemon-reload >/dev/null 2>&1 || :
+echo "Omnia agent installed, not enrolled: see /usr/share/doc/omnia-agent/AGENT.md"
+"""
+# $1 = 0: erase (not an upgrade). The token, configuration and queue stay in /var/lib/omnia-agent
+# and /etc/omnia-agent: delete them by hand and revoke the agent in Omnia.
+pre_uninstall_script = """
+if [ "$1" = 0 ]; then
+    systemctl stop omnia-agent.service >/dev/null 2>&1 || :
+    systemctl disable omnia-agent.service >/dev/null 2>&1 || :
+fi
+"""
+post_uninstall_script = """
+systemctl daemon-reload >/dev/null 2>&1 || :
+"""
+# end s13b-D

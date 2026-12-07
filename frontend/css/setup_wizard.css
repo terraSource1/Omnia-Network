@@ -1,0 +1,80 @@
+/* SPDX-License-Identifier: AGPL-3.0-only
+   Copyright (C) 2026 Salvatore Lombardo (TerraSource)
+   First-run setup, session 4j (js/setup_kind_step.js, js/setup_totp_step.js, js/setup_rescue_key.js),
+   loaded by js/setup_and_recovery.js (login.html is frozen). The buttons are the kit's
+   (.btn, .btn-primary, .btn-ghost of style.css): only the layout around them is here. */
+
+/* the wizard and its last screen are dark cards: the kit's dark tokens there, so a secondary or
+   ghost button (Back, Copy, Download) reads light on dark (V3-8) */
+.setup-wizard, .setup-rescue-card {
+    --accent-text: #8ab7e4;
+    --btn-bg: #171c23;
+    --btn-bg-hover: #1d232c;
+    --btn-bg-active: #252c37;
+    --btn-border: #3d4757;
+    --btn-text: #e4e8ee;
+    --btn-ghost-hover: rgba(228, 232, 238, 0.08);
+}
+
+/* the two big cards: Company (a building) and Private use (a house) */
+.setup-kind-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.setup-kind-card {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    padding: 22px 16px; min-height: 12em; cursor: pointer; font: inherit;
+    color: var(--fg-slate-50); background: rgba(30, 41, 59, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.15); border-radius: var(--radius-ctl, 3px);
+}
+.setup-kind-card strong { font-size: 1.1rem; }
+.setup-kind-card span { color: var(--fg-slate-400); font-size: 0.82rem; line-height: 1.4; }
+.setup-kind-icon { color: var(--accent-text, #8ab7e4); }
+.setup-kind-card:hover, .setup-kind-card:focus-visible { border-color: var(--accent-text, #8ab7e4); outline: none; }
+.setup-kind-card.is-selected { border-color: var(--accent-text, #8ab7e4); background: rgba(56, 111, 168, 0.25); box-shadow: 0 0 0 1px var(--accent-text, #8ab7e4); }
+
+/* back on the left, the step's one primary action on the right */
+.setup-step-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; }
+.setup-code-group { padding: 10px 12px; margin-bottom: 14px; border: 1px dashed rgba(251, 191, 36, 0.5); border-radius: var(--radius-ctl, 3px); }
+#setup-org-group .setup-hint { display: block; margin-top: 4px; }
+
+/* two-step verification: the QR beside the guide, the secret as text, the 6-digit code */
+.setup-totp { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin-bottom: 12px; }
+.setup-totp-qr-box { flex: 0 0 auto; }
+.setup-totp-qr { display: block; width: 200px; height: 200px; background: var(--bg-white); border-radius: var(--radius-ctl, 3px); }
+.setup-totp-body { flex: 1 1 220px; min-width: 0; }
+.setup-totp-guide { color: var(--fg-slate-300); font-size: 0.85rem; line-height: 1.45; margin: 0 0 10px; padding-left: 20px; }
+.setup-totp-guide li { margin-bottom: 4px; }
+.setup-totp-secret {
+    display: block; word-break: break-all; font-family: var(--font-mono, monospace); font-size: 0.9rem; letter-spacing: 1px;
+    color: var(--fg-slate-200); background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-ctl, 3px); padding: 8px 10px; margin-top: 4px; user-select: all;
+}
+.setup-wizard .setup-totp-code { font-family: var(--font-mono, monospace); font-size: 1.3rem; letter-spacing: 6px; text-align: center; max-width: 12em; }
+
+/* the last screen: the rescue key and the recovery codes, shown once */
+.setup-rescue-overlay {
+    position: fixed; inset: 0; z-index: 10000; display: flex; justify-content: center; align-items: center; padding: 20px;
+    background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); overflow-y: auto;
+}
+.setup-rescue-card {
+    width: 100%; max-width: 560px; max-height: calc(100vh - 40px); overflow-y: auto; padding: 28px 32px; text-align: center;
+    color: var(--fg-slate-50); background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 12px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+}
+.setup-rescue-title { color: var(--fg-sky-400); margin: 0 0 10px; }
+.setup-rescue-subtitle { color: var(--fg-slate-200); font-size: 1rem; margin: 18px 0 6px; }
+.setup-rescue-warning {
+    color: var(--fg-amber-400); font-size: 0.88rem; line-height: 1.5; margin: 0 0 18px; padding: 12px;
+    background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: var(--radius-ctl, 3px);
+}
+.setup-rescue-key { margin-bottom: 14px; padding: 14px; background: rgba(30, 41, 59, 0.8); border: 1px dashed var(--ln-sky-400); border-radius: var(--radius-ctl, 3px); }
+.setup-rescue-key span { font-family: var(--font-mono, monospace); font-size: 1.2rem; font-weight: 800; letter-spacing: 2px; color: var(--fg-sky-400); user-select: all; word-break: break-all; }
+.setup-rescue-actions { display: flex; gap: 10px; justify-content: center; margin-bottom: 8px; }
+.setup-recovery-codes { columns: 2; text-align: left; font-family: var(--font-mono, monospace); font-size: 0.85rem; color: var(--fg-slate-200); margin: 8px 0 14px; padding-left: 26px; }
+.setup-recovery-codes li { margin-bottom: 4px; }
+.setup-rescue-confirm { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 16px; font-size: 0.82rem; color: var(--fg-slate-400); cursor: pointer; }
+
+@media (max-width: 480px) {
+    .setup-kind-cards { grid-template-columns: 1fr; }
+    .setup-kind-card { min-height: 0; }
+    .setup-rescue-card { padding: 20px 16px; }
+    .setup-recovery-codes { columns: 1; }
+}

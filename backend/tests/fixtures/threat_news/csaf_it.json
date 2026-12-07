@@ -1,0 +1,30 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "distribution": { "tlp": { "label": "WHITE" } },
+    "notes": [
+      { "category": "summary", "title": "Risk Evaluation", "text": "SmileCDR HAPI FHIR contains multiple vulnerabilities." }
+    ],
+    "publisher": { "category": "coordinator", "name": "CISA", "namespace": "https://www.cisa.gov/" },
+    "references": [
+      { "category": "self", "summary": "VA-26-294-01 JSON", "url": "https://raw.githubusercontent.com/cisagov/CSAF/develop/csaf_files/IT/white/2026/va-26-294-01.json" },
+      { "category": "external", "summary": "unsafe", "url": "javascript:alert(1)" }
+    ],
+    "title": "HAPI FHIR",
+    "tracking": { "id": "VA-26-294-01", "initial_release_date": "2026-10-22T17:14:18Z", "current_release_date": "2026-10-22T17:14:18Z", "status": "final", "version": "1" }
+  },
+  "product_tree": {
+    "branches": [
+      { "category": "vendor", "name": "SmileCDR", "branches": [
+        { "category": "product_name", "name": "HAPI FHIR", "branches": [
+          { "category": "product_version_range", "name": "vers:all/*", "product": { "name": "SmileCDR HAPI FHIR vers:all/*", "product_id": "CSAFPID-0001" } } ] },
+        { "category": "product_name", "name": "HAPI FHIR", "branches": [] }
+      ] }
+    ]
+  },
+  "vulnerabilities": [
+    { "cve": "CVE-2026-113873", "scores": [ { "cvss_v3": { "baseScore": 7.5 }, "products": ["CSAFPID-0001"] } ] },
+    { "cve": "not-a-cve", "scores": [ { "cvss_v3": { "baseScore": 99 }, "products": ["CSAFPID-0001"] } ] }
+  ]
+}

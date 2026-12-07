@@ -1,0 +1,6 @@
+graphify-out/graph.json merge=graphify
+backend/tests/parity_snapshots/*.json linguist-generated=true
+# Left out of the public export (git archive): the developer's own repository reports and their workflows
+backend/tools/cloud_maintenance_notifier.py export-ignore
+.github/workflows/monthly_recap.yml export-ignore
+.github/workflows/weekly_inspection.yml export-ignore

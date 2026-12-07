@@ -1,0 +1,367 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Biomedical card, product lists and calendar badges (frontend/js/views/biomed_*.js, session 19b B). */
+
+.modal-content:has(.biomed-card) {
+    max-width: 980px;
+    width: min(96vw, 980px);
+    max-height: 92vh;
+    max-height: 92dvh;
+}
+
+.biomed-card h3 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.biomed-card h4 {
+    margin: 10px 0 6px 0;
+    font-size: 0.95rem;
+}
+
+.biomed-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+
+.biomed-plain {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.biomed-group {
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 6px;
+    margin: 10px 0;
+    padding: 8px 12px 10px 12px;
+    min-width: 0;
+}
+
+.biomed-group legend {
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 0 4px;
+}
+
+.biomed-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px 12px;
+}
+
+.biomed-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 0.8rem;
+    color: var(--fg-slate-700);
+}
+
+.biomed-field input,
+.biomed-field select,
+.biomed-group textarea {
+    padding: 6px 8px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 4px;
+    font-size: 0.88rem;
+    background: var(--bg-white);
+    color: var(--fg-slate-900);
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* a field the vulnerability check needs and is still empty */
+.biomed-field input.biomed-missing {
+    border-color: var(--ln-amber-500);
+    background: var(--bg-amber-50);
+    box-shadow: 0 0 0 1px var(--ln-amber-500);
+}
+
+.biomed-hint {
+    border-left: 3px solid var(--ln-sky-600);
+    background: var(--bg-sky-50);
+    padding: 6px 10px;
+    font-size: 0.83rem;
+    margin: 6px 0;
+}
+
+.biomed-hint p {
+    margin: 3px 0;
+}
+
+.biomed-hint-missing,
+.biomed-hint-probable {
+    color: var(--fg-amber-700);
+    font-weight: 600;
+}
+
+.biomed-manual-note {
+    background: var(--bg-slate-100);
+    border: 1px dashed var(--ln-slate-400);
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 0.83rem;
+}
+
+.biomed-manual-badge {
+    display: inline-block;
+    background: var(--bg-slate-100);
+    color: var(--fg-slate-600);
+    border: 1px dashed var(--ln-slate-400);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.biomed-device code,
+.biomed-table code {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.8rem;
+}
+
+.biomed-net {
+    font-size: 0.72rem;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 1px 5px;
+}
+
+.biomed-net-on {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.biomed-net-off {
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+}
+
+.biomed-status {
+    font-size: 0.74rem;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 1px 6px;
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.biomed-status-maintenance {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.biomed-status-retired {
+    background: var(--bg-slate-200);
+    color: var(--fg-slate-600);
+}
+
+.biomed-due {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.8rem;
+}
+
+.biomed-due-soon {
+    color: var(--fg-amber-800);
+    background: var(--bg-amber-100);
+    border-radius: 4px;
+    padding: 0 4px;
+    font-weight: 700;
+}
+
+.biomed-due-overdue {
+    color: var(--fg-red-800);
+    background: var(--bg-red-100);
+    border-radius: 4px;
+    padding: 0 4px;
+    font-weight: 700;
+}
+
+.biomed-muted {
+    color: var(--fg-slate-500);
+    font-size: 0.8rem;
+}
+
+/* "Omnia is not a medical device" (session 20a): where the biomedical and hospital areas start */
+.medical-device-notice {
+    border: 1px solid var(--ln-amber-200);
+    border-left-width: 4px;
+    background: var(--bg-amber-50);
+    color: var(--fg-amber-800);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 8px 0;
+    font-size: 0.82rem;
+}
+
+.biomed-bad {
+    color: var(--fg-red-700);
+    font-size: 0.83rem;
+    margin: 4px 0;
+}
+
+.biomed-bad:empty {
+    display: none;
+}
+
+.biomed-kev {
+    color: var(--fg-red-700);
+    font-weight: 700;
+}
+
+.biomed-link {
+    border: 0;
+    background: transparent;
+    color: var(--fg-sky-700);
+    font-weight: 600;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+}
+
+.biomed-link:hover,
+.biomed-link:focus-visible {
+    text-decoration: underline;
+}
+
+.biomed-actions,
+.biomed-maint-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.biomed-subform {
+    border-top: 1px dashed var(--ln-slate-200);
+    margin-top: 8px;
+    padding-top: 8px;
+}
+
+.biomed-table-wrap {
+    overflow-x: auto;
+}
+
+.biomed-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+}
+
+.biomed-table th,
+.biomed-table td {
+    text-align: left;
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    vertical-align: top;
+}
+
+.biomed-row-manual td:first-child {
+    border-left: 3px dashed var(--ln-slate-400);
+}
+
+.biomed-row-kev td:first-child {
+    border-left: 3px solid var(--ln-red-600);
+}
+
+.biomed-maint-list,
+.biomed-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.biomed-maint,
+.biomed-item {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--ln-slate-100);
+}
+
+.biomed-maint-done {
+    opacity: 0.7;
+}
+
+.biomed-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.biomed-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.biomed-item-manual .biomed-link::after {
+    content: " ⌁";
+    color: var(--fg-slate-400);
+}
+
+.biomed-add {
+    margin-top: 6px;
+}
+
+.biomed-section {
+    padding: 14px 16px;
+    margin-top: 16px;
+}
+
+.biomed-section h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.15rem;
+}
+
+.biomed-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 6px 0;
+}
+
+.biomed-toolbar .panel-search-input {
+    min-width: 240px;
+    flex: 1 1 240px;
+}
+
+.biomed-toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: auto;
+}
+
+/* maintenance in the calendar grid: a separate, read-only source */
+.cal-badge.biomed-cal-badge {
+    background: var(--bg-cyan-50);
+    color: var(--fg-cyan-800);
+    border: 1px dashed var(--ln-cyan-500);
+    cursor: pointer;
+}
+
+.cal-badge.biomed-cal-soon {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+    border-color: var(--ln-amber-500);
+}
+
+.cal-badge.biomed-cal-overdue {
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+    border-color: var(--ln-red-500);
+}
+
+.cal-badge.biomed-cal-done {
+    opacity: 0.6;
+    text-decoration: line-through;
+}

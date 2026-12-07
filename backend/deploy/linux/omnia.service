@@ -1,0 +1,31 @@
+[Unit]
+Description=Omnia-Network (Rust, port 8000)
+After=network.target
+
+# Packaged copy (cargo deb) of backend/deploy/omnia-gateway.service: the same settings with the
+# project folder at /opt/omnia. The package installs it disabled: `sudo systemctl enable --now omnia`.
+[Service]
+Type=simple
+WorkingDirectory=/opt/omnia
+Environment=OMNIA_PROJECT_ROOT=/opt/omnia
+# Only this machine reaches Omnia until the Admin opens it (e.g. 0.0.0.0:8000 behind the firewall)
+Environment=OMNIA_GATEWAY_ADDR=127.0.0.1:8000
+Environment=RUST_LOG=info
+# glibc keeps fewer malloc arenas: measured in session 9, peak RSS at 2,000 devices 235 MB -> 112 MB
+Environment=MALLOC_ARENA_MAX=2
+Environment=OMNIA_CALENDAR_SCHEDULER=rust
+Environment=OMNIA_NETWORK_MONITOR=on
+Environment=OMNIA_ANOMALY_DETECTOR=rust
+Environment=OMNIA_STARTUP_TASKS=rust
+Environment=OMNIA_SERVE_STATIC=rust
+ExecStart=/opt/omnia/bin/omnia_backend_rust
+Restart=always
+RestartSec=3
+TimeoutStopSec=4
+MemoryHigh=320M
+MemoryMax=384M
+StandardOutput=append:/opt/omnia/logs/gateway.log
+StandardError=append:/opt/omnia/logs/gateway.log
+
+[Install]
+WantedBy=multi-user.target

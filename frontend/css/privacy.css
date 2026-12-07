@@ -1,0 +1,92 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Settings → Privacy (js/views/settings_privacy.js) and the employee-monitoring notice (js/views/monitoring_notice.js), session 20a */
+.privacy-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--fg-slate-900);
+    margin-bottom: 10px;
+}
+
+.privacy-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+    font-size: 0.86rem;
+}
+
+.privacy-table th,
+.privacy-table td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ln-slate-200);
+}
+
+.privacy-days {
+    width: 110px;
+    padding: 6px 8px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+}
+
+.privacy-muted {
+    color: var(--fg-slate-500);
+    font-size: 0.8rem;
+}
+
+.privacy-person-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin: 10px 0;
+}
+
+.privacy-person-fields label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--fg-slate-600);
+}
+
+.privacy-person-fields input {
+    padding: 8px 10px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 8px;
+}
+
+.privacy-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.privacy-result:not(:empty) {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--bg-green-50);
+    border: 1px solid var(--ln-green-200);
+    border-radius: 8px;
+    color: var(--fg-green-800);
+    font-size: 0.85rem;
+}
+
+.monitoring-notice-line {
+    margin: 10px 0;
+    padding: 10px 12px;
+    background: var(--bg-amber-100);
+    border: 1px solid var(--ln-amber-200);
+    border-radius: 8px;
+    color: var(--fg-amber-800);
+    font-size: 0.82rem;
+}
+
+.monitoring-notice-list {
+    margin: 8px 0 0 18px;
+    padding: 0;
+    font-size: 0.84rem;
+    color: var(--fg-slate-700);
+}

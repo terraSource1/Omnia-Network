@@ -1,0 +1,1839 @@
+{
+ "version": 1,
+ "sets": [
+  "full",
+  "clinic",
+  "polyclinic"
+ ],
+ "areas": [
+  {
+   "key": "emergency",
+   "names": {
+    "it": "Emergenza e urgenza",
+    "de": "Notfallversorgung",
+    "en": "Emergency care",
+    "fr": "Médecine d'urgence",
+    "es": "Urgencias y emergencias"
+   },
+   "departments": [
+    {
+     "key": "er",
+     "names": {
+      "it": "Pronto Soccorso / Triage",
+      "de": "Notaufnahme / Triage",
+      "en": "Emergency Department / Triage",
+      "fr": "Urgences / Accueil et tri",
+      "es": "Urgencias / Triaje"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "triage",
+       "names": {
+        "it": "Triage",
+        "de": "Triage",
+        "en": "Triage",
+        "fr": "Accueil et tri",
+        "es": "Triaje"
+       }
+      },
+      {
+       "key": "visit_1",
+       "names": {
+        "it": "Box visita 1",
+        "de": "Behandlungsraum 1",
+        "en": "Treatment bay 1",
+        "fr": "Box d'examen 1",
+        "es": "Box de exploración 1"
+       }
+      },
+      {
+       "key": "visit_2",
+       "names": {
+        "it": "Box visita 2",
+        "de": "Behandlungsraum 2",
+        "en": "Treatment bay 2",
+        "fr": "Box d'examen 2",
+        "es": "Box de exploración 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "shock_room",
+     "names": {
+      "it": "Shock Room (Sala Rossa)",
+      "de": "Schockraum",
+      "en": "Resuscitation room (Resus)",
+      "fr": "Salle de déchocage",
+      "es": "Sala de reanimación (box vital)"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "shock_1",
+       "names": {
+        "it": "Shock room 1",
+        "de": "Schockraum 1",
+        "en": "Resus bay 1",
+        "fr": "Déchocage 1",
+        "es": "Box vital 1"
+       }
+      }
+     ]
+    },
+    {
+     "key": "obi",
+     "names": {
+      "it": "OBI - Osservazione Breve Intensiva",
+      "de": "Aufnahmestation (Kurzlieger)",
+      "en": "Clinical Decision Unit (short stay)",
+      "fr": "Unité d'hospitalisation de courte durée (UHCD)",
+      "es": "Unidad de Observación de Urgencias"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "room_1",
+       "names": {
+        "it": "Stanza 1",
+        "de": "Zimmer 1",
+        "en": "Room 1",
+        "fr": "Chambre 1",
+        "es": "Habitación 1"
+       }
+      },
+      {
+       "key": "room_2",
+       "names": {
+        "it": "Stanza 2",
+        "de": "Zimmer 2",
+        "en": "Room 2",
+        "fr": "Chambre 2",
+        "es": "Habitación 2"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "wards",
+   "names": {
+    "it": "Degenze ordinarie",
+    "de": "Normalstationen",
+    "en": "Inpatient wards",
+    "fr": "Services d'hospitalisation",
+    "es": "Hospitalización"
+   },
+   "departments": [
+    {
+     "key": "internal_medicine",
+     "names": {
+      "it": "Medicina Generale (Interna)",
+      "de": "Innere Medizin",
+      "en": "General Internal Medicine",
+      "fr": "Médecine interne",
+      "es": "Medicina Interna"
+     },
+     "sets": [
+      "full",
+      "clinic"
+     ],
+     "rooms": [
+      {
+       "key": "nurse_station",
+       "names": {
+        "it": "Postazione infermieristica",
+        "de": "Stationsstützpunkt",
+        "en": "Nurses' station",
+        "fr": "Poste de soins",
+        "es": "Control de enfermería"
+       }
+      },
+      {
+       "key": "room_1",
+       "names": {
+        "it": "Stanza 1",
+        "de": "Zimmer 1",
+        "en": "Room 1",
+        "fr": "Chambre 1",
+        "es": "Habitación 1"
+       }
+      },
+      {
+       "key": "room_2",
+       "names": {
+        "it": "Stanza 2",
+        "de": "Zimmer 2",
+        "en": "Room 2",
+        "fr": "Chambre 2",
+        "es": "Habitación 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "general_surgery",
+     "names": {
+      "it": "Chirurgia Generale",
+      "de": "Allgemeinchirurgie",
+      "en": "General Surgery",
+      "fr": "Chirurgie générale",
+      "es": "Cirugía General"
+     },
+     "sets": [
+      "full",
+      "clinic"
+     ],
+     "rooms": [
+      {
+       "key": "nurse_station",
+       "names": {
+        "it": "Postazione infermieristica",
+        "de": "Stationsstützpunkt",
+        "en": "Nurses' station",
+        "fr": "Poste de soins",
+        "es": "Control de enfermería"
+       }
+      },
+      {
+       "key": "room_1",
+       "names": {
+        "it": "Stanza 1",
+        "de": "Zimmer 1",
+        "en": "Room 1",
+        "fr": "Chambre 1",
+        "es": "Habitación 1"
+       }
+      },
+      {
+       "key": "room_2",
+       "names": {
+        "it": "Stanza 2",
+        "de": "Zimmer 2",
+        "en": "Room 2",
+        "fr": "Chambre 2",
+        "es": "Habitación 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "orthopaedics",
+     "names": {
+      "it": "Ortopedia e Traumatologia",
+      "de": "Orthopädie und Unfallchirurgie",
+      "en": "Trauma and Orthopaedics",
+      "fr": "Orthopédie et traumatologie",
+      "es": "Cirugía Ortopédica y Traumatología"
+     },
+     "sets": [
+      "full",
+      "clinic"
+     ],
+     "rooms": [
+      {
+       "key": "nurse_station",
+       "names": {
+        "it": "Postazione infermieristica",
+        "de": "Stationsstützpunkt",
+        "en": "Nurses' station",
+        "fr": "Poste de soins",
+        "es": "Control de enfermería"
+       }
+      },
+      {
+       "key": "room_1",
+       "names": {
+        "it": "Stanza 1",
+        "de": "Zimmer 1",
+        "en": "Room 1",
+        "fr": "Chambre 1",
+        "es": "Habitación 1"
+       }
+      },
+      {
+       "key": "room_2",
+       "names": {
+        "it": "Stanza 2",
+        "de": "Zimmer 2",
+        "en": "Room 2",
+        "fr": "Chambre 2",
+        "es": "Habitación 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "cardiology",
+     "names": {
+      "it": "Cardiologia",
+      "de": "Kardiologie",
+      "en": "Cardiology",
+      "fr": "Cardiologie",
+      "es": "Cardiología"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "nurse_station",
+       "names": {
+        "it": "Postazione infermieristica",
+        "de": "Stationsstützpunkt",
+        "en": "Nurses' station",
+        "fr": "Poste de soins",
+        "es": "Control de enfermería"
+       }
+      },
+      {
+       "key": "room_1",
+       "names": {
+        "it": "Stanza 1",
+        "de": "Zimmer 1",
+        "en": "Room 1",
+        "fr": "Chambre 1",
+        "es": "Habitación 1"
+       }
+      },
+      {
+       "key": "room_2",
+       "names": {
+        "it": "Stanza 2",
+        "de": "Zimmer 2",
+        "en": "Room 2",
+        "fr": "Chambre 2",
+        "es": "Habitación 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "neurology",
+     "names": {
+      "it": "Neurologia",
+      "de": "Neurologie",
+      "en": "Neurology",
+      "fr": "Neurologie",
+      "es": "Neurología"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "nurse_station",
+       "names": {
+        "it": "Postazione infermieristica",
+        "de": "Stationsstützpunkt",
+        "en": "Nurses' station",
+        "fr": "Poste de soins",
+        "es": "Control de enfermería"
+       }
+      },
+      {
+       "key": "room_1",
+       "names": {
+        "it": "Stanza 1",
+        "de": "Zimmer 1",
+        "en": "Room 1",
+        "fr": "Chambre 1",
+        "es": "Habitación 1"
+       }
+      },
+      {
+       "key": "room_2",
+       "names": {
+        "it": "Stanza 2",
+        "de": "Zimmer 2",
+        "en": "Room 2",
+        "fr": "Chambre 2",
+        "es": "Habitación 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "paediatrics",
+     "names": {
+      "it": "Pediatria",
+      "de": "Kinder- und Jugendmedizin",
+      "en": "Paediatrics",
+      "fr": "Pédiatrie",
+      "es": "Pediatría"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "nurse_station",
+       "names": {
+        "it": "Postazione infermieristica",
+        "de": "Stationsstützpunkt",
+        "en": "Nurses' station",
+        "fr": "Poste de soins",
+        "es": "Control de enfermería"
+       }
+      },
+      {
+       "key": "room_1",
+       "names": {
+        "it": "Stanza 1",
+        "de": "Zimmer 1",
+        "en": "Room 1",
+        "fr": "Chambre 1",
+        "es": "Habitación 1"
+       }
+      },
+      {
+       "key": "room_2",
+       "names": {
+        "it": "Stanza 2",
+        "de": "Zimmer 2",
+        "en": "Room 2",
+        "fr": "Chambre 2",
+        "es": "Habitación 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "obstetrics",
+     "names": {
+      "it": "Ostetricia e Ginecologia",
+      "de": "Gynäkologie und Geburtshilfe",
+      "en": "Obstetrics and Gynaecology",
+      "fr": "Gynécologie-obstétrique",
+      "es": "Obstetricia y Ginecología"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "nurse_station",
+       "names": {
+        "it": "Postazione infermieristica",
+        "de": "Stationsstützpunkt",
+        "en": "Nurses' station",
+        "fr": "Poste de soins",
+        "es": "Control de enfermería"
+       }
+      },
+      {
+       "key": "room_1",
+       "names": {
+        "it": "Stanza 1",
+        "de": "Zimmer 1",
+        "en": "Room 1",
+        "fr": "Chambre 1",
+        "es": "Habitación 1"
+       }
+      },
+      {
+       "key": "room_2",
+       "names": {
+        "it": "Stanza 2",
+        "de": "Zimmer 2",
+        "en": "Room 2",
+        "fr": "Chambre 2",
+        "es": "Habitación 2"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "critical",
+   "names": {
+    "it": "Area critica e terapia intensiva",
+    "de": "Intensivmedizin",
+    "en": "Critical care",
+    "fr": "Soins critiques",
+    "es": "Cuidados críticos"
+   },
+   "departments": [
+    {
+     "key": "icu",
+     "names": {
+      "it": "Terapia Intensiva / Rianimazione",
+      "de": "Intensivstation",
+      "en": "Intensive Care Unit (ICU)",
+      "fr": "Réanimation",
+      "es": "Unidad de Cuidados Intensivos (UCI)"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "central_station",
+       "names": {
+        "it": "Centrale di monitoraggio",
+        "de": "Überwachungszentrale",
+        "en": "Central monitoring station",
+        "fr": "Centrale de surveillance",
+        "es": "Central de monitorización"
+       }
+      },
+      {
+       "key": "bed_1",
+       "names": {
+        "it": "Box letto 1",
+        "de": "Bettplatz 1",
+        "en": "ICU bed bay 1",
+        "fr": "Box de réanimation 1",
+        "es": "Box UCI 1"
+       }
+      },
+      {
+       "key": "bed_2",
+       "names": {
+        "it": "Box letto 2",
+        "de": "Bettplatz 2",
+        "en": "ICU bed bay 2",
+        "fr": "Box de réanimation 2",
+        "es": "Box UCI 2"
+       }
+      },
+      {
+       "key": "bed_3",
+       "names": {
+        "it": "Box letto 3",
+        "de": "Bettplatz 3",
+        "en": "ICU bed bay 3",
+        "fr": "Box de réanimation 3",
+        "es": "Box UCI 3"
+       }
+      },
+      {
+       "key": "bed_4",
+       "names": {
+        "it": "Box letto 4",
+        "de": "Bettplatz 4",
+        "en": "ICU bed bay 4",
+        "fr": "Box de réanimation 4",
+        "es": "Box UCI 4"
+       }
+      }
+     ]
+    },
+    {
+     "key": "ccu",
+     "names": {
+      "it": "UTIC - Terapia Intensiva Cardiologica",
+      "de": "Kardiologische Intensivstation (CCU)",
+      "en": "Coronary Care Unit (CCU)",
+      "fr": "Unité de soins intensifs cardiologiques (USIC)",
+      "es": "Unidad Coronaria"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "central_station",
+       "names": {
+        "it": "Centrale di monitoraggio",
+        "de": "Überwachungszentrale",
+        "en": "Central monitoring station",
+        "fr": "Centrale de surveillance",
+        "es": "Central de monitorización"
+       }
+      },
+      {
+       "key": "bed_1",
+       "names": {
+        "it": "Box letto 1",
+        "de": "Bettplatz 1",
+        "en": "Bed bay 1",
+        "fr": "Box 1",
+        "es": "Box 1"
+       }
+      },
+      {
+       "key": "bed_2",
+       "names": {
+        "it": "Box letto 2",
+        "de": "Bettplatz 2",
+        "en": "Bed bay 2",
+        "fr": "Box 2",
+        "es": "Box 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "nicu",
+     "names": {
+      "it": "Neonatologia / Terapia Intensiva Neonatale (TIN)",
+      "de": "Neonatologie / Neonatologische Intensivstation",
+      "en": "Neonatal Intensive Care Unit (NICU)",
+      "fr": "Néonatologie / Réanimation néonatale",
+      "es": "Neonatología / UCI Neonatal"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "station_1",
+       "names": {
+        "it": "Postazione TIN 1",
+        "de": "Inkubatorplatz 1",
+        "en": "NICU station 1",
+        "fr": "Poste de réanimation néonatale 1",
+        "es": "Puesto UCI neonatal 1"
+       }
+      },
+      {
+       "key": "station_2",
+       "names": {
+        "it": "Postazione TIN 2",
+        "de": "Inkubatorplatz 2",
+        "en": "NICU station 2",
+        "fr": "Poste de réanimation néonatale 2",
+        "es": "Puesto UCI neonatal 2"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "surgery",
+   "names": {
+    "it": "Blocco operatorio",
+    "de": "OP-Bereich",
+    "en": "Surgical suite",
+    "fr": "Bloc opératoire et secteur interventionnel",
+    "es": "Bloque quirúrgico"
+   },
+   "departments": [
+    {
+     "key": "operating_rooms",
+     "names": {
+      "it": "Sale Operatorie",
+      "de": "Zentral-OP",
+      "en": "Operating theatres",
+      "fr": "Bloc opératoire",
+      "es": "Quirófanos"
+     },
+     "sets": [
+      "full",
+      "clinic"
+     ],
+     "rooms": [
+      {
+       "key": "theatre_1",
+       "names": {
+        "it": "Sala operatoria 1",
+        "de": "OP-Saal 1",
+        "en": "Operating theatre 1",
+        "fr": "Salle d'opération 1",
+        "es": "Quirófano 1"
+       }
+      },
+      {
+       "key": "theatre_2",
+       "names": {
+        "it": "Sala operatoria 2",
+        "de": "OP-Saal 2",
+        "en": "Operating theatre 2",
+        "fr": "Salle d'opération 2",
+        "es": "Quirófano 2"
+       }
+      },
+      {
+       "key": "theatre_3",
+       "names": {
+        "it": "Sala operatoria 3",
+        "de": "OP-Saal 3",
+        "en": "Operating theatre 3",
+        "fr": "Salle d'opération 3",
+        "es": "Quirófano 3"
+       }
+      }
+     ]
+    },
+    {
+     "key": "recovery",
+     "names": {
+      "it": "Recovery Room (Sala Risveglio)",
+      "de": "Aufwachraum",
+      "en": "Recovery room (PACU)",
+      "fr": "Salle de surveillance post-interventionnelle (SSPI)",
+      "es": "Unidad de Recuperación Postanestésica (URPA)"
+     },
+     "sets": [
+      "full",
+      "clinic"
+     ],
+     "rooms": [
+      {
+       "key": "bay_1",
+       "names": {
+        "it": "Postazione 1",
+        "de": "Überwachungsplatz 1",
+        "en": "Recovery bay 1",
+        "fr": "Poste 1",
+        "es": "Puesto 1"
+       }
+      },
+      {
+       "key": "bay_2",
+       "names": {
+        "it": "Postazione 2",
+        "de": "Überwachungsplatz 2",
+        "en": "Recovery bay 2",
+        "fr": "Poste 2",
+        "es": "Puesto 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "delivery",
+     "names": {
+      "it": "Sale Parto",
+      "de": "Kreißsaal",
+      "en": "Delivery suite",
+      "fr": "Salle de naissance",
+      "es": "Paritorio"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "delivery_room_1",
+       "names": {
+        "it": "Sala parto 1",
+        "de": "Kreißsaal 1",
+        "en": "Delivery room 1",
+        "fr": "Salle de naissance 1",
+        "es": "Sala de partos 1"
+       }
+      },
+      {
+       "key": "delivery_room_2",
+       "names": {
+        "it": "Sala parto 2",
+        "de": "Kreißsaal 2",
+        "en": "Delivery room 2",
+        "fr": "Salle de naissance 2",
+        "es": "Sala de partos 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "cath_lab",
+     "names": {
+      "it": "Emodinamica / Sala Angiografica",
+      "de": "Herzkatheterlabor / Angiographie",
+      "en": "Cardiac catheter lab / Angiography",
+      "fr": "Salle de cathétérisme / Angiographie",
+      "es": "Hemodinámica / Angiografía"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "angio",
+       "names": {
+        "it": "Sala angiografica",
+        "de": "Angiographieraum",
+        "en": "Angiography suite",
+        "fr": "Salle d'angiographie",
+        "es": "Sala de angiografía"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "diagnostics",
+   "names": {
+    "it": "Diagnostica e servizi clinici",
+    "de": "Diagnostik und klinische Dienste",
+    "en": "Diagnostics and clinical services",
+    "fr": "Diagnostic et services cliniques",
+    "es": "Diagnóstico y servicios clínicos"
+   },
+   "departments": [
+    {
+     "key": "radiology",
+     "names": {
+      "it": "Radiologia / Diagnostica per Immagini",
+      "de": "Radiologie",
+      "en": "Radiology / Diagnostic Imaging",
+      "fr": "Imagerie médicale (radiologie)",
+      "es": "Radiodiagnóstico"
+     },
+     "sets": [
+      "full",
+      "clinic",
+      "polyclinic"
+     ],
+     "rooms": [
+      {
+       "key": "ct",
+       "names": {
+        "it": "Sala TAC",
+        "de": "CT-Raum",
+        "en": "CT room",
+        "fr": "Salle de scanner",
+        "es": "Sala de TAC"
+       }
+      },
+      {
+       "key": "mri",
+       "names": {
+        "it": "Sala RM",
+        "de": "MRT-Raum",
+        "en": "MRI room",
+        "fr": "Salle d'IRM",
+        "es": "Sala de RM"
+       }
+      },
+      {
+       "key": "xray",
+       "names": {
+        "it": "Sala RX",
+        "de": "Röntgenraum",
+        "en": "X-ray room",
+        "fr": "Salle de radiologie conventionnelle",
+        "es": "Sala de rayos X"
+       }
+      },
+      {
+       "key": "ultrasound",
+       "names": {
+        "it": "Sala ecografia",
+        "de": "Ultraschallraum",
+        "en": "Ultrasound room",
+        "fr": "Salle d'échographie",
+        "es": "Sala de ecografía"
+       }
+      },
+      {
+       "key": "mammography",
+       "names": {
+        "it": "Sala mammografia",
+        "de": "Mammographieraum",
+        "en": "Mammography room",
+        "fr": "Salle de mammographie",
+        "es": "Sala de mamografía"
+       }
+      },
+      {
+       "key": "reporting",
+       "names": {
+        "it": "Sala refertazione",
+        "de": "Befundungsraum",
+        "en": "Reporting room",
+        "fr": "Salle d'interprétation",
+        "es": "Sala de informes"
+       }
+      }
+     ]
+    },
+    {
+     "key": "core_lab",
+     "names": {
+      "it": "Laboratorio Analisi (Core-Lab)",
+      "de": "Zentrallabor",
+      "en": "Clinical laboratory (Core lab)",
+      "fr": "Laboratoire de biologie médicale",
+      "es": "Laboratorio de Análisis Clínicos"
+     },
+     "sets": [
+      "full",
+      "clinic",
+      "polyclinic"
+     ],
+     "rooms": [
+      {
+       "key": "core",
+       "names": {
+        "it": "Core-Lab",
+        "de": "Analysestraße",
+        "en": "Core lab",
+        "fr": "Plateau technique automatisé",
+        "es": "Core-Lab"
+       }
+      },
+      {
+       "key": "sample_reception",
+       "names": {
+        "it": "Accettazione campioni",
+        "de": "Probeneingang",
+        "en": "Sample reception",
+        "fr": "Réception des échantillons",
+        "es": "Recepción de muestras"
+       }
+      }
+     ]
+    },
+    {
+     "key": "transfusion",
+     "names": {
+      "it": "Servizio Trasfusionale (Emoteca)",
+      "de": "Transfusionsmedizin / Blutdepot",
+      "en": "Blood bank / Transfusion service",
+      "fr": "Dépôt de sang / Transfusion",
+      "es": "Servicio de Transfusión (Banco de sangre)"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "fridges",
+       "names": {
+        "it": "Sala frigoriferi",
+        "de": "Kühlraum",
+        "en": "Blood fridge room",
+        "fr": "Salle des réfrigérateurs",
+        "es": "Sala de neveras"
+       }
+      }
+     ]
+    },
+    {
+     "key": "pathology",
+     "names": {
+      "it": "Anatomia Patologica",
+      "de": "Pathologie",
+      "en": "Histopathology",
+      "fr": "Anatomie et cytologie pathologiques",
+      "es": "Anatomía Patológica"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "histology",
+       "names": {
+        "it": "Laboratorio istologia",
+        "de": "Histologielabor",
+        "en": "Histology lab",
+        "fr": "Laboratoire d'histologie",
+        "es": "Laboratorio de histología"
+       }
+      }
+     ]
+    },
+    {
+     "key": "nuclear_medicine",
+     "names": {
+      "it": "Medicina Nucleare",
+      "de": "Nuklearmedizin",
+      "en": "Nuclear Medicine",
+      "fr": "Médecine nucléaire",
+      "es": "Medicina Nuclear"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "pet_ct",
+       "names": {
+        "it": "Sala PET-CT",
+        "de": "PET-CT-Raum",
+        "en": "PET-CT room",
+        "fr": "Salle TEP-TDM",
+        "es": "Sala PET-TC"
+       }
+      },
+      {
+       "key": "spect_ct",
+       "names": {
+        "it": "Sala SPECT-CT",
+        "de": "SPECT-CT-Raum",
+        "en": "SPECT-CT room",
+        "fr": "Salle TEMP-TDM",
+        "es": "Sala SPECT-TC"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "outpatient",
+   "names": {
+    "it": "Ambulatori e Day Hospital",
+    "de": "Ambulanz und Tagesklinik",
+    "en": "Outpatient and day care",
+    "fr": "Consultations et hôpital de jour",
+    "es": "Consultas externas y hospital de día"
+   },
+   "departments": [
+    {
+     "key": "outpatient_clinics",
+     "names": {
+      "it": "Poliambulatori Specialistici",
+      "de": "Ambulanzen / Fachsprechstunden",
+      "en": "Outpatient clinics",
+      "fr": "Consultations externes",
+      "es": "Consultas Externas"
+     },
+     "sets": [
+      "full",
+      "clinic",
+      "polyclinic"
+     ],
+     "rooms": [
+      {
+       "key": "consulting_1",
+       "names": {
+        "it": "Ambulatorio 1",
+        "de": "Sprechzimmer 1",
+        "en": "Consulting room 1",
+        "fr": "Salle de consultation 1",
+        "es": "Consulta 1"
+       }
+      },
+      {
+       "key": "consulting_2",
+       "names": {
+        "it": "Ambulatorio 2",
+        "de": "Sprechzimmer 2",
+        "en": "Consulting room 2",
+        "fr": "Salle de consultation 2",
+        "es": "Consulta 2"
+       }
+      },
+      {
+       "key": "consulting_3",
+       "names": {
+        "it": "Ambulatorio 3",
+        "de": "Sprechzimmer 3",
+        "en": "Consulting room 3",
+        "fr": "Salle de consultation 3",
+        "es": "Consulta 3"
+       }
+      }
+     ]
+    },
+    {
+     "key": "day_hospital",
+     "names": {
+      "it": "Day Hospital / Day Surgery",
+      "de": "Tagesklinik / Ambulantes Operieren",
+      "en": "Day hospital / Day surgery",
+      "fr": "Hôpital de jour / Chirurgie ambulatoire",
+      "es": "Hospital de Día / Cirugía Mayor Ambulatoria"
+     },
+     "sets": [
+      "full",
+      "clinic",
+      "polyclinic"
+     ],
+     "rooms": [
+      {
+       "key": "treatment",
+       "names": {
+        "it": "Sala terapie",
+        "de": "Behandlungsraum",
+        "en": "Treatment room",
+        "fr": "Salle de soins",
+        "es": "Sala de tratamientos"
+       }
+      },
+      {
+       "key": "room_1",
+       "names": {
+        "it": "Sala 1",
+        "de": "Raum 1",
+        "en": "Room 1",
+        "fr": "Salle 1",
+        "es": "Sala 1"
+       }
+      }
+     ]
+    },
+    {
+     "key": "dialysis",
+     "names": {
+      "it": "Emodialisi / Nefrologia",
+      "de": "Dialyse / Nephrologie",
+      "en": "Renal dialysis unit",
+      "fr": "Hémodialyse / Néphrologie",
+      "es": "Hemodiálisis / Nefrología"
+     },
+     "sets": [
+      "full",
+      "polyclinic"
+     ],
+     "rooms": [
+      {
+       "key": "dialysis_room",
+       "names": {
+        "it": "Sala dialisi",
+        "de": "Dialysesaal",
+        "en": "Dialysis room",
+        "fr": "Salle de dialyse",
+        "es": "Sala de hemodiálisis"
+       }
+      },
+      {
+       "key": "water_treatment",
+       "names": {
+        "it": "Locale trattamento acqua",
+        "de": "Wasseraufbereitung",
+        "en": "Water treatment room",
+        "fr": "Local de traitement d'eau",
+        "es": "Sala de tratamiento de agua"
+       }
+      }
+     ]
+    },
+    {
+     "key": "endoscopy",
+     "names": {
+      "it": "Endoscopia",
+      "de": "Endoskopie",
+      "en": "Endoscopy unit",
+      "fr": "Endoscopie",
+      "es": "Endoscopia"
+     },
+     "sets": [
+      "full",
+      "clinic",
+      "polyclinic"
+     ],
+     "rooms": [
+      {
+       "key": "endoscopy_room_1",
+       "names": {
+        "it": "Sala endoscopia 1",
+        "de": "Endoskopieraum 1",
+        "en": "Endoscopy room 1",
+        "fr": "Salle d'endoscopie 1",
+        "es": "Sala de endoscopia 1"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "technical",
+   "names": {
+    "it": "Servizi tecnico-logistici",
+    "de": "Technik und Logistik",
+    "en": "Technical and logistics services",
+    "fr": "Services techniques et logistiques",
+    "es": "Servicios técnicos y logísticos"
+   },
+   "departments": [
+    {
+     "key": "cssd",
+     "names": {
+      "it": "Centrale di Sterilizzazione (CSSD)",
+      "de": "Zentralsterilisation (AEMP)",
+      "en": "Sterile Services Department (CSSD)",
+      "fr": "Stérilisation centrale",
+      "es": "Central de Esterilización"
+     },
+     "sets": [
+      "full",
+      "clinic"
+     ],
+     "rooms": [
+      {
+       "key": "washing",
+       "names": {
+        "it": "Zona lavaggio",
+        "de": "Reinigungszone",
+        "en": "Washing area",
+        "fr": "Zone de lavage",
+        "es": "Zona de lavado"
+       }
+      },
+      {
+       "key": "autoclaves",
+       "names": {
+        "it": "Zona autoclavi",
+        "de": "Sterilisationszone",
+        "en": "Autoclave area",
+        "fr": "Zone des autoclaves",
+        "es": "Zona de autoclaves"
+       }
+      }
+     ]
+    },
+    {
+     "key": "pharmacy",
+     "names": {
+      "it": "Farmacia Ospedaliera",
+      "de": "Krankenhausapotheke",
+      "en": "Hospital pharmacy",
+      "fr": "Pharmacie à usage intérieur (PUI)",
+      "es": "Farmacia Hospitalaria"
+     },
+     "sets": [
+      "full",
+      "clinic"
+     ],
+     "rooms": [
+      {
+       "key": "automated_store",
+       "names": {
+        "it": "Magazzino automatizzato",
+        "de": "Automatisiertes Lager",
+        "en": "Automated store",
+        "fr": "Stockage automatisé",
+        "es": "Almacén automatizado"
+       }
+      },
+      {
+       "key": "compounding",
+       "names": {
+        "it": "Laboratorio galenico (UFA)",
+        "de": "Zytostatika-Herstellung",
+        "en": "Aseptic compounding unit",
+        "fr": "Unité de reconstitution des cytotoxiques",
+        "es": "Laboratorio de mezclas (citostáticos)"
+       }
+      }
+     ]
+    },
+    {
+     "key": "morgue",
+     "names": {
+      "it": "Servizio Mortuario",
+      "de": "Prosektur / Leichenhalle",
+      "en": "Mortuary",
+      "fr": "Chambre mortuaire",
+      "es": "Mortuorio"
+     },
+     "sets": [
+      "full"
+     ],
+     "rooms": [
+      {
+       "key": "room_1",
+       "names": {
+        "it": "Sala 1",
+        "de": "Raum 1",
+        "en": "Room 1",
+        "fr": "Salle 1",
+        "es": "Sala 1"
+       }
+      }
+     ]
+    },
+    {
+     "key": "plant_rooms",
+     "names": {
+      "it": "Centrali Tecnologiche (UPS, gruppi elettrogeni)",
+      "de": "Technikzentrale (USV, Notstrom)",
+      "en": "Plant rooms (UPS, generators)",
+      "fr": "Locaux techniques (onduleurs, groupes électrogènes)",
+      "es": "Salas técnicas (SAI, grupos electrógenos)"
+     },
+     "sets": [
+      "full",
+      "clinic",
+      "polyclinic"
+     ],
+     "rooms": [
+      {
+       "key": "ups",
+       "names": {
+        "it": "Locale UPS",
+        "de": "USV-Raum",
+        "en": "UPS room",
+        "fr": "Local onduleurs",
+        "es": "Sala SAI"
+       }
+      },
+      {
+       "key": "generator",
+       "names": {
+        "it": "Gruppo elettrogeno",
+        "de": "Notstromaggregat",
+        "en": "Generator room",
+        "fr": "Groupe électrogène",
+        "es": "Grupo electrógeno"
+       }
+      }
+     ]
+    },
+    {
+     "key": "server_room",
+     "names": {
+      "it": "Sala Server / CED",
+      "de": "Rechenzentrum / Serverraum",
+      "en": "Server room / Data centre",
+      "fr": "Salle serveurs / Datacenter",
+      "es": "Sala de servidores / CPD"
+     },
+     "sets": [
+      "full",
+      "clinic",
+      "polyclinic"
+     ],
+     "rooms": [
+      {
+       "key": "rack",
+       "names": {
+        "it": "Sala rack",
+        "de": "Serverraum",
+        "en": "Rack room",
+        "fr": "Salle des baies",
+        "es": "Sala de racks"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "equipment": [
+  {
+   "key": "patient_monitor",
+   "names": {
+    "it": "Monitor multiparametrico",
+    "de": "Patientenmonitor",
+    "en": "Patient monitor (multiparameter)",
+    "fr": "Moniteur multiparamétrique",
+    "es": "Monitor multiparamétrico"
+   },
+   "areas": [
+    "emergency",
+    "wards",
+    "critical",
+    "surgery"
+   ],
+   "networked": true
+  },
+  {
+   "key": "central_station",
+   "names": {
+    "it": "Centrale di monitoraggio",
+    "de": "Überwachungszentrale",
+    "en": "Central monitoring station",
+    "fr": "Centrale de surveillance",
+    "es": "Central de monitorización"
+   },
+   "areas": [
+    "emergency",
+    "wards",
+    "critical"
+   ],
+   "networked": true
+  },
+  {
+   "key": "ventilator",
+   "names": {
+    "it": "Ventilatore polmonare",
+    "de": "Beatmungsgerät",
+    "en": "Ventilator",
+    "fr": "Respirateur",
+    "es": "Respirador"
+   },
+   "areas": [
+    "emergency",
+    "critical",
+    "surgery"
+   ],
+   "networked": true
+  },
+  {
+   "key": "infusion_pump",
+   "names": {
+    "it": "Pompa d'infusione",
+    "de": "Infusionspumpe",
+    "en": "Infusion pump",
+    "fr": "Pompe à perfusion",
+    "es": "Bomba de infusión"
+   },
+   "areas": [
+    "emergency",
+    "wards",
+    "critical",
+    "surgery",
+    "outpatient"
+   ],
+   "networked": true
+  },
+  {
+   "key": "syringe_pump",
+   "names": {
+    "it": "Pompa a siringa",
+    "de": "Spritzenpumpe",
+    "en": "Syringe pump",
+    "fr": "Pousse-seringue",
+    "es": "Bomba de jeringa"
+   },
+   "areas": [
+    "emergency",
+    "wards",
+    "critical",
+    "surgery"
+   ],
+   "networked": true
+  },
+  {
+   "key": "pump_docking",
+   "names": {
+    "it": "Docking station per pompe",
+    "de": "Pumpen-Dockingstation",
+    "en": "Infusion pump docking station",
+    "fr": "Station d'accueil de pompes",
+    "es": "Estación de acoplamiento de bombas"
+   },
+   "areas": [
+    "wards",
+    "critical"
+   ],
+   "networked": true
+  },
+  {
+   "key": "anaesthesia",
+   "names": {
+    "it": "Stazione di anestesia",
+    "de": "Anästhesiearbeitsplatz",
+    "en": "Anaesthesia workstation",
+    "fr": "Station d'anesthésie",
+    "es": "Estación de anestesia"
+   },
+   "areas": [
+    "surgery"
+   ],
+   "networked": true
+  },
+  {
+   "key": "ct",
+   "names": {
+    "it": "TAC (tomografo computerizzato)",
+    "de": "Computertomograph (CT)",
+    "en": "CT scanner",
+    "fr": "Scanner (TDM)",
+    "es": "TAC (tomografía computarizada)"
+   },
+   "areas": [
+    "diagnostics",
+    "emergency"
+   ],
+   "networked": true
+  },
+  {
+   "key": "mri",
+   "names": {
+    "it": "Risonanza magnetica (RM)",
+    "de": "Magnetresonanztomograph (MRT)",
+    "en": "MRI scanner",
+    "fr": "IRM",
+    "es": "Resonancia magnética (RM)"
+   },
+   "areas": [
+    "diagnostics"
+   ],
+   "networked": true
+  },
+  {
+   "key": "xray_dr",
+   "names": {
+    "it": "Radiografo digitale (RX/DR)",
+    "de": "Digitales Röntgensystem (DR)",
+    "en": "Digital X-ray system (DR)",
+    "fr": "Radiologie numérique (DR)",
+    "es": "Equipo de rayos X digital (DR)"
+   },
+   "areas": [
+    "diagnostics",
+    "emergency"
+   ],
+   "networked": true
+  },
+  {
+   "key": "mammography",
+   "names": {
+    "it": "Mammografo",
+    "de": "Mammographiesystem",
+    "en": "Mammography system",
+    "fr": "Mammographe",
+    "es": "Mamógrafo"
+   },
+   "areas": [
+    "diagnostics"
+   ],
+   "networked": true
+  },
+  {
+   "key": "ultrasound",
+   "names": {
+    "it": "Ecografo",
+    "de": "Ultraschallgerät",
+    "en": "Ultrasound system",
+    "fr": "Échographe",
+    "es": "Ecógrafo"
+   },
+   "areas": [
+    "diagnostics",
+    "outpatient",
+    "emergency",
+    "critical"
+   ],
+   "networked": true
+  },
+  {
+   "key": "c_arm",
+   "names": {
+    "it": "Arco a C",
+    "de": "C-Bogen",
+    "en": "C-arm",
+    "fr": "Arceau chirurgical",
+    "es": "Arco en C"
+   },
+   "areas": [
+    "surgery"
+   ],
+   "networked": true
+  },
+  {
+   "key": "angiography",
+   "names": {
+    "it": "Angiografo",
+    "de": "Angiographieanlage",
+    "en": "Angiography system",
+    "fr": "Angiographe",
+    "es": "Angiógrafo"
+   },
+   "areas": [
+    "surgery",
+    "diagnostics"
+   ],
+   "networked": true
+  },
+  {
+   "key": "contrast_injector",
+   "names": {
+    "it": "Iniettore di mezzo di contrasto",
+    "de": "Kontrastmittelinjektor",
+    "en": "Contrast media injector",
+    "fr": "Injecteur de produit de contraste",
+    "es": "Inyector de contraste"
+   },
+   "areas": [
+    "diagnostics"
+   ],
+   "networked": true
+  },
+  {
+   "key": "pet_ct",
+   "names": {
+    "it": "PET-CT / SPECT-CT",
+    "de": "PET-CT / SPECT-CT",
+    "en": "PET-CT / SPECT-CT",
+    "fr": "TEP-TDM / TEMP-TDM",
+    "es": "PET-TC / SPECT-TC"
+   },
+   "areas": [
+    "diagnostics"
+   ],
+   "networked": true
+  },
+  {
+   "key": "pacs_workstation",
+   "names": {
+    "it": "Workstation di refertazione (PACS)",
+    "de": "PACS-Befundungsstation",
+    "en": "PACS reporting workstation",
+    "fr": "Console d'interprétation PACS",
+    "es": "Estación de informes PACS"
+   },
+   "areas": [
+    "diagnostics"
+   ],
+   "networked": true
+  },
+  {
+   "key": "lab_analyser",
+   "names": {
+    "it": "Analizzatore di laboratorio",
+    "de": "Laboranalysegerät",
+    "en": "Laboratory analyser",
+    "fr": "Analyseur de laboratoire",
+    "es": "Analizador de laboratorio"
+   },
+   "areas": [
+    "diagnostics"
+   ],
+   "networked": true
+  },
+  {
+   "key": "lab_automation",
+   "names": {
+    "it": "Linea di automazione di laboratorio",
+    "de": "Laborautomationsstraße",
+    "en": "Laboratory automation line",
+    "fr": "Chaîne d'automatisation du laboratoire",
+    "es": "Línea de automatización de laboratorio"
+   },
+   "areas": [
+    "diagnostics"
+   ],
+   "networked": true
+  },
+  {
+   "key": "haematology_analyser",
+   "names": {
+    "it": "Contaglobuli (emocromo)",
+    "de": "Hämatologie-Analysator",
+    "en": "Haematology analyser",
+    "fr": "Automate d'hématologie",
+    "es": "Contador hematológico"
+   },
+   "areas": [
+    "diagnostics"
+   ],
+   "networked": true
+  },
+  {
+   "key": "blood_gas",
+   "names": {
+    "it": "Emogasanalizzatore (POCT)",
+    "de": "Blutgasanalysator (POCT)",
+    "en": "Blood gas analyser (POCT)",
+    "fr": "Analyseur de gaz du sang",
+    "es": "Gasómetro (POCT)"
+   },
+   "areas": [
+    "emergency",
+    "critical",
+    "diagnostics"
+   ],
+   "networked": true
+  },
+  {
+   "key": "dialysis_machine",
+   "names": {
+    "it": "Monitor per emodialisi",
+    "de": "Dialysegerät",
+    "en": "Haemodialysis machine",
+    "fr": "Générateur d'hémodialyse",
+    "es": "Monitor de hemodiálisis"
+   },
+   "areas": [
+    "outpatient",
+    "critical"
+   ],
+   "networked": true
+  },
+  {
+   "key": "crrt",
+   "names": {
+    "it": "Monitor CRRT (dialisi continua)",
+    "de": "CRRT-Gerät (kontinuierliche Nierenersatztherapie)",
+    "en": "CRRT machine",
+    "fr": "Appareil d'épuration extrarénale continue",
+    "es": "Monitor de terapia renal continua (CRRT)"
+   },
+   "areas": [
+    "critical"
+   ],
+   "networked": true
+  },
+  {
+   "key": "incubator",
+   "names": {
+    "it": "Incubatrice neonatale",
+    "de": "Inkubator",
+    "en": "Neonatal incubator",
+    "fr": "Incubateur néonatal",
+    "es": "Incubadora neonatal"
+   },
+   "areas": [
+    "critical"
+   ],
+   "networked": true
+  },
+  {
+   "key": "endoscopy_tower",
+   "names": {
+    "it": "Colonna endoscopica / laparoscopica",
+    "de": "Endoskopie- / Laparoskopieturm",
+    "en": "Endoscopy / laparoscopy tower",
+    "fr": "Colonne d'endoscopie / cœlioscopie",
+    "es": "Torre de endoscopia / laparoscopia"
+   },
+   "areas": [
+    "surgery",
+    "outpatient"
+   ],
+   "networked": true
+  },
+  {
+   "key": "surgical_robot",
+   "names": {
+    "it": "Robot chirurgico",
+    "de": "OP-Roboter",
+    "en": "Surgical robot",
+    "fr": "Robot chirurgical",
+    "es": "Robot quirúrgico"
+   },
+   "areas": [
+    "surgery"
+   ],
+   "networked": true
+  },
+  {
+   "key": "ecg",
+   "names": {
+    "it": "Elettrocardiografo (ECG)",
+    "de": "EKG-Gerät",
+    "en": "ECG machine",
+    "fr": "Électrocardiographe (ECG)",
+    "es": "Electrocardiógrafo (ECG)"
+   },
+   "areas": [
+    "emergency",
+    "wards",
+    "outpatient"
+   ],
+   "networked": true
+  },
+  {
+   "key": "medical_pc",
+   "names": {
+    "it": "PC medicale / carrello informatizzato (COW)",
+    "de": "Medizinischer PC / Visitenwagen",
+    "en": "Medical PC / computer on wheels (COW)",
+    "fr": "PC médical / chariot informatique",
+    "es": "PC médico / carro informático (COW)"
+   },
+   "areas": [
+    "emergency",
+    "wards",
+    "critical",
+    "surgery",
+    "diagnostics",
+    "outpatient",
+    "technical"
+   ],
+   "networked": true
+  },
+  {
+   "key": "nurse_call",
+   "names": {
+    "it": "Sistema di chiamata infermieri",
+    "de": "Lichtrufanlage",
+    "en": "Nurse call system",
+    "fr": "Système d'appel malade",
+    "es": "Sistema de llamada de enfermería"
+   },
+   "areas": [
+    "wards",
+    "critical"
+   ],
+   "networked": true
+  },
+  {
+   "key": "monitored_fridge",
+   "names": {
+    "it": "Frigorifero monitorato (farmaci, sangue)",
+    "de": "Überwachter Kühlschrank (Medikamente, Blut)",
+    "en": "Monitored fridge (drugs, blood)",
+    "fr": "Réfrigérateur surveillé (médicaments, sang)",
+    "es": "Frigorífico monitorizado (fármacos, sangre)"
+   },
+   "areas": [
+    "wards",
+    "diagnostics",
+    "technical"
+   ],
+   "networked": true
+  },
+  {
+   "key": "autoclave",
+   "names": {
+    "it": "Autoclave a vapore",
+    "de": "Dampfsterilisator",
+    "en": "Steam steriliser (autoclave)",
+    "fr": "Autoclave (stérilisateur à vapeur)",
+    "es": "Autoclave de vapor"
+   },
+   "areas": [
+    "technical"
+   ],
+   "networked": true
+  },
+  {
+   "key": "washer_disinfector",
+   "names": {
+    "it": "Lavastrumenti / termodisinfettore",
+    "de": "Reinigungs- und Desinfektionsgerät (RDG)",
+    "en": "Washer-disinfector",
+    "fr": "Laveur-désinfecteur",
+    "es": "Lavadora-desinfectadora"
+   },
+   "areas": [
+    "technical"
+   ],
+   "networked": true
+  },
+  {
+   "key": "pharmacy_robot",
+   "names": {
+    "it": "Magazzino robotizzato della farmacia",
+    "de": "Kommissionierautomat (Apotheke)",
+    "en": "Pharmacy dispensing robot",
+    "fr": "Automate de dispensation",
+    "es": "Robot de dispensación de farmacia"
+   },
+   "areas": [
+    "technical"
+   ],
+   "networked": true
+  },
+  {
+   "key": "pneumatic_tube",
+   "names": {
+    "it": "Posta pneumatica",
+    "de": "Rohrpostanlage",
+    "en": "Pneumatic tube system",
+    "fr": "Transport pneumatique",
+    "es": "Tubo neumático"
+   },
+   "areas": [
+    "technical"
+   ],
+   "networked": true
+  },
+  {
+   "key": "ups",
+   "names": {
+    "it": "UPS (gruppo di continuità)",
+    "de": "USV-Anlage",
+    "en": "UPS",
+    "fr": "Onduleur",
+    "es": "SAI (sistema de alimentación ininterrumpida)"
+   },
+   "areas": [
+    "technical"
+   ],
+   "networked": true
+  }
+ ]
+}

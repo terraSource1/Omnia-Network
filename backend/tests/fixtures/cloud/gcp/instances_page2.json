@@ -1,0 +1,35 @@
+{
+ "kind": "compute#instanceAggregatedList",
+ "items": {
+  "zones/us-central1-a": {
+   "instances": [
+    {
+     "id": "1002",
+     "name": "db-1",
+     "zone": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/zones/us-central1-a",
+     "status": "TERMINATED",
+     "machineType": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/zones/us-central1-a/machineTypes/e2-medium",
+     "selfLink": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/zones/us-central1-a/instances/db-1",
+     "tags": {
+      "items": [
+       "db"
+      ]
+     },
+     "hostname": "db-1.internal.example",
+     "networkInterfaces": [
+      {
+       "network": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/global/networks/default",
+       "networkIP": "10.128.0.7"
+      }
+     ],
+     "disks": [
+      {
+       "boot": true,
+       "source": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/zones/us-central1-a/disks/db-1"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

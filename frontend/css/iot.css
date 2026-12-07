@@ -1,0 +1,206 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* "Smart devices (IoT)" page (frontend/js/views/iot_*.js, session 15; own menu entry since 4g).
+   Tables, severity and KEV badges reuse the vuln-* classes of css/vuln.css. */
+
+.iot-section {
+    padding: 14px 16px;
+}
+
+/* the sentence saying what belongs on the IoT / OT page, with a link to the other one */
+.iot-scope-hint {
+    margin: 4px 0 8px 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.iot-section h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.15rem;
+}
+
+.iot-section h4 {
+    margin: 14px 0 6px 0;
+}
+
+.iot-limits {
+    margin: 8px 0;
+    font-size: 0.84rem;
+}
+
+.iot-limits ul,
+.iot-steps {
+    margin: 6px 0;
+    padding-left: 20px;
+}
+
+.iot-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0 4px 0;
+}
+
+.iot-toolbar-actions {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.iot-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+    margin: 4px 12px 4px 0;
+}
+
+.iot-category {
+    white-space: nowrap;
+}
+
+.iot-category-icon {
+    font-size: 1rem;
+}
+
+.iot-badge,
+.iot-confidence,
+.iot-level {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin: 1px 0;
+    background: var(--bg-slate-200);
+    color: var(--fg-slate-700);
+}
+
+.iot-badge-risky {
+    background: var(--bg-red-100);
+    color: var(--fg-red-700);
+}
+
+.iot-confidence-high {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.iot-confidence-medium {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.iot-confidence-low {
+    background: var(--bg-slate-100);
+    color: var(--fg-slate-500);
+}
+
+.iot-level-confirmed {
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+}
+
+.iot-level-probable {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.iot-detail {
+    margin: 14px 0;
+}
+
+.iot-detail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.iot-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 6px 16px;
+    margin: 8px 0;
+}
+
+.iot-facts dt {
+    font-size: 0.74rem;
+    color: var(--fg-slate-500);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.iot-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.iot-evidence-value {
+    max-width: 480px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.iot-settings-wrap,
+.iot-advice-log {
+    margin: 14px 0;
+}
+
+.iot-settings-wrap > summary,
+.iot-advice-log > summary {
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.iot-settings {
+    margin: 10px 0;
+}
+
+.iot-settings-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.iot-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.iot-subnets {
+    width: 100%;
+    max-width: 420px;
+    font-family: var(--font-mono, monospace);
+    margin: 4px 0;
+}
+
+.iot-privacy {
+    background: var(--bg-blue-50);
+    border-left: 3px solid var(--ln-blue-600);
+    color: var(--fg-blue-900);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.84rem;
+}
+
+/* Proposed biomedical card of a device recognised as medical (iot_device_detail.js) */
+.iot-medical {
+    margin: 12px 0;
+    padding: 10px 14px;
+    border: 1px solid var(--ln-sky-200);
+    border-radius: 10px;
+    background: var(--bg-sky-50);
+}
+
+.iot-medical h4 {
+    margin: 0 0 6px;
+}
+
+.iot-medical p {
+    margin: 0 0 6px;
+}

@@ -1,0 +1,47 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Configuration → Users & Roles: invitations of colleagues (js/views/settings_user_invites.js, session 4j) and the users table */
+
+.user-invite-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.user-invites-card { margin-top: 16px; }
+.user-invites-title { margin: 0 0 10px; font-size: 1rem; }
+.user-invites-actions { text-align: right; white-space: nowrap; }
+.user-invites-actions .btn + .btn { margin-left: 6px; }
+.user-invites-empty { text-align: center; padding: 18px; color: var(--text-muted, var(--fg-slate-500)); }
+
+.invite-badge { display: inline-block; padding: 2px 8px; border-radius: var(--radius-ctl, 3px); font-size: 0.78rem; font-weight: 600; }
+.invite-badge-ok { background: var(--bg-green-100); color: var(--fg-green-800); }
+.invite-badge-soon { background: var(--bg-amber-100); color: var(--fg-amber-800); }
+.invite-badge-expired { background: var(--bg-red-100); color: var(--fg-red-800); }
+.invite-scope-line { display: block; font-size: 0.75rem; color: var(--text-muted, var(--fg-slate-500)); }
+.invite-badge-used { background: var(--bg-slate-200); color: var(--fg-slate-700); font-weight: 500; }
+
+.user-invite-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border-color, var(--ln-slate-300)); padding-bottom: 10px; margin-bottom: 14px; }
+.user-invite-head h2 { margin: 0; font-size: 1.2rem; }
+.user-invite-intro { margin: 0 0 14px; color: var(--text-muted, var(--fg-slate-600)); font-size: 0.9rem; line-height: 1.45; }
+
+.user-invite-form { display: grid; gap: 4px; }
+.user-invite-form label { font-weight: 600; font-size: 0.85rem; margin-top: 8px; }
+.user-invite-form input, .user-invite-form select { width: 100%; box-sizing: border-box; padding: 8px 10px; font-size: inherit; border: 1px solid var(--border-color, var(--ln-slate-300)); border-radius: var(--radius-ctl, 3px); }
+.user-invite-form small { color: var(--text-muted, var(--fg-slate-500)); font-size: 0.78rem; }
+.user-invite-form [hidden] { display: none; }
+.user-invite-error { color: var(--fg-red-700); font-weight: 600; font-size: 0.85rem; margin: 8px 0 0; }
+.user-invite-error[hidden], .user-invite-status[hidden] { display: none; }
+
+.user-invite-buttons { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border-color, var(--ln-slate-200)); padding-top: 14px; margin-top: 16px; }
+
+.user-invite-result { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+.user-invite-qr { margin: 0; text-align: center; }
+.user-invite-qr img { width: 170px; height: 170px; background: var(--bg-white); padding: 6px; border: 1px solid var(--border-color, var(--ln-slate-200)); border-radius: 6px; }
+.user-invite-qr figcaption { font-size: 0.75rem; color: var(--text-muted, var(--fg-slate-500)); max-width: 180px; margin-top: 4px; }
+.user-invite-link { flex: 1; min-width: 240px; }
+.user-invite-link label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px; }
+.user-invite-link input { width: 100%; box-sizing: border-box; padding: 8px 10px; font-family: monospace; font-size: 0.82rem; border: 1px solid var(--border-color, var(--ln-slate-300)); border-radius: var(--radius-ctl, 3px); }
+.user-invite-warning { font-size: 0.84rem; line-height: 1.45; margin: 10px 0 0; padding: 8px 10px; border-left: 3px solid var(--ln-amber-600); background: var(--bg-amber-50); color: var(--fg-amber-900); border-radius: var(--radius-ctl, 3px); }
+.user-invite-note { font-size: 0.82rem; line-height: 1.45; color: var(--text-muted, var(--fg-slate-600)); margin: 10px 0 0; }
+.user-invite-status { font-size: 0.82rem; font-weight: 600; color: var(--fg-green-800); margin: 8px 0 0; }
+
+/* the users table and the user window (js/views/settings_modals.js): kit buttons, no inline styles */
+.user-row-actions { text-align: right; white-space: nowrap; }
+.user-row-actions .btn + .btn { margin-left: 4px; }
+.user-modal-buttons { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border-color, var(--ln-slate-200)); padding-top: 14px; margin-top: 18px; }

@@ -1,0 +1,80 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Omnia on several monitors (session 20b-win): quick tools entries and the control wall (js/multi_wall.js) */
+
+.quick-tools-icon-blue {
+    color: var(--fg-blue-600);
+}
+
+.omnia-wall-dialog h2 {
+    margin: 0 0 6px 0;
+}
+
+.omnia-wall-help {
+    margin: 0 0 12px 0;
+    opacity: 0.8;
+}
+
+.omnia-wall-pages {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 6px 14px;
+    max-height: 50vh;
+    overflow: auto;
+    margin: 0 0 12px 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border-color, var(--ln-slate-200));
+    border-radius: 8px;
+}
+
+.omnia-wall-page {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.omnia-wall-seconds input {
+    width: 6rem;
+    margin-left: 6px;
+}
+
+.omnia-wall-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+/* the wall: the page alone, the menu and the top bar hidden; the control bar on top */
+/* !important: the pill dock forces the sidebar with display: flex !important (omnia_pill_dock.css) */
+body.omnia-wall-mode #main-sidebar,
+body.omnia-wall-mode #main-topbar {
+    display: none !important;
+}
+
+.omnia-wall-bar {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.85);
+    color: var(--fg-slate-50);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    opacity: 0.35;
+    transition: opacity 0.2s ease;
+}
+
+.omnia-wall-bar:hover,
+.omnia-wall-bar:focus-within {
+    opacity: 1;
+}
+
+.omnia-wall-now {
+    font-weight: 600;
+    font-size: 0.85rem;
+}

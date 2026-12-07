@@ -1,0 +1,5 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Classes that replaced the style="" attributes of these pages (session 4n). Colours: theme tokens only. */
+.settings-scope-badge { background: var(--bg-slate-100); color: var(--fg-slate-600); padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
+.settings-scope-badge.is-global { background: var(--bg-amber-100); color: var(--fg-amber-800); }

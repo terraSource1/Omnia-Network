@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "version": "1.2.0",
+  "channel": "stable",
+  "published_at": "2026-11-10T04:54:38Z",
+  "security": false,
+  "notes": {
+    "it": "Correzioni",
+    "de": "Korrekturen",
+    "en": "Fixes",
+    "fr": "Corrections",
+    "es": "Correcciones"
+  },
+  "assets": [
+    {
+      "platform": "linux-x86_64",
+      "file": "omnia-1.2.0-linux-x86_64.zip",
+      "sha256": "94d71579c9053949ab3e2072fec4618d83d60f4cac3c0d78529692d9c4202173",
+      "size": 970
+    },
+    {
+      "platform": "windows-x86_64",
+      "file": "omnia-1.2.0-windows-x86_64.zip",
+      "sha256": "97dbf39572741391e65c8504f0c85f9541c8500da98c2cb4fbfd1867cecc4ec6",
+      "size": 978
+    }
+  ]
+}

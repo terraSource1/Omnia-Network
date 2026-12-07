@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Omnia MSI (WiX Toolset v3, built by cargo-wix through build_msi.ps1, which also harvests
+  frontend\ and backend\rules\ with heat). Everything goes to %ProgramData%\Omnia laid out like the
+  repository, so the binary finds frontend\, the rules, data\ and logs\ there without settings.
+  The MSI only copies files: install_service.ps1 (run once as Administrator) locks the folder down
+  and registers the service. Not code-signed (session 20).
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Omnia-Network" Manufacturer="Omnia-Network community" Language="1033"
+           Version="$(var.Version)" UpgradeCode="EC81907D-7F36-45D3-A044-64645470DF8A">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64"
+             Description="Omnia-Network monitoring server" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Omnia is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="CommonAppDataFolder">
+        <Directory Id="OMNIAROOT" Name="Omnia">
+          <Directory Id="BinDir" Name="bin" />
+          <Directory Id="FrontendDir" Name="frontend" />
+          <Directory Id="BackendDir" Name="backend">
+            <Directory Id="RulesDir" Name="rules" />
+            <Directory Id="ToolsDir" Name="tools" />
+            <Directory Id="DeployDir" Name="deploy">
+              <Directory Id="DeployWindowsDir" Name="windows" />
+              <Directory Id="DeployConfigDir" Name="config">
+                <Directory Id="GuardrailsDir" Name="guardrails" />
+              </Directory>
+            </Directory>
+          </Directory>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <DirectoryRef Id="BinDir">
+      <Component Id="OmniaBinary" Guid="*" Win64="yes">
+        <File Id="OmniaExe" Source="$(var.CargoTargetBinDir)\omnia_backend_rust.exe" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+    <DirectoryRef Id="ToolsDir">
+      <Component Id="ServerAgentScript" Guid="*" Win64="yes">
+        <File Id="ServerAgentPy" Source="$(var.RepoRoot)\backend\tools\omnia_server_agent.py" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+    <DirectoryRef Id="DeployWindowsDir">
+      <Component Id="ServiceScripts" Guid="*" Win64="yes">
+        <File Id="InstallServicePs1" Source="$(var.RepoRoot)\backend\deploy\windows\install_service.ps1" KeyPath="yes" />
+        <File Id="UninstallServicePs1" Source="$(var.RepoRoot)\backend\deploy\windows\uninstall_service.ps1" />
+        <File Id="PlatformsReadme" Source="$(var.RepoRoot)\backend\deploy\README-platforms.md" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="Omnia" Title="Omnia-Network" Level="1">
+      <ComponentRef Id="OmniaBinary" />
+      <ComponentRef Id="ServerAgentScript" />
+      <ComponentRef Id="ServiceScripts" />
+      <!-- harvested by build_msi.ps1 -->
+      <ComponentGroupRef Id="FrontendFiles" />
+      <ComponentGroupRef Id="RulesFiles" />
+      <ComponentGroupRef Id="GuardrailsFiles" />
+    </Feature>
+  </Product>
+</Wix>

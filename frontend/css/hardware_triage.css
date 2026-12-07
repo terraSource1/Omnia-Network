@@ -1,0 +1,223 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* "New hardware" window (session 19h, part C, hardware_triage_modal.js): what Omnia thinks a
+   device is, the seven areas, and the form of the chosen area, in the shared modal */
+
+.hwt-window {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 760px;
+}
+
+.hwt-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--ln-slate-300);
+    padding-bottom: 10px;
+}
+
+.hwt-title {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--fg-slate-900);
+}
+
+.hwt-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.hwt-subtitle {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--fg-slate-900);
+}
+
+.hwt-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0;
+}
+
+.hwt-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--fg-slate-700);
+}
+
+.hwt-field dt {
+    font-weight: 700;
+}
+
+.hwt-field dd {
+    margin: 0;
+    font-weight: 400;
+    color: var(--fg-slate-900);
+    overflow-wrap: anywhere;
+}
+
+.hwt-wide {
+    grid-column: 1 / -1;
+}
+
+.hwt-readonly {
+    font-family: var(--font-mono);
+}
+
+.hwt-hint {
+    margin: 0;
+    color: var(--fg-slate-500);
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+.hwt-evidence-title {
+    margin: 4px 0 0;
+    font-size: 0.82rem;
+    color: var(--fg-slate-700);
+}
+
+.hwt-evidence {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.8rem;
+    color: var(--fg-slate-900);
+    overflow-wrap: anywhere;
+}
+
+.hwt-confidence {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.hwt-confidence-high {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.hwt-confidence-medium {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.hwt-confidence-low {
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+}
+
+.hwt-area-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+.hwt-area {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 8px;
+    background: var(--bg-white);
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    color: var(--fg-slate-900);
+}
+
+.hwt-area.is-active {
+    border-color: var(--ln-sky-600);
+    background: var(--bg-sky-50);
+    box-shadow: 0 0 0 1px var(--ln-sky-600) inset;
+}
+
+.hwt-area:focus-visible {
+    outline: 2px solid var(--ln-sky-600);
+    outline-offset: 2px;
+}
+
+.hwt-area-label {
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.hwt-badge {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--bg-sky-100);
+    color: var(--fg-sky-800);
+    font-size: 0.7rem;
+}
+
+.hwt-notice {
+    margin: 0;
+    border: 1px solid var(--ln-amber-200);
+    background: var(--bg-amber-50);
+    color: var(--fg-amber-800);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+}
+
+.hwt-error {
+    border: 1px solid var(--ln-red-200);
+    background: var(--bg-red-50);
+    color: var(--fg-red-800);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+}
+
+.hwt-ok {
+    border: 1px solid var(--ln-green-200);
+    background: var(--bg-green-50);
+    color: var(--fg-green-800);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+}
+
+.hwt-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    border-top: 1px solid var(--ln-slate-200);
+    padding-top: 10px;
+}
+
+/* the proposal of the sorting API in the live "new hardware" banner (fleet_monitor_alerts.js) */
+.hwt-banner-proposal {
+    margin-top: 2px;
+    font-size: 0.8rem;
+    color: var(--fg-sky-700);
+    font-weight: 600;
+}
+
+/* a row of a stored scan that was sorted in this session (scanner lists) */
+.hwt-sorted-badge {
+    display: inline-block;
+    background: var(--bg-green-100);
+    color: var(--fg-green-700);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.76rem;
+}
+
+@media (max-width: 600px) {
+    .hwt-grid {
+        grid-template-columns: 1fr;
+    }
+}

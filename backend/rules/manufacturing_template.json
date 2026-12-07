@@ -1,0 +1,1173 @@
+{
+ "version": 1,
+ "sets": [
+  "factory",
+  "workshop",
+  "process_plant"
+ ],
+ "areas": [
+  {
+   "key": "production",
+   "names": {
+    "it": "Produzione",
+    "de": "Fertigung",
+    "en": "Production",
+    "fr": "Production",
+    "es": "Producción"
+   },
+   "departments": [
+    {
+     "key": "production_lines",
+     "names": {
+      "it": "Linee di produzione",
+      "de": "Fertigungslinien",
+      "en": "Production lines",
+      "fr": "Lignes de production",
+      "es": "Líneas de producción"
+     },
+     "sets": [
+      "factory"
+     ],
+     "rooms": [
+      {
+       "key": "line_1",
+       "names": {
+        "it": "Linea 1",
+        "de": "Linie 1",
+        "en": "Line 1",
+        "fr": "Ligne 1",
+        "es": "Línea 1"
+       }
+      },
+      {
+       "key": "line_2",
+       "names": {
+        "it": "Linea 2",
+        "de": "Linie 2",
+        "en": "Line 2",
+        "fr": "Ligne 2",
+        "es": "Línea 2"
+       }
+      },
+      {
+       "key": "line_3",
+       "names": {
+        "it": "Linea 3",
+        "de": "Linie 3",
+        "en": "Line 3",
+        "fr": "Ligne 3",
+        "es": "Línea 3"
+       }
+      }
+     ]
+    },
+    {
+     "key": "robot_cells",
+     "names": {
+      "it": "Isole robotizzate",
+      "de": "Roboterzellen",
+      "en": "Robot cells",
+      "fr": "Cellules robotisées",
+      "es": "Células robotizadas"
+     },
+     "sets": [
+      "factory"
+     ],
+     "rooms": [
+      {
+       "key": "cell_1",
+       "names": {
+        "it": "Isola 1",
+        "de": "Zelle 1",
+        "en": "Cell 1",
+        "fr": "Cellule 1",
+        "es": "Célula 1"
+       }
+      },
+      {
+       "key": "cell_2",
+       "names": {
+        "it": "Isola 2",
+        "de": "Zelle 2",
+        "en": "Cell 2",
+        "fr": "Cellule 2",
+        "es": "Célula 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "cnc_machining",
+     "names": {
+      "it": "Lavorazioni meccaniche CNC",
+      "de": "Zerspanung (CNC)",
+      "en": "CNC machining",
+      "fr": "Usinage (commande numérique)",
+      "es": "Mecanizado CNC"
+     },
+     "sets": [
+      "factory",
+      "workshop"
+     ],
+     "rooms": [
+      {
+       "key": "turning",
+       "names": {
+        "it": "Tornitura",
+        "de": "Dreherei",
+        "en": "Turning",
+        "fr": "Tournage",
+        "es": "Torneado"
+       }
+      },
+      {
+       "key": "milling",
+       "names": {
+        "it": "Fresatura",
+        "de": "Fräserei",
+        "en": "Milling",
+        "fr": "Fraisage",
+        "es": "Fresado"
+       }
+      }
+     ]
+    },
+    {
+     "key": "assembly",
+     "names": {
+      "it": "Montaggio",
+      "de": "Montage",
+      "en": "Assembly",
+      "fr": "Montage",
+      "es": "Montaje"
+     },
+     "sets": [
+      "factory",
+      "workshop"
+     ],
+     "rooms": [
+      {
+       "key": "assembly_station_1",
+       "names": {
+        "it": "Postazione di montaggio 1",
+        "de": "Montageplatz 1",
+        "en": "Assembly station 1",
+        "fr": "Poste de montage 1",
+        "es": "Puesto de montaje 1"
+       }
+      },
+      {
+       "key": "assembly_station_2",
+       "names": {
+        "it": "Postazione di montaggio 2",
+        "de": "Montageplatz 2",
+        "en": "Assembly station 2",
+        "fr": "Poste de montage 2",
+        "es": "Puesto de montaje 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "welding",
+     "names": {
+      "it": "Saldatura",
+      "de": "Schweißerei",
+      "en": "Welding shop",
+      "fr": "Atelier de soudage",
+      "es": "Soldadura"
+     },
+     "sets": [
+      "factory",
+      "workshop"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "paint_shop",
+     "names": {
+      "it": "Verniciatura",
+      "de": "Lackiererei",
+      "en": "Paint shop",
+      "fr": "Atelier de peinture",
+      "es": "Pintura"
+     },
+     "sets": [
+      "factory"
+     ],
+     "rooms": [
+      {
+       "key": "paint_booth_1",
+       "names": {
+        "it": "Cabina di verniciatura 1",
+        "de": "Lackierkabine 1",
+        "en": "Paint booth 1",
+        "fr": "Cabine de peinture 1",
+        "es": "Cabina de pintura 1"
+       }
+      }
+     ]
+    },
+    {
+     "key": "surface_treatment",
+     "names": {
+      "it": "Trattamenti superficiali",
+      "de": "Oberflächenbehandlung",
+      "en": "Surface treatment",
+      "fr": "Traitement de surface",
+      "es": "Tratamiento de superficies"
+     },
+     "sets": [
+      "factory"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "packaging_line",
+     "names": {
+      "it": "Confezionamento",
+      "de": "Endverpackung",
+      "en": "Packaging (end of line)",
+      "fr": "Conditionnement",
+      "es": "Envasado y embalaje"
+     },
+     "sets": [
+      "factory",
+      "process_plant"
+     ],
+     "rooms": []
+    }
+   ]
+  },
+  {
+   "key": "process",
+   "names": {
+    "it": "Impianti di processo",
+    "de": "Verfahrenstechnische Anlagen",
+    "en": "Process plant",
+    "fr": "Unités de procédé",
+    "es": "Planta de proceso"
+   },
+   "departments": [
+    {
+     "key": "process_units",
+     "names": {
+      "it": "Unità di processo",
+      "de": "Prozessanlagen",
+      "en": "Process units",
+      "fr": "Ateliers de procédé",
+      "es": "Unidades de proceso"
+     },
+     "sets": [
+      "factory",
+      "process_plant"
+     ],
+     "rooms": [
+      {
+       "key": "unit_1",
+       "names": {
+        "it": "Unità 1",
+        "de": "Anlage 1",
+        "en": "Unit 1",
+        "fr": "Unité 1",
+        "es": "Unidad 1"
+       }
+      },
+      {
+       "key": "unit_2",
+       "names": {
+        "it": "Unità 2",
+        "de": "Anlage 2",
+        "en": "Unit 2",
+        "fr": "Unité 2",
+        "es": "Unidad 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "mixing_dosing",
+     "names": {
+      "it": "Miscelazione e dosaggio",
+      "de": "Mischerei und Dosierung",
+      "en": "Mixing and dosing",
+      "fr": "Mélange et dosage",
+      "es": "Mezcla y dosificación"
+     },
+     "sets": [
+      "factory",
+      "process_plant"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "tank_farm",
+     "names": {
+      "it": "Parco serbatoi",
+      "de": "Tanklager",
+      "en": "Tank farm",
+      "fr": "Parc de stockage (cuves)",
+      "es": "Parque de tanques"
+     },
+     "sets": [
+      "factory",
+      "process_plant"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "filling_lines",
+     "names": {
+      "it": "Linee di riempimento",
+      "de": "Abfüllung",
+      "en": "Filling lines",
+      "fr": "Lignes de remplissage",
+      "es": "Líneas de llenado"
+     },
+     "sets": [
+      "factory",
+      "process_plant"
+     ],
+     "rooms": []
+    }
+   ]
+  },
+  {
+   "key": "stores",
+   "names": {
+    "it": "Magazzini",
+    "de": "Lager",
+    "en": "Stores",
+    "fr": "Magasins",
+    "es": "Almacenes"
+   },
+   "departments": [
+    {
+     "key": "raw_material_store",
+     "names": {
+      "it": "Magazzino materie prime",
+      "de": "Rohstofflager",
+      "en": "Raw material store",
+      "fr": "Magasin matières premières",
+      "es": "Almacén de materias primas"
+     },
+     "sets": [
+      "factory",
+      "workshop",
+      "process_plant"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "finished_goods",
+     "names": {
+      "it": "Magazzino prodotti finiti",
+      "de": "Fertigwarenlager",
+      "en": "Finished goods store",
+      "fr": "Magasin produits finis",
+      "es": "Almacén de producto terminado"
+     },
+     "sets": [
+      "factory",
+      "workshop",
+      "process_plant"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "tool_store",
+     "names": {
+      "it": "Magazzino utensili",
+      "de": "Werkzeugausgabe",
+      "en": "Tool store (tool crib)",
+      "fr": "Magasin outillage",
+      "es": "Almacén de herramientas"
+     },
+     "sets": [
+      "factory",
+      "workshop"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "goods_in_dispatch",
+     "names": {
+      "it": "Ricevimento e spedizione",
+      "de": "Wareneingang und Versand",
+      "en": "Goods-in and dispatch",
+      "fr": "Réception et expédition",
+      "es": "Recepción y expedición"
+     },
+     "sets": [
+      "factory",
+      "process_plant"
+     ],
+     "rooms": []
+    }
+   ]
+  },
+  {
+   "key": "quality_maintenance",
+   "names": {
+    "it": "Qualità e manutenzione",
+    "de": "Qualität und Instandhaltung",
+    "en": "Quality and maintenance",
+    "fr": "Qualité et maintenance",
+    "es": "Calidad y mantenimiento"
+   },
+   "departments": [
+    {
+     "key": "quality_lab",
+     "names": {
+      "it": "Laboratorio qualità",
+      "de": "Qualitätslabor",
+      "en": "Quality lab",
+      "fr": "Laboratoire qualité",
+      "es": "Laboratorio de calidad"
+     },
+     "sets": [
+      "factory",
+      "workshop",
+      "process_plant"
+     ],
+     "rooms": [
+      {
+       "key": "metrology_room",
+       "names": {
+        "it": "Sala metrologica",
+        "de": "Messraum",
+        "en": "Metrology room",
+        "fr": "Salle de métrologie",
+        "es": "Sala de metrología"
+       }
+      },
+      {
+       "key": "test_lab",
+       "names": {
+        "it": "Laboratorio prove",
+        "de": "Prüflabor",
+        "en": "Test lab",
+        "fr": "Laboratoire d'essais",
+        "es": "Laboratorio de ensayos"
+       }
+      }
+     ]
+    },
+    {
+     "key": "maintenance_workshop",
+     "names": {
+      "it": "Officina di manutenzione",
+      "de": "Instandhaltungswerkstatt",
+      "en": "Maintenance workshop",
+      "fr": "Atelier de maintenance",
+      "es": "Taller de mantenimiento"
+     },
+     "sets": [
+      "factory",
+      "workshop",
+      "process_plant"
+     ],
+     "rooms": [
+      {
+       "key": "mechanical_workshop",
+       "names": {
+        "it": "Officina meccanica",
+        "de": "Schlosserei",
+        "en": "Mechanical workshop",
+        "fr": "Atelier mécanique",
+        "es": "Taller mecánico"
+       }
+      },
+      {
+       "key": "electrical_workshop",
+       "names": {
+        "it": "Officina elettrica",
+        "de": "Elektrowerkstatt",
+        "en": "Electrical workshop",
+        "fr": "Atelier électrique",
+        "es": "Taller eléctrico"
+       }
+      }
+     ]
+    },
+    {
+     "key": "toolroom",
+     "names": {
+      "it": "Attrezzeria",
+      "de": "Werkzeugbau",
+      "en": "Toolroom",
+      "fr": "Atelier d'outillage",
+      "es": "Taller de utillaje (matricería)"
+     },
+     "sets": [
+      "factory"
+     ],
+     "rooms": []
+    }
+   ]
+  },
+  {
+   "key": "utilities",
+   "names": {
+    "it": "Impianti e servizi ausiliari",
+    "de": "Versorgungstechnik (Energie und Medien)",
+    "en": "Utilities",
+    "fr": "Utilités",
+    "es": "Servicios auxiliares"
+   },
+   "departments": [
+    {
+     "key": "boiler_room",
+     "names": {
+      "it": "Centrale termica",
+      "de": "Kesselhaus",
+      "en": "Boiler room",
+      "fr": "Chaufferie",
+      "es": "Sala de calderas"
+     },
+     "sets": [
+      "factory",
+      "process_plant"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "compressed_air",
+     "names": {
+      "it": "Sala compressori",
+      "de": "Druckluftstation",
+      "en": "Compressed air station",
+      "fr": "Local compresseurs",
+      "es": "Sala de compresores"
+     },
+     "sets": [
+      "factory",
+      "workshop",
+      "process_plant"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "electrical_substation",
+     "names": {
+      "it": "Cabina elettrica (MT/BT)",
+      "de": "Trafostation",
+      "en": "Electrical substation",
+      "fr": "Poste de transformation",
+      "es": "Centro de transformación"
+     },
+     "sets": [
+      "factory",
+      "process_plant"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "water_treatment",
+     "names": {
+      "it": "Trattamento acque",
+      "de": "Wasseraufbereitung",
+      "en": "Water treatment",
+      "fr": "Traitement des eaux",
+      "es": "Tratamiento de aguas"
+     },
+     "sets": [
+      "factory",
+      "process_plant"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "chiller_plant",
+     "names": {
+      "it": "Centrale frigorifera",
+      "de": "Kältezentrale",
+      "en": "Chiller plant",
+      "fr": "Production de froid",
+      "es": "Central de frío"
+     },
+     "sets": [
+      "factory",
+      "process_plant"
+     ],
+     "rooms": []
+    }
+   ]
+  },
+  {
+   "key": "control_engineering",
+   "names": {
+    "it": "Sala controllo e uffici tecnici",
+    "de": "Leitstand und technische Büros",
+    "en": "Control room and technical offices",
+    "fr": "Salle de contrôle et bureaux techniques",
+    "es": "Sala de control y oficinas técnicas"
+   },
+   "departments": [
+    {
+     "key": "control_room",
+     "names": {
+      "it": "Sala controllo",
+      "de": "Leitwarte",
+      "en": "Control room",
+      "fr": "Salle de contrôle",
+      "es": "Sala de control"
+     },
+     "sets": [
+      "factory",
+      "process_plant"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "automation_room",
+     "names": {
+      "it": "Sala quadri e automazione",
+      "de": "Schaltraum",
+      "en": "Switchgear and automation room",
+      "fr": "Local électrique et automatismes",
+      "es": "Sala eléctrica y de automatización"
+     },
+     "sets": [
+      "factory",
+      "process_plant"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "technical_office",
+     "names": {
+      "it": "Ufficio tecnico",
+      "de": "Technisches Büro",
+      "en": "Engineering office",
+      "fr": "Bureau d'études",
+      "es": "Oficina técnica"
+     },
+     "sets": [
+      "factory",
+      "workshop",
+      "process_plant"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "production_planning",
+     "names": {
+      "it": "Programmazione della produzione",
+      "de": "Arbeitsvorbereitung (AV)",
+      "en": "Production planning",
+      "fr": "Méthodes et ordonnancement",
+      "es": "Planificación de la producción"
+     },
+     "sets": [
+      "factory",
+      "process_plant"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "supervisors_office",
+     "names": {
+      "it": "Ufficio capireparto",
+      "de": "Meisterbüro",
+      "en": "Shift supervisors' office",
+      "fr": "Bureau de la maîtrise",
+      "es": "Oficina de encargados"
+     },
+     "sets": [
+      "factory"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "plant_offices",
+     "names": {
+      "it": "Uffici di stabilimento",
+      "de": "Werksverwaltung",
+      "en": "Plant offices",
+      "fr": "Bureaux administratifs du site",
+      "es": "Oficinas de planta"
+     },
+     "sets": [
+      "factory",
+      "process_plant"
+     ],
+     "rooms": []
+    }
+   ]
+  }
+ ],
+ "equipment": [
+  {
+   "key": "plc",
+   "names": {
+    "it": "PLC (controllore logico programmabile)",
+    "de": "SPS (speicherprogrammierbare Steuerung)",
+    "en": "PLC (programmable logic controller)",
+    "fr": "Automate programmable (API)",
+    "es": "Autómata (PLC)"
+   },
+   "areas": [
+    "production",
+    "process",
+    "utilities"
+   ],
+   "networked": true
+  },
+  {
+   "key": "safety_plc",
+   "names": {
+    "it": "PLC di sicurezza",
+    "de": "Sicherheitssteuerung",
+    "en": "Safety controller",
+    "fr": "Automate de sécurité",
+    "es": "Autómata de seguridad"
+   },
+   "areas": [
+    "production",
+    "process"
+   ],
+   "networked": true
+  },
+  {
+   "key": "remote_io",
+   "names": {
+    "it": "I/O remoto",
+    "de": "Dezentrale Peripherie (Remote-I/O)",
+    "en": "Remote I/O station",
+    "fr": "Entrées/sorties déportées",
+    "es": "E/S remotas (periferia descentralizada)"
+   },
+   "areas": [
+    "production",
+    "process",
+    "utilities"
+   ],
+   "networked": true
+  },
+  {
+   "key": "io_link_master",
+   "names": {
+    "it": "Master IO-Link",
+    "de": "IO-Link-Master",
+    "en": "IO-Link master",
+    "fr": "Maître IO-Link",
+    "es": "Maestro IO-Link"
+   },
+   "areas": [
+    "production",
+    "process"
+   ],
+   "networked": true
+  },
+  {
+   "key": "hmi_panel",
+   "names": {
+    "it": "Pannello operatore (HMI)",
+    "de": "Bedienpanel (HMI)",
+    "en": "HMI panel",
+    "fr": "Pupitre opérateur (IHM)",
+    "es": "Panel de operador (HMI)"
+   },
+   "areas": [
+    "production",
+    "process",
+    "utilities"
+   ],
+   "networked": true
+  },
+  {
+   "key": "drive",
+   "names": {
+    "it": "Azionamento / inverter",
+    "de": "Frequenzumrichter",
+    "en": "Drive / frequency inverter",
+    "fr": "Variateur de vitesse",
+    "es": "Variador de frecuencia"
+   },
+   "areas": [
+    "production",
+    "process",
+    "utilities"
+   ],
+   "networked": true
+  },
+  {
+   "key": "industrial_robot",
+   "names": {
+    "it": "Robot industriale",
+    "de": "Industrieroboter",
+    "en": "Industrial robot",
+    "fr": "Robot industriel",
+    "es": "Robot industrial"
+   },
+   "areas": [
+    "production"
+   ],
+   "networked": true
+  },
+  {
+   "key": "cnc_controller",
+   "names": {
+    "it": "Controllo numerico (CNC)",
+    "de": "CNC-Steuerung",
+    "en": "CNC controller",
+    "fr": "Commande numérique (CN)",
+    "es": "Control numérico (CNC)"
+   },
+   "areas": [
+    "production"
+   ],
+   "networked": true
+  },
+  {
+   "key": "tightening_controller",
+   "names": {
+    "it": "Centralina di avvitatura",
+    "de": "Schraubersteuerung",
+    "en": "Tightening controller",
+    "fr": "Coffret de vissage",
+    "es": "Controlador de atornillado"
+   },
+   "areas": [
+    "production"
+   ],
+   "networked": true
+  },
+  {
+   "key": "vision_system",
+   "names": {
+    "it": "Sistema di visione",
+    "de": "Bildverarbeitungssystem",
+    "en": "Machine vision system",
+    "fr": "Système de vision industrielle",
+    "es": "Sistema de visión artificial"
+   },
+   "areas": [
+    "production",
+    "quality_maintenance"
+   ],
+   "networked": true
+  },
+  {
+   "key": "fixed_code_reader",
+   "names": {
+    "it": "Lettore di codici fisso",
+    "de": "Stationärer Codeleser",
+    "en": "Fixed-mount code reader",
+    "fr": "Lecteur de codes fixe",
+    "es": "Lector de códigos fijo"
+   },
+   "areas": [
+    "production",
+    "stores"
+   ],
+   "networked": true
+  },
+  {
+   "key": "industrial_pc",
+   "names": {
+    "it": "PC industriale (IPC)",
+    "de": "Industrie-PC (IPC)",
+    "en": "Industrial PC (IPC)",
+    "fr": "PC industriel",
+    "es": "PC industrial (IPC)"
+   },
+   "areas": [
+    "production",
+    "process",
+    "utilities"
+   ],
+   "networked": true
+  },
+  {
+   "key": "operator_station",
+   "names": {
+    "it": "Stazione operatore",
+    "de": "Bedienstation",
+    "en": "Operator station",
+    "fr": "Poste opérateur",
+    "es": "Estación de operador"
+   },
+   "areas": [
+    "process",
+    "control_engineering"
+   ],
+   "networked": true
+  },
+  {
+   "key": "engineering_workstation",
+   "names": {
+    "it": "Stazione di ingegneria",
+    "de": "Engineering-Station (Programmiergerät)",
+    "en": "Engineering workstation",
+    "fr": "Station d'ingénierie",
+    "es": "Estación de ingeniería"
+   },
+   "areas": [
+    "control_engineering",
+    "quality_maintenance"
+   ],
+   "networked": true
+  },
+  {
+   "key": "scada_server",
+   "names": {
+    "it": "Server SCADA",
+    "de": "SCADA-Server (Leitsystem)",
+    "en": "SCADA server",
+    "fr": "Serveur SCADA (supervision)",
+    "es": "Servidor SCADA"
+   },
+   "areas": [
+    "control_engineering"
+   ],
+   "networked": true
+  },
+  {
+   "key": "mes_server",
+   "names": {
+    "it": "Server MES",
+    "de": "MES-Server",
+    "en": "MES server",
+    "fr": "Serveur MES",
+    "es": "Servidor MES"
+   },
+   "areas": [
+    "control_engineering"
+   ],
+   "networked": true
+  },
+  {
+   "key": "dcs_controller",
+   "names": {
+    "it": "Controllore DCS",
+    "de": "Prozessleitsystem (PLS)",
+    "en": "DCS controller (distributed control system)",
+    "fr": "Système numérique de contrôle-commande (SNCC)",
+    "es": "Sistema de control distribuido (DCS)"
+   },
+   "areas": [
+    "process",
+    "control_engineering"
+   ],
+   "networked": true
+  },
+  {
+   "key": "industrial_gateway",
+   "names": {
+    "it": "Gateway industriale",
+    "de": "Industrie-Gateway (Protokollwandler)",
+    "en": "Industrial gateway (protocol converter)",
+    "fr": "Passerelle industrielle",
+    "es": "Pasarela industrial"
+   },
+   "areas": [
+    "production",
+    "process",
+    "utilities"
+   ],
+   "networked": true
+  },
+  {
+   "key": "iiot_gateway",
+   "names": {
+    "it": "Gateway sensori IIoT",
+    "de": "IIoT-Sensor-Gateway",
+    "en": "IIoT sensor gateway",
+    "fr": "Passerelle capteurs IIoT",
+    "es": "Pasarela de sensores IIoT"
+   },
+   "areas": [
+    "production",
+    "process",
+    "utilities"
+   ],
+   "networked": true
+  },
+  {
+   "key": "remote_access_router",
+   "names": {
+    "it": "Router di teleassistenza",
+    "de": "Fernwartungsrouter",
+    "en": "Remote maintenance router",
+    "fr": "Routeur de télémaintenance",
+    "es": "Router de telemantenimiento"
+   },
+   "areas": [
+    "production",
+    "process",
+    "utilities"
+   ],
+   "networked": true
+  },
+  {
+   "key": "industrial_switch",
+   "names": {
+    "it": "Switch industriale",
+    "de": "Industrial-Ethernet-Switch",
+    "en": "Industrial Ethernet switch",
+    "fr": "Switch industriel",
+    "es": "Switch industrial"
+   },
+   "areas": [
+    "production",
+    "process",
+    "utilities",
+    "control_engineering"
+   ],
+   "networked": true
+  },
+  {
+   "key": "industrial_firewall",
+   "names": {
+    "it": "Firewall industriale",
+    "de": "Industrie-Firewall",
+    "en": "Industrial firewall",
+    "fr": "Pare-feu industriel",
+    "es": "Cortafuegos industrial"
+   },
+   "areas": [
+    "control_engineering",
+    "production",
+    "process"
+   ],
+   "networked": true
+  },
+  {
+   "key": "industrial_access_point",
+   "names": {
+    "it": "Access point industriale",
+    "de": "Industrie-Access-Point (WLAN)",
+    "en": "Industrial access point",
+    "fr": "Point d'accès Wi-Fi industriel",
+    "es": "Punto de acceso industrial"
+   },
+   "areas": [
+    "production",
+    "stores"
+   ],
+   "networked": true
+  },
+  {
+   "key": "energy_meter",
+   "names": {
+    "it": "Analizzatore di rete / contatore di energia",
+    "de": "Energiezähler",
+    "en": "Energy meter",
+    "fr": "Compteur d'énergie (centrale de mesure)",
+    "es": "Contador de energía (analizador de redes)"
+   },
+   "areas": [
+    "utilities",
+    "production"
+   ],
+   "networked": true
+  },
+  {
+   "key": "compressor_controller",
+   "names": {
+    "it": "Controllore dei compressori",
+    "de": "Kompressorsteuerung",
+    "en": "Compressor controller",
+    "fr": "Régulation des compresseurs",
+    "es": "Controlador de compresores"
+   },
+   "areas": [
+    "utilities"
+   ],
+   "networked": true
+  },
+  {
+   "key": "bms_controller",
+   "names": {
+    "it": "Controllore di supervisione impianti (BMS)",
+    "de": "Gebäudeleittechnik-Controller (GLT)",
+    "en": "Building management controller (BMS)",
+    "fr": "Automate de gestion technique du bâtiment (GTB)",
+    "es": "Controlador de gestión técnica del edificio (BMS)"
+   },
+   "areas": [
+    "utilities"
+   ],
+   "networked": true
+  },
+  {
+   "key": "ups",
+   "names": {
+    "it": "UPS (gruppo di continuità)",
+    "de": "USV-Anlage",
+    "en": "UPS",
+    "fr": "Onduleur",
+    "es": "SAI (sistema de alimentación ininterrumpida)"
+   },
+   "areas": [
+    "utilities",
+    "control_engineering"
+   ],
+   "networked": true
+  },
+  {
+   "key": "industrial_scale",
+   "names": {
+    "it": "Bilancia industriale",
+    "de": "Industriewaage",
+    "en": "Industrial scale",
+    "fr": "Balance industrielle",
+    "es": "Báscula industrial"
+   },
+   "areas": [
+    "production",
+    "process",
+    "stores"
+   ],
+   "networked": true
+  },
+  {
+   "key": "label_printer",
+   "names": {
+    "it": "Stampante di etichette",
+    "de": "Etikettendrucker",
+    "en": "Label printer",
+    "fr": "Imprimante d'étiquettes",
+    "es": "Impresora de etiquetas"
+   },
+   "areas": [
+    "production",
+    "stores"
+   ],
+   "networked": true
+  },
+  {
+   "key": "agv_amr",
+   "names": {
+    "it": "Veicolo a guida automatica (AGV/AMR)",
+    "de": "Fahrerloses Transportfahrzeug (FTF/AMR)",
+    "en": "Automated guided vehicle (AGV/AMR)",
+    "fr": "Chariot autoguidé (AGV/AMR)",
+    "es": "Vehículo de guiado automático (AGV/AMR)"
+   },
+   "areas": [
+    "production",
+    "stores"
+   ],
+   "networked": true
+  },
+  {
+   "key": "ip_camera",
+   "names": {
+    "it": "Telecamera IP",
+    "de": "IP-Kamera",
+    "en": "IP camera",
+    "fr": "Caméra IP",
+    "es": "Cámara IP"
+   },
+   "areas": [
+    "production",
+    "stores",
+    "utilities"
+   ],
+   "networked": true
+  }
+ ]
+}

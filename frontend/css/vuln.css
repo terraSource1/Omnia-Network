@@ -1,0 +1,273 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* "Vulnerabilities" and "Compliance evidence" views (frontend/js/views/vuln_*.js, compliance_*.js) */
+
+.vuln-view {
+    padding: 20px;
+}
+
+.vuln-header h2 {
+    margin: 0 0 4px 0;
+}
+
+.vuln-muted {
+    color: var(--fg-slate-500);
+    font-size: 0.8rem;
+}
+
+.vuln-banner {
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+.vuln-banner-warn {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+/* the last download error under "no CVE list yet" (components/vuln_setup_notice.js) */
+.vuln-setup-detail {
+    font-style: italic;
+    overflow-wrap: anywhere;
+}
+
+.vuln-banner-info {
+    background: var(--bg-sky-100);
+    color: var(--fg-sky-800);
+}
+
+.vuln-settings,
+.vuln-detail,
+.compliance-plan {
+    margin: 14px 0;
+}
+
+.vuln-settings-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+}
+
+.vuln-sources {
+    margin: 10px 0 16px 0;
+}
+
+.vuln-table-wrap {
+    overflow-x: auto;
+}
+
+.vuln-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+}
+
+.vuln-table th,
+.vuln-table td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    vertical-align: top;
+}
+
+.vuln-row-selected {
+    background: var(--bg-slate-100);
+}
+
+.vuln-row-kev {
+    background: var(--bg-rose-50);
+}
+
+.vuln-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--accent-color, var(--fg-sky-600));
+    cursor: pointer;
+    font: inherit;
+    text-decoration: underline;
+}
+
+.vuln-kev,
+.vuln-flag,
+.vuln-sev {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.vuln-kev {
+    background: var(--bg-red-900);
+    color: var(--fg-white);
+}
+
+.vuln-flag {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.vuln-sev-critical {
+    background: var(--bg-red-600);
+    color: var(--fg-white);
+}
+
+.vuln-sev-high {
+    background: var(--bg-orange-500);
+    color: var(--fg-white);
+}
+
+.vuln-sev-medium {
+    background: var(--bg-yellow-400);
+    color: var(--fg-yellow-950);
+}
+
+.vuln-sev-low {
+    background: var(--bg-slate-200);
+    color: var(--fg-slate-700);
+}
+
+.vuln-sev-unknown {
+    background: var(--bg-slate-100);
+    color: var(--fg-slate-600);
+}
+
+.vuln-unknown {
+    color: var(--fg-amber-800);
+}
+
+/* security updates a server's own package manager reports (session 19f): not CVEs */
+.vuln-updates {
+    color: var(--fg-amber-700);
+    font-weight: 600;
+}
+
+.vuln-summary {
+    max-width: 420px;
+}
+
+.vuln-src-ok {
+    color: var(--fg-green-700);
+}
+
+.vuln-src-error,
+.vuln-src-missing {
+    color: var(--fg-red-600);
+}
+
+.vuln-unidentified ul {
+    margin: 6px 0;
+    padding-left: 20px;
+}
+
+.compliance-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.compliance-summary {
+    font-weight: 600;
+}
+
+.compliance-clause-start td {
+    border-top: 2px solid var(--ln-slate-300);
+}
+
+.compliance-ok {
+    color: var(--fg-green-700);
+}
+
+.compliance-missing {
+    color: var(--fg-red-600);
+}
+
+.compliance-state {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.compliance-state-found {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.compliance-state-missing,
+.compliance-state-not_verified {
+    background: var(--bg-red-100);
+    color: var(--fg-red-700);
+}
+
+.compliance-plan-text {
+    width: 100%;
+    font-family: inherit;
+    margin-bottom: 8px;
+}
+
+.compliance-plan-read {
+    white-space: pre-wrap;
+    font-family: inherit;
+}
+
+/* Biomedical card: vulnerabilities of one product (frontend/js/views/biomed_vulns.js, session 19b) */
+
+.biomed-vulns h4 {
+    margin: 0 0 8px 0;
+}
+
+.biomed-vuln-missing {
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 8px 0;
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+    border-left: 4px solid var(--ln-amber-500);
+}
+
+.biomed-vuln-advice {
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 8px 0;
+    background: var(--bg-sky-100);
+    color: var(--fg-sky-800);
+}
+
+.biomed-vuln-probable {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+/* OT inventory: vulnerabilities of one machine (frontend/js/views/ot_vulns.js, session 19e) */
+.ot-vulns {
+    padding: 4px 0;
+}
+
+.ot-vulns h4 {
+    margin: 0 0 8px 0;
+}
+
+/* CISA ICS / ICSMA advisories naming a finding's CVE (frontend/js/views/vuln_advisories.js) */
+.vuln-advisory {
+    display: inline-block;
+    margin-top: 2px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--bg-violet-100);
+    color: var(--fg-violet-800);
+    text-decoration: none;
+}

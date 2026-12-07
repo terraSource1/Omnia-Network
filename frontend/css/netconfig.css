@@ -1,0 +1,287 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* "Network configurations" view: read-only copies of switch/router/firewall configurations, their history
+   and differences (frontend/js/views/netconfig_*.js, session 4e). Tables and banners reuse css/vuln.css. */
+
+.nc-view {
+    padding: 14px 16px;
+}
+
+.nc-view h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.15rem;
+}
+
+.nc-view h3 {
+    margin: 0 0 10px 0;
+    font-size: 1rem;
+}
+
+.nc-view h4 {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.nc-read-only {
+    font-weight: 600;
+}
+
+.nc-limits,
+.nc-settings {
+    margin: 8px 0;
+    font-size: 0.86rem;
+}
+
+.nc-limits ul {
+    margin: 6px 0;
+    padding-left: 20px;
+}
+
+.nc-settings summary,
+.nc-limits summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.nc-settings-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin: 8px 0 4px 0;
+}
+
+.nc-field-inline select {
+    margin-left: 6px;
+}
+
+.nc-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.nc-toolbar-actions,
+.nc-actions,
+.nc-form-buttons,
+.nc-compare,
+.nc-radio-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.nc-form-buttons {
+    margin-top: 12px;
+}
+
+.nc-compare {
+    gap: 12px;
+    margin: 4px 0 10px 0;
+}
+
+.nc-status {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.nc-status-ok {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.nc-status-failing {
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+}
+
+.nc-status-hostkey {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.nc-status-never {
+    background: var(--bg-slate-200);
+    color: var(--fg-slate-700);
+}
+
+.nc-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 8px;
+    background: var(--bg-slate-200);
+    color: var(--fg-slate-600);
+    font-size: 0.74rem;
+}
+
+.nc-error-text {
+    margin-top: 4px;
+    color: var(--fg-red-700);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}
+
+.nc-form,
+.nc-history {
+    margin: 12px 0;
+    padding: 14px 16px;
+}
+
+.nc-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px 16px;
+}
+
+.nc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.86rem;
+}
+
+.nc-field > span {
+    font-weight: 600;
+}
+
+.nc-auth {
+    margin: 12px 0;
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 6px;
+    padding: 8px 12px;
+}
+
+.nc-help p {
+    margin: 6px 0;
+    font-size: 0.85rem;
+}
+
+.nc-check,
+.nc-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.nc-secret-area {
+    font-family: monospace;
+    width: 100%;
+}
+
+.nc-pubkey,
+.nc-fingerprint {
+    font-family: monospace;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.nc-pubkey {
+    background: var(--bg-slate-100);
+    padding: 8px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    user-select: all;
+}
+
+.nc-hostkey-data {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 12px;
+}
+
+.nc-hostkey-data dt {
+    font-weight: 600;
+}
+
+.nc-hostkey-data dd {
+    margin: 0;
+}
+
+.nc-history-head,
+.nc-output-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.nc-added {
+    color: var(--fg-green-700);
+    font-weight: 600;
+}
+
+.nc-removed {
+    color: var(--fg-red-700);
+    font-weight: 600;
+}
+
+.nc-output {
+    margin-top: 12px;
+}
+
+.nc-config,
+.nc-diff {
+    max-height: 70vh;
+    overflow: auto;
+    background: var(--bg-slate-900);
+    color: var(--fg-slate-200);
+    border-radius: 6px;
+    padding: 8px 0;
+    font-family: monospace;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.nc-config {
+    padding: 8px 12px;
+    margin: 0;
+    white-space: pre;
+}
+
+.nc-diff-row {
+    display: grid;
+    grid-template-columns: 4.5em 4.5em 1.5em 1fr;
+    white-space: pre;
+}
+
+.nc-ln {
+    color: var(--fg-slate-500);
+    text-align: right;
+    padding-right: 8px;
+    user-select: none;
+}
+
+.nc-diff-sign {
+    user-select: none;
+    text-align: center;
+}
+
+.nc-diff-add {
+    background: rgba(22, 163, 74, 0.25);
+    color: var(--fg-green-200);
+}
+
+.nc-diff-del {
+    background: rgba(220, 38, 38, 0.25);
+    color: var(--fg-red-200);
+}
+
+.nc-diff-hunk,
+.nc-diff-note {
+    color: var(--fg-sky-300);
+    background: rgba(14, 116, 144, 0.2);
+}
+
+.nc-more {
+    margin-top: 8px;
+}

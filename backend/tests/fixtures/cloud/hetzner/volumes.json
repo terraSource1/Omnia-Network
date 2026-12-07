@@ -1,0 +1,7 @@
+{
+  "volumes": [
+    { "id": 901, "name": "data", "size": 100, "server": 42, "location": { "id": 1, "name": "fsn1" }, "linux_device": "/dev/disk/by-id/scsi-0HC_Volume_901", "status": "available", "format": "ext4" },
+    { "id": 902, "name": "old-backup", "size": 10, "server": null, "location": { "id": 2, "name": "nbg1" }, "linux_device": "/dev/disk/by-id/scsi-0HC_Volume_902", "status": "available", "format": null }
+  ],
+  "meta": { "pagination": { "page": 1, "per_page": 50, "previous_page": null, "next_page": null, "last_page": 1, "total_entries": 2 } }
+}

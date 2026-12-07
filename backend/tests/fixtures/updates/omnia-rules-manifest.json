@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "version": "2026.12",
+  "published_at": "2026-11-10T04:54:38Z",
+  "file": "omnia-rules-2026.12.bundle",
+  "sha256": "b9a5383aa1bc505b68078b42f294ba1a4d19220656a308ba3dab0d9d47da82af",
+  "size": 118,
+  "sources": [
+    "omnia",
+    "malpedia"
+  ]
+}

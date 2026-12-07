@@ -1,0 +1,50 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* <omnia-severity-badge> (frontend/js/components/omnia_severity_badge.js): light DOM, keyed on data-level */
+
+omnia-severity-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    vertical-align: middle;
+}
+
+.omnia-severity-badge-label,
+.omnia-severity-badge-kev {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+omnia-severity-badge[data-level="critical"] .omnia-severity-badge-label {
+    background: var(--bg-red-600);
+    color: var(--fg-white);
+}
+
+omnia-severity-badge[data-level="high"] .omnia-severity-badge-label {
+    background: var(--bg-orange-500);
+    color: var(--fg-white);
+}
+
+omnia-severity-badge[data-level="medium"] .omnia-severity-badge-label {
+    background: var(--bg-yellow-400);
+    color: var(--fg-yellow-950);
+}
+
+omnia-severity-badge[data-level="low"] .omnia-severity-badge-label {
+    background: var(--bg-slate-200);
+    color: var(--fg-slate-700);
+}
+
+omnia-severity-badge[data-level="info"] .omnia-severity-badge-label {
+    background: var(--bg-slate-100);
+    color: var(--fg-slate-600);
+}
+
+.omnia-severity-badge-kev {
+    background: var(--bg-red-900);
+    color: var(--fg-white);
+}

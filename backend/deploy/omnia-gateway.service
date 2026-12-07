@@ -1,0 +1,43 @@
+[Unit]
+Description=Omnia-Network (Rust, port 8000)
+After=network.target
+
+# Example user unit (~/.config/systemd/user/). %h is your home folder: replace %h/Omnia-Network
+# everywhere below with the folder of your checkout before installing it.
+[Service]
+Type=simple
+WorkingDirectory=%h/Omnia-Network
+# The binary otherwise looks for frontend/, data/ and .env next to the folder it was built in
+Environment=OMNIA_PROJECT_ROOT=%h/Omnia-Network
+Environment=OMNIA_GATEWAY_ADDR=0.0.0.0:8000
+Environment=RUST_LOG=info
+# glibc keeps fewer malloc arenas: measured in session 9, peak RSS at 2,000 devices 235 MB -> 112 MB
+Environment=MALLOC_ARENA_MAX=2
+# Every route is served here; nothing is forwarded to another backend (OMNIA_UPSTREAM is ignored).
+# The background work runs in this process (ADR-005):
+# calendar scheduler
+Environment=OMNIA_CALENDAR_SCHEDULER=rust
+# the one network monitor (pinger every 3 s, ARP check, automatic LAN scan)
+Environment=OMNIA_NETWORK_MONITOR=on
+# anomaly detector
+Environment=OMNIA_ANOMALY_DETECTOR=rust
+# log rotation, canary decoy ports (which include 8443) and the UFW log follower
+Environment=OMNIA_STARTUP_TASKS=rust
+# frontend/ is served by the binary
+Environment=OMNIA_SERVE_STATIC=rust
+# Update guard (session 19): counts the starts of a newly installed version and puts the previous
+# version back when it does not come up healthy; it always exits 0 ("-": a missing script never blocks a start)
+ExecStartPre=-/bin/sh %h/Omnia-Network/backend/deploy/omnia-update-guard.sh
+ExecStart=%h/Omnia-Network/backend/target/release/omnia_backend_rust
+Restart=always
+RestartSec=3
+TimeoutStopSec=4
+# RAM guard (target: machines with 2 GB). Measured RSS 2026-11-04: ~27 MB idle, ~75 MB with PDF
+# reports, ~250 MB once the malware engine has compiled its YARA rules.
+MemoryHigh=320M
+MemoryMax=384M
+StandardOutput=append:%h/Omnia-Network/logs/gateway.log
+StandardError=append:%h/Omnia-Network/logs/gateway.log
+
+[Install]
+WantedBy=default.target

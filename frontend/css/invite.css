@@ -1,0 +1,44 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Accepting an invitation (invite.html, js/invite_page.js, session 4j), on the login page's look (css/login.css) */
+
+.invite-card { max-width: 560px; width: 100%; text-align: left; }
+.invite-brand { color: var(--fg-white); font-size: 1.6rem; font-weight: 800; text-align: center; margin: 0 0 14px; }
+.invite-brand-accent { color: var(--fg-sky-600); }
+.invite-title { color: var(--fg-slate-50); font-size: 1.25rem; margin: 6px 0 8px; }
+.invite-title.invite-ok { color: var(--fg-green-400); }
+.invite-subtitle { color: var(--fg-slate-200); font-size: 1rem; margin: 18px 0 10px; }
+.invite-text { color: var(--fg-slate-300); font-size: 0.9rem; line-height: 1.5; margin: 0 0 14px; }
+.invite-hint { display: block; color: var(--fg-slate-400); font-size: 0.8rem; line-height: 1.45; margin: 4px 0 10px; }
+.invite-error { color: var(--fg-red-400); font-size: 0.85rem; font-weight: 600; margin: 8px 0 12px; }
+.invite-error[hidden] { display: none; }
+
+.invite-field { margin-bottom: 12px; }
+.invite-field label { display: block; color: var(--fg-slate-200); font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+.invite-field input {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 0.95rem; color: var(--fg-slate-50);
+    background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: var(--radius-ctl, 3px);
+}
+.invite-field input[readonly] { color: var(--fg-slate-400); }
+.invite-field input:focus { outline: 2px solid var(--ln-sky-400); outline-offset: 1px; }
+.invite-code { letter-spacing: 0.3em; font-variant-numeric: tabular-nums; max-width: 12em; }
+
+.invite-qr-row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 12px; }
+.invite-qr { width: 180px; height: 180px; background: var(--bg-white); border-radius: 6px; padding: 6px; }
+.invite-qr-text { flex: 1; min-width: 220px; }
+.invite-steps { color: var(--fg-slate-300); font-size: 0.85rem; line-height: 1.45; margin: 0 0 8px; padding-left: 20px; }
+.invite-key { display: block; word-break: normal; overflow-wrap: break-word; word-spacing: 0.15em; letter-spacing: 0.04em; color: var(--fg-slate-200); font-size: 0.85rem; background: rgba(15, 23, 42, 0.6); padding: 6px 8px; border-radius: 4px; }
+.invite-scope { color: var(--fg-slate-200); font-weight: 600; margin-top: -8px; }
+.invite-code-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.invite-code-actions .invite-hint { margin: 0; }
+.invite-saved { display: flex; gap: 8px; align-items: flex-start; color: var(--fg-slate-200); font-size: 0.88rem; line-height: 1.4; margin: 4px 0 10px; cursor: pointer; }
+.invite-saved input { margin-top: 3px; }
+.invite-scratch { position: fixed; left: -9999px; top: 0; opacity: 0; }
+.invite-codes { columns: 2; color: var(--fg-slate-200); font-family: monospace; font-size: 0.9rem; margin: 0 0 16px; padding-left: 24px; }
+
+.invite-card .btn-block { display: block; width: 100%; text-align: center; margin-top: 8px; }
+
+@media (max-width: 480px) {
+    .invite-qr { width: 150px; height: 150px; }
+    .invite-codes { columns: 1; }
+}

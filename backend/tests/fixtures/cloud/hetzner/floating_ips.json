@@ -1,0 +1,6 @@
+{
+  "floating_ips": [
+    { "id": 701, "name": "web-vip", "description": "web", "ip": "198.51.100.7", "type": "ipv4", "server": 42, "blocked": false, "home_location": { "id": 1, "name": "fsn1" } }
+  ],
+  "meta": { "pagination": { "page": 1, "per_page": 50, "previous_page": null, "next_page": null, "last_page": 1, "total_entries": 1 } }
+}

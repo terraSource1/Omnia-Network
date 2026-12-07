@@ -1,0 +1,63 @@
+# Virtual Environments
+my_venv/
+venv/
+.venv/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs & Cache
+*.log
+logs/
+.agent_cache/
+.DS_Store
+
+# Data & Environment
+# runtime folder of every install (database, calendar PDFs, keys): never committed
+data/
+data/*.db
+data/backups/
+data/scans_sandbox/
+# downloaded threat-intel and malware feeds (backend/deploy/THIRD_PARTY_FEEDS.md)
+data/feeds/
+# files moved to quarantine by the security scanner, and its SSH host keys
+.omnia_quarantine/
+data/ssh_known_hosts
+data/ssh_inventory/
+# secret_box key and the Ed25519 signing key of the endpoint agents (never committed)
+data/keys/
+# agent packages served for the one-command install (backend/deploy/agent_dist.sh): built, not committed
+agent_dist/
+# kits and diagnostics from Windows test PCs (computer names, logs)
+data/windows_test/
+*.db
+*.db-shm
+*.db-wal
+*.bak
+.env
+.env.local
+
+# Temporary / Scratch
+scratch/
+graphify-out/cache/
+graphify-out/.rebuild.lock
+frontend/assets/audio/cache/
+/models/
+.antigravitycli/
+
+# Rust Build Artifacts
+target/
+**/target/
+
+# Standalone Repositories / Submodules
+context-recycler/
+
+# Generated locally
+graphify-out/
+frontend/assets/audio/cache/
+.claude/settings.local.json
+
+# Release builds (backend/tools/release/, docs/RELEASING.md): signed packages, never committed
+dist/

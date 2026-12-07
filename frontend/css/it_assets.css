@@ -1,0 +1,35 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Classes that replaced the style="" attributes of these pages (session 4n). Colours: theme tokens only. */
+.ita-alert-banner { padding: 14px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; background: var(--bg-amber-50); border: 1.5px solid var(--ln-amber-500); border-left: 6px solid var(--ln-amber-500); }
+.ita-alert-banner.is-network { background: var(--bg-red-50); border-color: var(--ln-red-500); }
+.ita-alert-title { font-weight: 800; font-size: 1rem; margin-bottom: 3px; color: var(--fg-amber-800); }
+.ita-alert-action { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; background: var(--bg-white); border: 1px dashed var(--ln-amber-500); color: var(--fg-amber-800); }
+.ita-alert-banner.is-network .ita-alert-title, .ita-alert-banner.is-network .ita-alert-action { color: var(--fg-red-800); }
+.ita-alert-banner.is-network .ita-alert-action { border-color: var(--ln-red-500); }
+.stat-card .value.ita-tone-ok { color: var(--fg-green-600); }
+.stat-card .value.ita-tone-bad { color: var(--fg-red-600); }
+.ita-row { border-bottom: 1px solid var(--ln-slate-100); }
+.ita-row.is-flagged { background: var(--bg-red-50); }
+.ita-row.is-open { background: var(--bg-amber-50); }
+.ita-stability-fill { height: 100%; border-radius: 999px; background: var(--bg-red-600); }
+.ita-stability-fill.is-ok { background: var(--bg-green-600); }
+.ita-stability-fill.is-info { background: var(--bg-blue-600); }
+.ita-stability-fill.is-warn { background: var(--bg-amber-600); }
+.ita-stability-text { font-weight: 800; font-size: 0.8rem; color: var(--fg-red-600); }
+.ita-stability-text.is-ok { color: var(--fg-green-600); }
+.ita-stability-text.is-info { color: var(--fg-blue-600); }
+.ita-stability-text.is-warn { color: var(--fg-amber-600); }
+.ita-link-pill, .ita-severity-pill { font-size: 0.74rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--bg-red-100); color: var(--fg-red-600); }
+.ita-link-pill.is-up { background: var(--bg-green-100); color: var(--fg-green-700); }
+.ita-severity-pill { font-size: 0.72rem; background: var(--bg-amber-500); color: var(--fg-white); }
+.ita-severity-pill.is-critical { background: var(--bg-red-600); }
+.ita-alarm-type { font-weight: 700; font-size: 0.75rem; padding: 3px 8px; border-radius: 6px; background: var(--bg-sky-100); color: var(--fg-sky-700); }
+.ita-alarm-type.is-failure { background: var(--bg-red-100); color: var(--fg-red-600); }
+.ita-alarm-type.is-attempts { background: var(--bg-orange-100); color: var(--fg-orange-700); }
+.ita-alarm-type.is-signal { background: var(--bg-amber-100); color: var(--fg-amber-700); }
+.glass-panel.ita-device-card { border-radius: 14px; background: var(--bg-white); border: 1.5px solid var(--ln-slate-200); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03); transition: transform 0.2s, box-shadow 0.2s; }
+.glass-panel.ita-device-card.is-offline { border-color: var(--ln-red-300); }
+.ita-device-state { font-size: 0.78rem; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+.ita-ip-pill { font-weight: 700; font-family: var(--font-mono); padding: 3px 8px; border-radius: 6px; background: var(--bg-red-100); color: var(--fg-red-600); }
+.ita-ip-pill.is-up { background: var(--bg-green-100); color: var(--fg-green-700); }

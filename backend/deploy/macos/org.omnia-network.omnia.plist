@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Omnia as a launchd daemon (installed by install.sh into /Library/LaunchDaemons). Same settings as
+  the Linux systemd unit; the project folder is /Library/Application Support/Omnia and Omnia listens
+  on 127.0.0.1:8000 (this Mac only). launchd stops it with SIGTERM: graceful shutdown.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>org.omnia-network.omnia</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Library/Application Support/Omnia/bin/omnia_backend_rust</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Library/Application Support/Omnia</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>OMNIA_PROJECT_ROOT</key>
+        <string>/Library/Application Support/Omnia</string>
+        <key>OMNIA_GATEWAY_ADDR</key>
+        <string>127.0.0.1:8000</string>
+        <key>RUST_LOG</key>
+        <string>info</string>
+        <key>OMNIA_CALENDAR_SCHEDULER</key>
+        <string>rust</string>
+        <key>OMNIA_NETWORK_MONITOR</key>
+        <string>on</string>
+        <key>OMNIA_ANOMALY_DETECTOR</key>
+        <string>rust</string>
+        <key>OMNIA_STARTUP_TASKS</key>
+        <string>rust</string>
+        <key>OMNIA_SERVE_STATIC</key>
+        <string>rust</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>ThrottleInterval</key>
+    <integer>3</integer>
+    <key>ExitTimeOut</key>
+    <integer>10</integer>
+    <key>StandardOutPath</key>
+    <string>/Library/Application Support/Omnia/logs/gateway.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Library/Application Support/Omnia/logs/gateway.log</string>
+</dict>
+</plist>

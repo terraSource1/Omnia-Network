@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (C) 2026 Salvatore Lombardo (TerraSource) -->
+<!-- GitHub social preview, 1280 x 640 (Settings -> Social preview). Rendered to docs/images/social-preview.png. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="brand.css">
+<style>
+    .canvas { width: 1280px; height: 640px; }
+    .text { position: absolute; left: 80px; top: 92px; width: 640px; z-index: 2; }
+    .brand { display: flex; align-items: center; gap: 22px; }
+    .emblem { width: 92px; height: 92px; border-radius: 24px; font-size: 58px; }
+    .wordmark { font-size: 96px; }
+    .tagline { margin-top: 34px; font-size: 36px; line-height: 1.25; font-weight: 700; }
+    .sub { margin-top: 16px; font-size: 22px; color: var(--muted); line-height: 1.4; }
+    .chips { margin-top: 34px; }
+    .chip { font-size: 18px; padding: 9px 18px; }
+    .frame { left: 760px; top: 110px; width: 700px; transform: perspective(1600px) rotateY(-18deg) rotateX(4deg); transform-origin: left center; }
+    .phone { left: 1010px; top: 300px; width: 190px; transform: rotateZ(4deg); }
+</style>
+</head>
+<body>
+<div class="canvas">
+    <div class="text">
+        <div class="brand">
+            <div class="emblem">O</div>
+            <div class="wordmark">Omnia<span>.</span></div>
+        </div>
+        <p class="tagline">Self-hosted monitoring for networks, devices and industrial IT.</p>
+        <p class="sub">Inventory, threats, servers and NIS2 evidence in one open-source binary.</p>
+        <div class="chips">
+            <span class="chip">Rust</span>
+            <span class="chip">2 GB RAM</span>
+            <span class="chip green">No cloud · No AI</span>
+            <span class="chip green">AGPL-3.0</span>
+        </div>
+    </div>
+    <div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="../screenshots/topology-desktop-dark.webp" alt=""></div>
+    <div class="phone"><img src="../screenshots/structure-mobile-dark.webp" alt=""></div>
+</div>
+</body>
+</html>

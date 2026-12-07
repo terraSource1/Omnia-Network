@@ -1,0 +1,209 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Omnia Autopilot: morning summary card (views/dashboard_digest.js) and
+   "Summaries and reports" view (views/digests.js) */
+
+/* Digest text is plain text: line breaks are kept here, never by adding markup */
+.digest-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--text-primary);
+}
+
+.digest-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.digest-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.digest-badge-ai { background: var(--bg-violet-100); color: var(--fg-violet-800); border-color: var(--ln-violet-200); }
+.digest-badge-template { background: var(--bg-slate-100); color: var(--fg-slate-600); border-color: var(--ln-slate-300); }
+
+/* --- dashboard card --- */
+
+.digest-card-state {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+}
+
+.digest-card-error {
+    color: var(--fg-red-700);
+}
+
+.digest-card-error .panel-btn {
+    margin-left: 8px;
+}
+
+/* --- view --- */
+
+.digests-view {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: var(--text-primary);
+}
+
+.digests-header h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.4rem;
+}
+
+.digests-subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.digests-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.digest-section {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.digest-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.digest-section-header h3 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.digest-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.digest-entry {
+    border-top: 1px solid var(--ln-slate-200);
+    padding-top: 10px;
+}
+
+.digest-entry:first-child {
+    border-top: none;
+    padding-top: 0;
+}
+
+.digest-created {
+    font-family: var(--font-mono);
+}
+
+.digest-pdf-link {
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    text-decoration: none;
+}
+
+.digest-run:disabled,
+.digest-more .btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.digest-state {
+    margin: 0;
+    padding: 24px 12px;
+    text-align: center;
+    color: var(--text-secondary);
+    border: 1px dashed var(--glass-border);
+    border-radius: 10px;
+}
+
+.digest-error {
+    color: var(--fg-red-700);
+    border-color: var(--ln-red-200);
+    background: #fff5f5;
+}
+
+.digest-error p {
+    margin: 0 0 10px 0;
+}
+
+.digest-more {
+    display: flex;
+    justify-content: center;
+}
+
+.digest-settings-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.digest-setting {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.digest-setting select {
+    min-width: 170px;
+    padding: 7px 10px;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    font-size: 0.88rem;
+}
+
+.digest-hint,
+.digest-readonly {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.digest-settings > .btn {
+    align-self: flex-start;
+}
+
+/* Link from the Settings → Automations rows morning_summary / weekly_report */
+.automation-digests-link {
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--accent-color);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+}

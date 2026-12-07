@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "etag": "BwX=",
+ "bindings": [
+  {
+   "role": "roles/compute.imageUser",
+   "members": [
+    "allAuthenticatedUsers"
+   ]
+  },
+  {
+   "role": "roles/storage.objectViewer",
+   "members": [
+    "allUsers"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+[package]
+name = "file_inspect"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+description = "Omnia deep file analysis: reads the bytes of PDF, Office, image, Lua and script files and reports suspicious content. Never opens or runs a file."
+publish = false
+
+[dependencies]
+# DEFLATE / zlib streams of PDF and OOXML (MIT OR Apache-2.0); already a backend dependency
+flate2 = "1"

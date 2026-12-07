@@ -1,0 +1,10 @@
+#!/bin/sh
+# Debian package (cargo deb): runtime folders of /opt/omnia, readable only by root (the service user).
+set -e
+if [ "$1" = "configure" ]; then
+    mkdir -p /opt/omnia/data /opt/omnia/logs
+    chmod 700 /opt/omnia/data
+    chmod 750 /opt/omnia/logs
+fi
+#DEBHELPER#
+exit 0

@@ -1,0 +1,66 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Settings → "My menu" (js/views/settings_my_menu.js) */
+.my-menu-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.my-menu-count {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--fg-slate-600);
+}
+
+.my-menu-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 6px 16px;
+}
+
+.my-menu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+    background: var(--bg-slate-50);
+}
+
+.my-menu-row-hidden .my-menu-name {
+    color: var(--fg-slate-400);
+}
+
+.my-menu-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--fg-slate-800);
+    cursor: pointer;
+}
+
+.my-menu-switch input:disabled {
+    cursor: not-allowed;
+}
+
+.my-menu-locked {
+    font-size: 0.74rem;
+    color: var(--fg-slate-500);
+}
+
+.my-menu-note {
+    margin: 10px 0 0;
+    font-size: 0.8rem;
+    color: var(--fg-slate-500);
+}

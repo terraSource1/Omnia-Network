@@ -1,0 +1,101 @@
+{
+ "id": "school_clinic",
+ "title": {
+  "it": "Scuola / ambulatorio",
+  "de": "Schule / Praxis",
+  "en": "School / clinic",
+  "fr": "École / cabinet médical",
+  "es": "Escuela / clínica"
+ },
+ "buildings": [
+  {
+   "name": {
+    "it": "Edificio principale",
+    "de": "Hauptgebäude",
+    "en": "Main building",
+    "fr": "Bâtiment principal",
+    "es": "Edificio principal"
+   },
+   "floors": [
+    {
+     "name": {
+      "it": "Piano terra",
+      "de": "Erdgeschoss",
+      "en": "Ground floor",
+      "fr": "Rez-de-chaussée",
+      "es": "Planta baja"
+     },
+     "level": 0,
+     "zones": [
+      {
+       "name": {
+        "it": "Reception",
+        "de": "Empfang",
+        "en": "Reception",
+        "fr": "Accueil",
+        "es": "Recepción"
+       }
+      },
+      {
+       "name": {
+        "it": "Sala d'attesa",
+        "de": "Wartebereich",
+        "en": "Waiting room",
+        "fr": "Salle d'attente",
+        "es": "Sala de espera"
+       }
+      },
+      {
+       "name": {
+        "it": "Segreteria",
+        "de": "Verwaltung",
+        "en": "Administration",
+        "fr": "Administration",
+        "es": "Administración"
+       }
+      }
+     ]
+    },
+    {
+     "name": {
+      "it": "Primo piano",
+      "de": "Erstes Obergeschoss",
+      "en": "First floor",
+      "fr": "Premier étage",
+      "es": "Primera planta"
+     },
+     "level": 1,
+     "zones": [
+      {
+       "name": {
+        "it": "Aule / ambulatori",
+        "de": "Klassen- / Behandlungsräume",
+        "en": "Classrooms / treatment rooms",
+        "fr": "Salles de classe / de soins",
+        "es": "Aulas / consultas"
+       }
+      },
+      {
+       "name": {
+        "it": "Laboratorio",
+        "de": "Labor",
+        "en": "Laboratory",
+        "fr": "Laboratoire",
+        "es": "Laboratorio"
+       }
+      },
+      {
+       "name": {
+        "it": "Aula informatica",
+        "de": "EDV-Raum",
+        "en": "IT room",
+        "fr": "Salle informatique",
+        "es": "Aula de informática"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

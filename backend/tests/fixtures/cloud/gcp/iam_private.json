@@ -1,0 +1,12 @@
+{
+ "version": 1,
+ "etag": "BwY=",
+ "bindings": [
+  {
+   "role": "roles/storage.legacyBucketOwner",
+   "members": [
+    "projectOwner:omnia-test-project"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "items": [
+  {
+   "name": "pg-open",
+   "databaseVersion": "POSTGRES_15",
+   "region": "europe-west1",
+   "settings": {
+    "ipConfiguration": {
+     "ipv4Enabled": true,
+     "authorizedNetworks": [
+      {
+       "name": "anyone",
+       "value": "0.0.0.0/0"
+      },
+      {
+       "name": "office",
+       "value": "203.0.113.0/24"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "mysql-private",
+   "databaseVersion": "MYSQL_8_0",
+   "region": "europe-west1",
+   "settings": {
+    "ipConfiguration": {
+     "ipv4Enabled": false,
+     "privateNetwork": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/global/networks/default",
+     "authorizedNetworks": [
+      {
+       "value": "0.0.0.0/0"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

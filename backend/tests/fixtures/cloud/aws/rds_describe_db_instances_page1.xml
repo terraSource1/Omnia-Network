@@ -1,0 +1,20 @@
+<DescribeDBInstancesResponse xmlns="http://rds.amazonaws.com/doc/2014-10-31/">
+  <DescribeDBInstancesResult>
+    <DBInstances>
+      <DBInstance>
+        <DBInstanceIdentifier>shop-db</DBInstanceIdentifier>
+        <DBInstanceArn>arn:aws:rds:eu-west-1:123456789012:db:shop-db</DBInstanceArn>
+        <DBInstanceClass>db.t3.micro</DBInstanceClass>
+        <Engine>postgres</Engine>
+        <EngineVersion>16.3</EngineVersion>
+        <DBInstanceStatus>available</DBInstanceStatus>
+        <Endpoint><Address>shop-db.abcdefghijkl.eu-west-1.rds.amazonaws.com</Address><Port>5432</Port></Endpoint>
+        <PubliclyAccessible>true</PubliclyAccessible>
+        <StorageEncrypted>false</StorageEncrypted>
+        <VpcSecurityGroups><VpcSecurityGroupMembership><VpcSecurityGroupId>sg-0db0000000000002</VpcSecurityGroupId><Status>active</Status></VpcSecurityGroupMembership></VpcSecurityGroups>
+      </DBInstance>
+    </DBInstances>
+    <Marker>rds-page-2</Marker>
+  </DescribeDBInstancesResult>
+  <ResponseMetadata><RequestId>01b2685a-b978-11d3-f272-7cd6cce12cc5</RequestId></ResponseMetadata>
+</DescribeDBInstancesResponse>

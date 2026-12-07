@@ -1,0 +1,1319 @@
+{
+ "version": 1,
+ "sets": [
+  "distribution_centre",
+  "small_warehouse",
+  "cross_dock"
+ ],
+ "areas": [
+  {
+   "key": "inbound",
+   "names": {
+    "it": "Entrata merci e resi",
+    "de": "Wareneingang und Retouren",
+    "en": "Inbound and returns",
+    "fr": "Flux entrants et retours",
+    "es": "Entradas y devoluciones"
+   },
+   "departments": [
+    {
+     "key": "goods_receiving",
+     "names": {
+      "it": "Ricevimento merci",
+      "de": "Wareneingang",
+      "en": "Goods receiving",
+      "fr": "Réception marchandises",
+      "es": "Recepción de mercancías"
+     },
+     "sets": [
+      "distribution_centre",
+      "small_warehouse",
+      "cross_dock"
+     ],
+     "rooms": [
+      {
+       "key": "receiving_office",
+       "names": {
+        "it": "Ufficio ricevimento",
+        "de": "Wareneingangsbüro",
+        "en": "Receiving office",
+        "fr": "Bureau réception",
+        "es": "Oficina de recepción"
+       }
+      },
+      {
+       "key": "unloading_zone",
+       "names": {
+        "it": "Area di scarico",
+        "de": "Entladezone",
+        "en": "Unloading area",
+        "fr": "Zone de déchargement",
+        "es": "Zona de descarga"
+       }
+      }
+     ]
+    },
+    {
+     "key": "incoming_inspection",
+     "names": {
+      "it": "Controllo merci in ingresso",
+      "de": "Wareneingangsprüfung",
+      "en": "Incoming goods inspection",
+      "fr": "Contrôle à réception",
+      "es": "Control de recepción"
+     },
+     "sets": [
+      "distribution_centre"
+     ],
+     "rooms": [
+      {
+       "key": "inspection_station_1",
+       "names": {
+        "it": "Postazione di controllo 1",
+        "de": "Prüfplatz 1",
+        "en": "Inspection station 1",
+        "fr": "Poste de contrôle 1",
+        "es": "Puesto de control 1"
+       }
+      },
+      {
+       "key": "inspection_station_2",
+       "names": {
+        "it": "Postazione di controllo 2",
+        "de": "Prüfplatz 2",
+        "en": "Inspection station 2",
+        "fr": "Poste de contrôle 2",
+        "es": "Puesto de control 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "returns",
+     "names": {
+      "it": "Gestione resi",
+      "de": "Retouren",
+      "en": "Returns",
+      "fr": "Retours",
+      "es": "Devoluciones"
+     },
+     "sets": [
+      "distribution_centre",
+      "small_warehouse"
+     ],
+     "rooms": [
+      {
+       "key": "returns_station_1",
+       "names": {
+        "it": "Postazione resi 1",
+        "de": "Retourenplatz 1",
+        "en": "Returns station 1",
+        "fr": "Poste retours 1",
+        "es": "Puesto de devoluciones 1"
+       }
+      },
+      {
+       "key": "quarantine",
+       "names": {
+        "it": "Area merce bloccata",
+        "de": "Sperrlager",
+        "en": "Quarantine area",
+        "fr": "Zone de quarantaine",
+        "es": "Zona de cuarentena"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "storage",
+   "names": {
+    "it": "Stoccaggio",
+    "de": "Lagerung",
+    "en": "Storage",
+    "fr": "Stockage",
+    "es": "Almacenaje"
+   },
+   "departments": [
+    {
+     "key": "pallet_racking",
+     "names": {
+      "it": "Scaffalature portapallet",
+      "de": "Palettenregallager",
+      "en": "Pallet racking",
+      "fr": "Rayonnages à palettes (palettiers)",
+      "es": "Estanterías de paletización"
+     },
+     "sets": [
+      "distribution_centre",
+      "small_warehouse"
+     ],
+     "rooms": [
+      {
+       "key": "aisle_1",
+       "names": {
+        "it": "Corsia 1",
+        "de": "Gang 1",
+        "en": "Aisle 1",
+        "fr": "Allée 1",
+        "es": "Pasillo 1"
+       }
+      },
+      {
+       "key": "aisle_2",
+       "names": {
+        "it": "Corsia 2",
+        "de": "Gang 2",
+        "en": "Aisle 2",
+        "fr": "Allée 2",
+        "es": "Pasillo 2"
+       }
+      },
+      {
+       "key": "aisle_3",
+       "names": {
+        "it": "Corsia 3",
+        "de": "Gang 3",
+        "en": "Aisle 3",
+        "fr": "Allée 3",
+        "es": "Pasillo 3"
+       }
+      }
+     ]
+    },
+    {
+     "key": "high_bay",
+     "names": {
+      "it": "Magazzino a scaffalature alte",
+      "de": "Hochregallager",
+      "en": "High-bay warehouse",
+      "fr": "Stockage grande hauteur",
+      "es": "Almacén de gran altura"
+     },
+     "sets": [
+      "distribution_centre"
+     ],
+     "rooms": [
+      {
+       "key": "aisle_1",
+       "names": {
+        "it": "Corsia 1",
+        "de": "Gang 1",
+        "en": "Aisle 1",
+        "fr": "Allée 1",
+        "es": "Pasillo 1"
+       }
+      },
+      {
+       "key": "aisle_2",
+       "names": {
+        "it": "Corsia 2",
+        "de": "Gang 2",
+        "en": "Aisle 2",
+        "fr": "Allée 2",
+        "es": "Pasillo 2"
+       }
+      },
+      {
+       "key": "aisle_3",
+       "names": {
+        "it": "Corsia 3",
+        "de": "Gang 3",
+        "en": "Aisle 3",
+        "fr": "Allée 3",
+        "es": "Pasillo 3"
+       }
+      }
+     ]
+    },
+    {
+     "key": "block_storage",
+     "names": {
+      "it": "Stoccaggio a catasta",
+      "de": "Blocklager",
+      "en": "Block storage",
+      "fr": "Stockage de masse",
+      "es": "Almacenaje en bloque"
+     },
+     "sets": [
+      "distribution_centre"
+     ],
+     "rooms": [
+      {
+       "key": "zone_a",
+       "names": {
+        "it": "Zona A",
+        "de": "Zone A",
+        "en": "Zone A",
+        "fr": "Zone A",
+        "es": "Zona A"
+       }
+      },
+      {
+       "key": "zone_b",
+       "names": {
+        "it": "Zona B",
+        "de": "Zone B",
+        "en": "Zone B",
+        "fr": "Zone B",
+        "es": "Zona B"
+       }
+      }
+     ]
+    },
+    {
+     "key": "small_parts",
+     "names": {
+      "it": "Magazzino minuteria",
+      "de": "Kleinteilelager",
+      "en": "Small parts store",
+      "fr": "Magasin de petites pièces",
+      "es": "Almacén de piezas pequeñas"
+     },
+     "sets": [
+      "distribution_centre",
+      "small_warehouse"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "automated_storage",
+     "names": {
+      "it": "Magazzino automatico",
+      "de": "Automatiklager",
+      "en": "Automated storage (AS/RS)",
+      "fr": "Stockage automatisé (transstockeurs)",
+      "es": "Almacén automático (transelevadores)"
+     },
+     "sets": [
+      "distribution_centre"
+     ],
+     "rooms": [
+      {
+       "key": "control_station",
+       "names": {
+        "it": "Postazione di comando",
+        "de": "Leitstand",
+        "en": "Control station",
+        "fr": "Poste de conduite",
+        "es": "Puesto de mando"
+       }
+      }
+     ]
+    },
+    {
+     "key": "hazmat_store",
+     "names": {
+      "it": "Deposito merci pericolose",
+      "de": "Gefahrstofflager",
+      "en": "Hazardous goods store",
+      "fr": "Stockage de matières dangereuses",
+      "es": "Almacén de mercancías peligrosas"
+     },
+     "sets": [
+      "distribution_centre"
+     ],
+     "rooms": []
+    }
+   ]
+  },
+  {
+   "key": "temperature_controlled",
+   "names": {
+    "it": "Temperatura controllata",
+    "de": "Temperaturgeführte Lagerung",
+    "en": "Temperature-controlled storage",
+    "fr": "Température dirigée",
+    "es": "Temperatura controlada"
+   },
+   "departments": [
+    {
+     "key": "cold_store",
+     "names": {
+      "it": "Celle frigorifere",
+      "de": "Kühllager",
+      "en": "Chilled store",
+      "fr": "Chambres froides positives",
+      "es": "Cámaras de refrigeración"
+     },
+     "sets": [
+      "distribution_centre"
+     ],
+     "rooms": [
+      {
+       "key": "cold_room_1",
+       "names": {
+        "it": "Cella frigorifera 1",
+        "de": "Kühlzelle 1",
+        "en": "Cold room 1",
+        "fr": "Chambre froide 1",
+        "es": "Cámara frigorífica 1"
+       }
+      },
+      {
+       "key": "cold_room_2",
+       "names": {
+        "it": "Cella frigorifera 2",
+        "de": "Kühlzelle 2",
+        "en": "Cold room 2",
+        "fr": "Chambre froide 2",
+        "es": "Cámara frigorífica 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "freezer_store",
+     "names": {
+      "it": "Celle surgelati",
+      "de": "Tiefkühllager",
+      "en": "Frozen store",
+      "fr": "Chambres froides négatives",
+      "es": "Cámaras de congelación"
+     },
+     "sets": [
+      "distribution_centre"
+     ],
+     "rooms": [
+      {
+       "key": "freezer_room_1",
+       "names": {
+        "it": "Cella surgelati 1",
+        "de": "Tiefkühlzelle 1",
+        "en": "Freezer room 1",
+        "fr": "Chambre négative 1",
+        "es": "Cámara de congelación 1"
+       }
+      },
+      {
+       "key": "freezer_room_2",
+       "names": {
+        "it": "Cella surgelati 2",
+        "de": "Tiefkühlzelle 2",
+        "en": "Freezer room 2",
+        "fr": "Chambre négative 2",
+        "es": "Cámara de congelación 2"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "outbound",
+   "names": {
+    "it": "Preparazione ordini e spedizione",
+    "de": "Kommissionierung und Versand",
+    "en": "Order fulfilment and shipping",
+    "fr": "Préparation de commandes et expédition",
+    "es": "Preparación de pedidos y expedición"
+   },
+   "departments": [
+    {
+     "key": "picking",
+     "names": {
+      "it": "Picking (prelievo)",
+      "de": "Kommissionierung",
+      "en": "Picking",
+      "fr": "Préparation de commandes",
+      "es": "Preparación de pedidos (picking)"
+     },
+     "sets": [
+      "distribution_centre",
+      "small_warehouse"
+     ],
+     "rooms": [
+      {
+       "key": "pick_zone_a",
+       "names": {
+        "it": "Zona picking A",
+        "de": "Kommissionierzone A",
+        "en": "Pick zone A",
+        "fr": "Zone de préparation A",
+        "es": "Zona de picking A"
+       }
+      },
+      {
+       "key": "pick_zone_b",
+       "names": {
+        "it": "Zona picking B",
+        "de": "Kommissionierzone B",
+        "en": "Pick zone B",
+        "fr": "Zone de préparation B",
+        "es": "Zona de picking B"
+       }
+      }
+     ]
+    },
+    {
+     "key": "packing",
+     "names": {
+      "it": "Imballaggio",
+      "de": "Verpackung",
+      "en": "Packing",
+      "fr": "Emballage",
+      "es": "Embalaje"
+     },
+     "sets": [
+      "distribution_centre",
+      "small_warehouse"
+     ],
+     "rooms": [
+      {
+       "key": "packing_station_1",
+       "names": {
+        "it": "Postazione di imballaggio 1",
+        "de": "Packplatz 1",
+        "en": "Packing station 1",
+        "fr": "Poste d'emballage 1",
+        "es": "Puesto de embalaje 1"
+       }
+      },
+      {
+       "key": "packing_station_2",
+       "names": {
+        "it": "Postazione di imballaggio 2",
+        "de": "Packplatz 2",
+        "en": "Packing station 2",
+        "fr": "Poste d'emballage 2",
+        "es": "Puesto de embalaje 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "value_added_services",
+     "names": {
+      "it": "Servizi a valore aggiunto (kitting, etichettatura)",
+      "de": "Konfektionierung",
+      "en": "Value-added services (kitting, labelling)",
+      "fr": "Copacking et conditionnement à façon",
+      "es": "Manipulados"
+     },
+     "sets": [
+      "distribution_centre"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "sorting",
+     "names": {
+      "it": "Smistamento",
+      "de": "Sortierung",
+      "en": "Sortation",
+      "fr": "Tri",
+      "es": "Clasificación"
+     },
+     "sets": [
+      "distribution_centre",
+      "cross_dock"
+     ],
+     "rooms": [
+      {
+       "key": "sorter_control",
+       "names": {
+        "it": "Postazione di controllo sorter",
+        "de": "Sorter-Leitstand",
+        "en": "Sorter control station",
+        "fr": "Poste de conduite du trieur",
+        "es": "Puesto de control del clasificador"
+       }
+      }
+     ]
+    },
+    {
+     "key": "cross_docking",
+     "names": {
+      "it": "Cross-docking",
+      "de": "Cross-Docking (Umschlag)",
+      "en": "Cross-dock",
+      "fr": "Cross-docking (passage à quai)",
+      "es": "Cross-docking (cruce de muelles)"
+     },
+     "sets": [
+      "distribution_centre",
+      "cross_dock"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "shipping",
+     "names": {
+      "it": "Spedizioni",
+      "de": "Versand / Warenausgang",
+      "en": "Shipping / Dispatch",
+      "fr": "Expédition",
+      "es": "Expediciones"
+     },
+     "sets": [
+      "distribution_centre",
+      "small_warehouse",
+      "cross_dock"
+     ],
+     "rooms": [
+      {
+       "key": "shipping_office",
+       "names": {
+        "it": "Ufficio spedizioni",
+        "de": "Versandbüro",
+        "en": "Shipping office",
+        "fr": "Bureau expédition",
+        "es": "Oficina de expediciones"
+       }
+      },
+      {
+       "key": "staging",
+       "names": {
+        "it": "Area di allestimento",
+        "de": "Bereitstellzone",
+        "en": "Staging area",
+        "fr": "Zone de mise à quai",
+        "es": "Playa de expedición"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "yard",
+   "names": {
+    "it": "Piazzale e baie di carico",
+    "de": "Hof und Verladerampen",
+    "en": "Yard and loading docks",
+    "fr": "Cour et quais de chargement",
+    "es": "Patio y muelles de carga"
+   },
+   "departments": [
+    {
+     "key": "loading_docks",
+     "names": {
+      "it": "Baie di carico",
+      "de": "Verladerampen",
+      "en": "Loading docks",
+      "fr": "Quais de chargement",
+      "es": "Muelles de carga"
+     },
+     "sets": [
+      "distribution_centre",
+      "small_warehouse",
+      "cross_dock"
+     ],
+     "rooms": [
+      {
+       "key": "dock_1",
+       "names": {
+        "it": "Baia 1",
+        "de": "Tor 1",
+        "en": "Dock door 1",
+        "fr": "Quai 1",
+        "es": "Muelle 1"
+       }
+      },
+      {
+       "key": "dock_2",
+       "names": {
+        "it": "Baia 2",
+        "de": "Tor 2",
+        "en": "Dock door 2",
+        "fr": "Quai 2",
+        "es": "Muelle 2"
+       }
+      },
+      {
+       "key": "dock_3",
+       "names": {
+        "it": "Baia 3",
+        "de": "Tor 3",
+        "en": "Dock door 3",
+        "fr": "Quai 3",
+        "es": "Muelle 3"
+       }
+      },
+      {
+       "key": "dock_4",
+       "names": {
+        "it": "Baia 4",
+        "de": "Tor 4",
+        "en": "Dock door 4",
+        "fr": "Quai 4",
+        "es": "Muelle 4"
+       }
+      }
+     ]
+    },
+    {
+     "key": "truck_yard",
+     "names": {
+      "it": "Piazzale",
+      "de": "Hof (Yard)",
+      "en": "Yard",
+      "fr": "Cour camions",
+      "es": "Patio de maniobras"
+     },
+     "sets": [
+      "distribution_centre",
+      "cross_dock"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "gatehouse",
+     "names": {
+      "it": "Portineria / Guardiania",
+      "de": "Pforte",
+      "en": "Gatehouse",
+      "fr": "Poste de garde",
+      "es": "Garita de control"
+     },
+     "sets": [
+      "distribution_centre",
+      "cross_dock"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "weighbridge",
+     "names": {
+      "it": "Pesa a ponte",
+      "de": "Fahrzeugwaage",
+      "en": "Weighbridge",
+      "fr": "Pont-bascule",
+      "es": "Báscula puente"
+     },
+     "sets": [
+      "distribution_centre"
+     ],
+     "rooms": []
+    }
+   ]
+  },
+  {
+   "key": "handling",
+   "names": {
+    "it": "Mezzi di movimentazione e servizi tecnici",
+    "de": "Flurförderzeuge und Technik",
+    "en": "Handling equipment and technical services",
+    "fr": "Engins de manutention et services techniques",
+    "es": "Equipos de manutención y servicios técnicos"
+   },
+   "departments": [
+    {
+     "key": "battery_charging",
+     "names": {
+      "it": "Sala carica batterie",
+      "de": "Batterieladestation",
+      "en": "Battery charging area",
+      "fr": "Local de charge des batteries",
+      "es": "Sala de carga de baterías"
+     },
+     "sets": [
+      "distribution_centre",
+      "small_warehouse",
+      "cross_dock"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "forklift_workshop",
+     "names": {
+      "it": "Officina carrelli elevatori",
+      "de": "Staplerwerkstatt",
+      "en": "Forklift workshop",
+      "fr": "Atelier chariots élévateurs",
+      "es": "Taller de carretillas"
+     },
+     "sets": [
+      "distribution_centre"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "warehouse_maintenance",
+     "names": {
+      "it": "Manutenzione impianti",
+      "de": "Instandhaltung",
+      "en": "Maintenance",
+      "fr": "Maintenance",
+      "es": "Mantenimiento"
+     },
+     "sets": [
+      "distribution_centre"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "warehouse_it_room",
+     "names": {
+      "it": "Locale tecnico informatico",
+      "de": "Serverraum Lager",
+      "en": "Warehouse IT room",
+      "fr": "Local informatique",
+      "es": "Sala técnica informática"
+     },
+     "sets": [
+      "distribution_centre"
+     ],
+     "rooms": []
+    }
+   ]
+  },
+  {
+   "key": "offices",
+   "names": {
+    "it": "Uffici e servizi al personale",
+    "de": "Büros und Sozialräume",
+    "en": "Offices and staff areas",
+    "fr": "Bureaux et locaux sociaux",
+    "es": "Oficinas y zonas de personal"
+   },
+   "departments": [
+    {
+     "key": "warehouse_office",
+     "names": {
+      "it": "Ufficio di magazzino",
+      "de": "Lagerbüro",
+      "en": "Warehouse office",
+      "fr": "Bureau d'exploitation",
+      "es": "Oficina de almacén"
+     },
+     "sets": [
+      "distribution_centre",
+      "small_warehouse",
+      "cross_dock"
+     ],
+     "rooms": [
+      {
+       "key": "shift_leader_office",
+       "names": {
+        "it": "Ufficio capoturno",
+        "de": "Schichtleiterbüro",
+        "en": "Shift leader's office",
+        "fr": "Bureau du chef d'équipe",
+        "es": "Oficina del jefe de turno"
+       }
+      }
+     ]
+    },
+    {
+     "key": "transport_office",
+     "names": {
+      "it": "Ufficio trasporti",
+      "de": "Disposition",
+      "en": "Transport office",
+      "fr": "Service transport",
+      "es": "Oficina de tráfico"
+     },
+     "sets": [
+      "distribution_centre",
+      "cross_dock"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "logistics_administration",
+     "names": {
+      "it": "Uffici amministrativi",
+      "de": "Verwaltung",
+      "en": "Administration offices",
+      "fr": "Bureaux administratifs",
+      "es": "Oficinas administrativas"
+     },
+     "sets": [
+      "distribution_centre"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "drivers_lounge",
+     "names": {
+      "it": "Sala autisti",
+      "de": "Fahreraufenthaltsraum",
+      "en": "Drivers' lounge",
+      "fr": "Local chauffeurs",
+      "es": "Sala de conductores"
+     },
+     "sets": [
+      "distribution_centre",
+      "cross_dock"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "staff_rooms",
+     "names": {
+      "it": "Spogliatoi e mensa",
+      "de": "Sozialräume (Umkleiden, Kantine)",
+      "en": "Changing rooms and canteen",
+      "fr": "Vestiaires et réfectoire",
+      "es": "Vestuarios y comedor"
+     },
+     "sets": [
+      "distribution_centre"
+     ],
+     "rooms": []
+    }
+   ]
+  }
+ ],
+ "equipment": [
+  {
+   "key": "handheld_terminal",
+   "names": {
+    "it": "Terminale palmare",
+    "de": "Mobiles Datenerfassungsgerät (MDE)",
+    "en": "Handheld terminal (mobile computer)",
+    "fr": "Terminal portable (PDA durci)",
+    "es": "Terminal de mano (PDA)"
+   },
+   "areas": [
+    "inbound",
+    "storage",
+    "temperature_controlled",
+    "outbound",
+    "yard"
+   ],
+   "networked": true
+  },
+  {
+   "key": "barcode_scanner",
+   "names": {
+    "it": "Lettore di codici a barre",
+    "de": "Barcodescanner",
+    "en": "Barcode scanner",
+    "fr": "Lecteur de codes-barres (douchette)",
+    "es": "Lector de códigos de barras"
+   },
+   "areas": [
+    "inbound",
+    "outbound"
+   ],
+   "networked": false
+  },
+  {
+   "key": "ring_scanner",
+   "names": {
+    "it": "Lettore ad anello",
+    "de": "Ringscanner",
+    "en": "Ring scanner",
+    "fr": "Scanner bague",
+    "es": "Lector de anillo"
+   },
+   "areas": [
+    "outbound"
+   ],
+   "networked": false
+  },
+  {
+   "key": "voice_picking_terminal",
+   "names": {
+    "it": "Terminale voice picking",
+    "de": "Pick-by-Voice-Terminal",
+    "en": "Voice picking terminal",
+    "fr": "Terminal de préparation vocale",
+    "es": "Terminal de picking por voz"
+   },
+   "areas": [
+    "outbound",
+    "temperature_controlled"
+   ],
+   "networked": true
+  },
+  {
+   "key": "label_printer",
+   "names": {
+    "it": "Stampante di etichette",
+    "de": "Etikettendrucker",
+    "en": "Label printer",
+    "fr": "Imprimante d'étiquettes",
+    "es": "Impresora de etiquetas"
+   },
+   "areas": [
+    "inbound",
+    "storage",
+    "outbound"
+   ],
+   "networked": true
+  },
+  {
+   "key": "mobile_printer",
+   "names": {
+    "it": "Stampante portatile",
+    "de": "Mobiler Drucker",
+    "en": "Mobile printer",
+    "fr": "Imprimante mobile",
+    "es": "Impresora portátil"
+   },
+   "areas": [
+    "inbound",
+    "outbound",
+    "yard"
+   ],
+   "networked": true
+  },
+  {
+   "key": "print_and_apply",
+   "names": {
+    "it": "Etichettatrice stampa-applica",
+    "de": "Etikettierer (Druckspender)",
+    "en": "Print-and-apply labeller",
+    "fr": "Imprimante-poseuse d'étiquettes",
+    "es": "Etiquetadora de impresión y aplicación"
+   },
+   "areas": [
+    "outbound"
+   ],
+   "networked": true
+  },
+  {
+   "key": "rfid_reader",
+   "names": {
+    "it": "Lettore RFID",
+    "de": "RFID-Lesegerät",
+    "en": "RFID reader",
+    "fr": "Lecteur RFID",
+    "es": "Lector RFID"
+   },
+   "areas": [
+    "inbound",
+    "storage",
+    "outbound"
+   ],
+   "networked": true
+  },
+  {
+   "key": "rfid_gate",
+   "names": {
+    "it": "Varco RFID",
+    "de": "RFID-Gate",
+    "en": "RFID gate (portal)",
+    "fr": "Portique RFID",
+    "es": "Arco RFID"
+   },
+   "areas": [
+    "inbound",
+    "outbound",
+    "yard"
+   ],
+   "networked": true
+  },
+  {
+   "key": "forklift_terminal",
+   "names": {
+    "it": "Terminale veicolare (carrello elevatore)",
+    "de": "Staplerterminal",
+    "en": "Forklift terminal (vehicle-mount computer)",
+    "fr": "Terminal embarqué (chariot)",
+    "es": "Terminal embarcado (carretilla)"
+   },
+   "areas": [
+    "inbound",
+    "storage",
+    "temperature_controlled",
+    "outbound",
+    "yard"
+   ],
+   "networked": true
+  },
+  {
+   "key": "forklift_telematics",
+   "names": {
+    "it": "Modulo telematico del carrello elevatore",
+    "de": "Stapler-Telematikmodul (Flottenmanagement)",
+    "en": "Forklift telematics unit",
+    "fr": "Boîtier télématique de chariot",
+    "es": "Módulo telemático de carretilla"
+   },
+   "areas": [
+    "storage",
+    "handling"
+   ],
+   "networked": true
+  },
+  {
+   "key": "agv_amr",
+   "names": {
+    "it": "Veicolo a guida automatica (AGV/AMR)",
+    "de": "Fahrerloses Transportfahrzeug (FTF/AMR)",
+    "en": "Automated guided vehicle (AGV/AMR)",
+    "fr": "Chariot autoguidé (AGV/AMR)",
+    "es": "Vehículo de guiado automático (AGV/AMR)"
+   },
+   "areas": [
+    "storage",
+    "outbound"
+   ],
+   "networked": true
+  },
+  {
+   "key": "battery_charger",
+   "names": {
+    "it": "Caricabatterie di trazione",
+    "de": "Batterieladegerät",
+    "en": "Traction battery charger",
+    "fr": "Chargeur de batteries de traction",
+    "es": "Cargador de baterías de tracción"
+   },
+   "areas": [
+    "handling"
+   ],
+   "networked": true
+  },
+  {
+   "key": "industrial_scale",
+   "names": {
+    "it": "Bilancia industriale",
+    "de": "Industriewaage",
+    "en": "Industrial scale",
+    "fr": "Balance industrielle",
+    "es": "Báscula industrial"
+   },
+   "areas": [
+    "inbound",
+    "outbound"
+   ],
+   "networked": true
+  },
+  {
+   "key": "dimensioning_system",
+   "names": {
+    "it": "Sistema di rilevamento peso e volume",
+    "de": "Volumenmesssystem",
+    "en": "Dimensioning system (weigh and measure)",
+    "fr": "Système de pesage-cubage",
+    "es": "Sistema de pesaje y cubicaje"
+   },
+   "areas": [
+    "inbound",
+    "outbound"
+   ],
+   "networked": true
+  },
+  {
+   "key": "sorter_controller",
+   "names": {
+    "it": "Controllore del sorter",
+    "de": "Sortersteuerung",
+    "en": "Sorter controller",
+    "fr": "Automate du trieur",
+    "es": "Controlador del clasificador"
+   },
+   "areas": [
+    "outbound"
+   ],
+   "networked": true
+  },
+  {
+   "key": "conveyor_plc",
+   "names": {
+    "it": "PLC dei trasportatori",
+    "de": "SPS der Fördertechnik",
+    "en": "Conveyor PLC",
+    "fr": "Automate de convoyeur (API)",
+    "es": "Autómata del transportador (PLC)"
+   },
+   "areas": [
+    "inbound",
+    "storage",
+    "outbound"
+   ],
+   "networked": true
+  },
+  {
+   "key": "stacker_crane_controller",
+   "names": {
+    "it": "Controllore del trasloelevatore",
+    "de": "Steuerung Regalbediengerät (RBG)",
+    "en": "Stacker crane controller",
+    "fr": "Automate de transstockeur",
+    "es": "Controlador de transelevador"
+   },
+   "areas": [
+    "storage"
+   ],
+   "networked": true
+  },
+  {
+   "key": "pick_to_light",
+   "names": {
+    "it": "Sistema pick-to-light",
+    "de": "Pick-by-Light-Anlage",
+    "en": "Pick-to-light system",
+    "fr": "Système pick-to-light",
+    "es": "Sistema pick-to-light"
+   },
+   "areas": [
+    "outbound"
+   ],
+   "networked": true
+  },
+  {
+   "key": "pallet_wrapper",
+   "names": {
+    "it": "Avvolgitore di pallet",
+    "de": "Palettenwickler",
+    "en": "Pallet wrapper",
+    "fr": "Banderoleuse",
+    "es": "Enfardadora de palés"
+   },
+   "areas": [
+    "outbound"
+   ],
+   "networked": false
+  },
+  {
+   "key": "dock_display",
+   "names": {
+    "it": "Display di baia",
+    "de": "Toranzeige",
+    "en": "Dock display",
+    "fr": "Afficheur de quai",
+    "es": "Pantalla de muelle"
+   },
+   "areas": [
+    "yard"
+   ],
+   "networked": true
+  },
+  {
+   "key": "dock_door_controller",
+   "names": {
+    "it": "Controllore del portone di baia",
+    "de": "Torsteuerung (Verladetor)",
+    "en": "Dock door controller",
+    "fr": "Commande de porte de quai",
+    "es": "Controlador de puerta de muelle"
+   },
+   "areas": [
+    "yard"
+   ],
+   "networked": true
+  },
+  {
+   "key": "weighbridge_terminal",
+   "names": {
+    "it": "Terminale della pesa a ponte",
+    "de": "Wägeterminal (Fahrzeugwaage)",
+    "en": "Weighbridge terminal",
+    "fr": "Terminal de pont-bascule",
+    "es": "Terminal de báscula puente"
+   },
+   "areas": [
+    "yard"
+   ],
+   "networked": true
+  },
+  {
+   "key": "anpr_camera",
+   "names": {
+    "it": "Telecamera di lettura targhe",
+    "de": "Kennzeichenerkennungskamera",
+    "en": "Number plate camera (ANPR)",
+    "fr": "Caméra de lecture de plaques (LAPI)",
+    "es": "Cámara de lectura de matrículas"
+   },
+   "areas": [
+    "yard"
+   ],
+   "networked": true
+  },
+  {
+   "key": "ip_camera",
+   "names": {
+    "it": "Telecamera IP",
+    "de": "IP-Kamera",
+    "en": "IP camera",
+    "fr": "Caméra IP",
+    "es": "Cámara IP"
+   },
+   "areas": [
+    "inbound",
+    "storage",
+    "temperature_controlled",
+    "outbound",
+    "yard",
+    "handling",
+    "offices"
+   ],
+   "networked": true
+  },
+  {
+   "key": "industrial_access_point",
+   "names": {
+    "it": "Access point industriale",
+    "de": "Industrie-Access-Point (WLAN)",
+    "en": "Industrial access point",
+    "fr": "Point d'accès Wi-Fi industriel",
+    "es": "Punto de acceso industrial"
+   },
+   "areas": [
+    "inbound",
+    "storage",
+    "temperature_controlled",
+    "outbound",
+    "yard",
+    "handling"
+   ],
+   "networked": true
+  },
+  {
+   "key": "temperature_logger",
+   "names": {
+    "it": "Registratore di temperatura (datalogger)",
+    "de": "Temperaturlogger",
+    "en": "Temperature data logger",
+    "fr": "Enregistreur de température",
+    "es": "Registrador de temperatura"
+   },
+   "areas": [
+    "temperature_controlled"
+   ],
+   "networked": true
+  },
+  {
+   "key": "refrigeration_controller",
+   "names": {
+    "it": "Controllore dell'impianto frigorifero",
+    "de": "Kälteanlagensteuerung",
+    "en": "Refrigeration controller",
+    "fr": "Régulateur de froid",
+    "es": "Controlador de frío industrial"
+   },
+   "areas": [
+    "temperature_controlled"
+   ],
+   "networked": true
+  },
+  {
+   "key": "warehouse_workstation",
+   "names": {
+    "it": "Postazione PC di magazzino",
+    "de": "Lager-PC (Arbeitsplatz)",
+    "en": "Warehouse workstation PC",
+    "fr": "Poste informatique d'entrepôt",
+    "es": "Puesto informático de almacén"
+   },
+   "areas": [
+    "inbound",
+    "outbound",
+    "offices"
+   ],
+   "networked": true
+  },
+  {
+   "key": "time_clock",
+   "names": {
+    "it": "Rilevatore presenze (timbratore)",
+    "de": "Zeiterfassungsterminal",
+    "en": "Time clock terminal",
+    "fr": "Pointeuse (badgeuse)",
+    "es": "Terminal de fichaje"
+   },
+   "areas": [
+    "offices"
+   ],
+   "networked": true
+  }
+ ]
+}

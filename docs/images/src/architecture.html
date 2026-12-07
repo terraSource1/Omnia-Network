@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (C) 2026 Salvatore Lombardo (TerraSource) -->
+<!-- Architecture overview for the README, 1280 x 720. Rendered to docs/images/architecture.webp. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="brand.css">
+<style>
+    .canvas { width: 1280px; height: 720px; padding: 44px 48px; }
+    h1 { position: relative; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
+    h1 small { font-size: 16px; font-weight: 500; color: var(--muted); margin-left: 12px; }
+    .feeds {
+        position: relative; margin: 22px auto 0; width: 680px; text-align: center; font-size: 14px; color: var(--muted);
+        border: 1px dashed rgba(148, 178, 214, 0.35); border-radius: 10px; padding: 8px 12px;
+    }
+    .feeds b { color: var(--ink); font-weight: 600; }
+    .down { position: relative; text-align: center; color: var(--accent); font-size: 20px; line-height: 26px; }
+    .grid { position: relative; display: grid; grid-template-columns: 300px 48px 1fr 48px 300px; align-items: center; }
+    .col { display: flex; flex-direction: column; gap: 10px; }
+    .col h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 2px; }
+    .box {
+        background: rgba(13, 26, 43, 0.85); border: 1px solid rgba(148, 178, 214, 0.22); border-radius: 10px;
+        padding: 9px 13px; font-size: 15px; font-weight: 600;
+    }
+    .box span { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+    .arrow { text-align: center; color: var(--accent); font-size: 26px; }
+    .core {
+        border-radius: 18px; padding: 20px; background: linear-gradient(180deg, rgba(37, 56, 74, 0.85), rgba(16, 30, 48, 0.9));
+        border: 1px solid rgba(56, 189, 248, 0.45); box-shadow: 0 0 60px rgba(56, 189, 248, 0.15);
+    }
+    .core .title { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .core .emblem { width: 40px; height: 40px; border-radius: 11px; font-size: 25px; }
+    .core .title div { font-size: 21px; font-weight: 800; }
+    .core .title small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+    .layer { border-radius: 9px; padding: 8px 12px; margin-top: 8px; font-size: 14.5px; font-weight: 600; background: rgba(7, 13, 23, 0.55); border: 1px solid rgba(148, 178, 214, 0.18); }
+    .layer span { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+    .db { margin: 14px auto 0; width: 200px; text-align: center; font-weight: 700; padding: 10px; border-radius: 50% / 18%; background: rgba(34, 211, 166, 0.12); border: 1px solid rgba(34, 211, 166, 0.45); }
+    .db span { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+    .foot { position: absolute; left: 48px; right: 48px; bottom: 26px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+    .foot b { color: var(--accent-2); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="canvas">
+    <h1>How Omnia works <small>everything runs on one machine inside your network</small></h1>
+    <div class="feeds"><b>Public security feeds</b> · CISA KEV and advisories, CERT bulletins, CVE / OSV (download only)</div>
+    <div class="down">↓</div>
+    <div class="grid">
+        <div class="col">
+            <h2>Watches</h2>
+            <div class="box">Network scan<span>ARP, ping, open ports, Wake-on-LAN</span></div>
+            <div class="box">SNMP v2c / v3 and traps<span>switches, printers, UPS: read only</span></div>
+            <div class="box">NetFlow · IPFIX · sFlow<span>who talks to whom, top talkers</span></div>
+            <div class="box">Omnia agent<span>Windows, macOS, Linux: reads only</span></div>
+            <div class="box">SSH · WinRM, no agent<span>packages, ports, updates, Defender</span></div>
+            <div class="box">Cloud accounts<span>AWS, Azure, GCP: read only</span></div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="core">
+            <div class="title"><div class="emblem">O</div><div>omnia<small>one Rust binary (axum, tokio, sqlx)</small></div></div>
+            <div class="layer">Web interface<span>vanilla JavaScript, 5 languages, light and dark</span></div>
+            <div class="layer">HTTPS API and WebSocket<span>built-in TLS with a local CA, 2FA for every admin</span></div>
+            <div class="layer">Fixed, readable rules<span>threat detection, Autopilot proposals, vulnerability matching</span></div>
+            <div class="layer">Background jobs<span>scheduler, network monitor, anomaly detector, feed updates</span></div>
+            <div class="db">SQLite<span>one file, created on first start</span></div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="col">
+            <h2>Gives you</h2>
+            <div class="box">Dashboard in your browser<span>desktop and phone</span></div>
+            <div class="box">Alerts<span>e-mail, Telegram, webhook</span></div>
+            <div class="box">PDF reports<span>inventory, security, NIS2, summaries</span></div>
+            <div class="box">NIS2 · GDPR · ISO 27001 evidence<span>found or missing, never "compliant"</span></div>
+            <div class="box">Firewall rule proposals<span>an admin applies each one</span></div>
+            <div class="box">MCP for your own AI agents<span>optional, Omnia has no AI inside</span></div>
+        </div>
+    </div>
+    <div class="foot"><span><b>No telemetry.</b> Nothing leaves your network unless an admin turns it on.</span><span>~27 MB RAM idle · ~75 MB in normal work · 2 GB machines supported</span></div>
+</div>
+</body>
+</html>

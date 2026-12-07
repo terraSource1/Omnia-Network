@@ -1,0 +1,698 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* "Endpoint" view: Omnia agents and Windows PCs over WinRM (frontend/js/views/endpoint_*.js, winrm_*.js) */
+
+.endpoint-view {
+    padding: 20px;
+}
+
+.endpoint-header h2 {
+    margin: 0 0 4px 0;
+}
+
+.endpoint-section {
+    margin: 14px 0;
+    padding: 16px;
+}
+
+.endpoint-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.endpoint-muted {
+    color: var(--fg-slate-500);
+    font-size: 0.8rem;
+}
+
+.endpoint-warning {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.endpoint-bad {
+    color: var(--fg-red-700);
+    font-weight: 600;
+}
+
+.endpoint-dim {
+    opacity: 0.6;
+}
+
+.endpoint-enrol,
+.endpoint-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin: 10px 0;
+}
+
+.endpoint-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px 14px;
+}
+
+.endpoint-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.endpoint-form {
+    margin: 12px 0;
+    padding: 14px;
+}
+
+.endpoint-code-box {
+    padding: 10px 12px;
+    border: 1px dashed var(--ln-slate-400);
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+.endpoint-code,
+.endpoint-path {
+    word-break: break-all;
+    font-family: ui-monospace, monospace;
+    font-size: 0.8rem;
+}
+
+/* Windows part: the agent / without agent choice and "Prepare a PC" (views/winrm_hosts.js, winrm_prepare.js) */
+.winrm-choice {
+    margin: 10px 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--ln-blue-600);
+    border-radius: 6px;
+    background: rgba(37, 99, 235, 0.06);
+    font-size: 0.85rem;
+}
+
+.winrm-choice ul {
+    margin: 4px 0 0 0;
+    padding-left: 20px;
+}
+
+.winrm-prepare-warnings {
+    margin: 4px 0 0 0;
+    padding: 8px 12px 8px 30px;
+    font-size: 0.85rem;
+}
+
+.winrm-prepare-steps {
+    padding-left: 20px;
+}
+
+.winrm-prepare-steps > li {
+    margin: 10px 0;
+}
+
+.winrm-prepare-address {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.winrm-prepare-address span {
+    font-weight: 600;
+}
+
+.winrm-prepare-command {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 6px 0;
+}
+
+.winrm-prepare-command textarea {
+    flex: 1 1 360px;
+    min-width: 0;
+    resize: none;
+    font-family: ui-monospace, monospace;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}
+
+/* Agent connection and posture states, detail panel (views/endpoint_agent_detail.js) */
+.endpoint-ok {
+    color: var(--fg-green-700);
+    font-weight: 600;
+}
+
+.endpoint-warn {
+    color: var(--fg-amber-700);
+    font-weight: 600;
+}
+
+.endpoint-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 8px 14px;
+    margin: 8px 0;
+}
+
+.endpoint-facts dt {
+    color: var(--fg-slate-500);
+    font-size: 0.75rem;
+}
+
+.endpoint-facts dd {
+    margin: 0;
+    word-break: break-word;
+}
+
+.endpoint-list {
+    margin: 4px 0;
+    padding-left: 18px;
+}
+
+.endpoint-chart {
+    margin: 8px 0;
+}
+
+.endpoint-chart svg {
+    width: 100%;
+    max-width: 640px;
+    height: 90px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+}
+
+.endpoint-chart polyline {
+    fill: none;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+}
+
+.endpoint-chart-cpu,
+.endpoint-key-cpu {
+    stroke: var(--fg-blue-600);
+    color: var(--fg-blue-600);
+}
+
+.endpoint-chart-ram,
+.endpoint-key-ram {
+    stroke: var(--fg-purple-600);
+    color: var(--fg-purple-600);
+}
+
+/* Advice under a posture value (views/endpoint_agent_detail.js) */
+.endpoint-advice {
+    display: inline-block;
+    margin-top: 4px;
+    color: var(--fg-amber-800);
+}
+
+/* "replaced by #N" link in the agents list (views/endpoint_agents.js) */
+.endpoint-link {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--fg-blue-600);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* What Revoke, Uninstall and Delete do; earlier and retired agents (views/endpoint_agent_list.js) */
+.endpoint-actions-help {
+    margin: 6px 0 10px 0;
+    padding-left: 18px;
+}
+
+.endpoint-actions-help li {
+    margin: 2px 0;
+}
+
+.endpoint-earlier-row td:first-child {
+    padding-left: 24px;
+}
+
+.endpoint-retired {
+    margin: 10px 0;
+}
+
+/* Link from the hardware inventory to the Endpoint agents (views/fleet_inventory.js) */
+.endpoint-inventory-hint {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+}
+
+.endpoint-inventory-hint p {
+    margin: 0;
+    font-size: 0.84rem;
+}
+
+/* Server inventory over SSH or from the agent (views/ssh_hosts.js, host_inventory_*.js, session 19f) */
+.hinv-copy-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 6px 0;
+}
+
+.hinv-copy-row span {
+    min-width: 160px;
+    font-weight: 600;
+}
+
+.hinv-copy-value {
+    flex: 1 1 320px;
+    min-width: 0;
+    font-family: ui-monospace, monospace;
+    font-size: 0.78rem;
+}
+
+.hinv-key-row td {
+    background: rgba(148, 163, 184, 0.08);
+}
+
+/* "To fix" of a public server (host_inventory_detail.js, session 20a-net): one click selects the command */
+.hinv-fix {
+    white-space: pre-wrap;
+    word-break: break-all;
+    user-select: all;
+}
+
+/* Preparing a server (views/ssh_prepare.js) and the authentication choice (session 20a-ssh) */
+.hinv-prep-block {
+    margin: 8px 0;
+    padding: 10px 12px;
+    max-height: 22rem;
+    overflow: auto;
+    white-space: pre;
+    font-family: ui-monospace, monospace;
+    font-size: 0.78rem;
+    background: rgba(15, 23, 42, 0.06);
+    border: 1px solid var(--border-color, var(--ln-slate-200));
+    border-radius: 6px;
+}
+
+.hinv-family[aria-pressed="true"] {
+    background: var(--accent-color, var(--bg-sky-600));
+    border-color: var(--accent-color, var(--ln-sky-600));
+    color: var(--fg-white);
+}
+
+.hinv-auth-choice {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 10px 0;
+    padding: 8px 12px;
+    border: 1px solid var(--border-color, var(--ln-slate-200));
+    border-radius: 6px;
+}
+
+.hinv-password-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 32rem;
+    margin: 6px 0;
+}
+
+.hinv-password-row[hidden] {
+    display: none;
+}
+
+.hinv-test-hint {
+    margin-top: 2px;
+    font-size: 0.82rem;
+}
+
+.hinv-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0 0 0;
+    border-bottom: 1px solid var(--border-color, var(--ln-slate-200));
+}
+
+.hinv-tab {
+    padding: 8px 14px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.hinv-tab.active {
+    border-bottom-color: var(--accent-color, var(--ln-blue-600));
+    color: var(--accent-color, var(--fg-blue-600));
+}
+
+.hinv-tab-count {
+    font-weight: 400;
+    opacity: 0.75;
+}
+
+.hinv-panel {
+    padding-top: 10px;
+}
+
+.hinv-table td {
+    overflow-wrap: anywhere;
+}
+
+.hinv-pager {
+    justify-content: center;
+}
+
+/* a CVE matched on a Debian/Ubuntu upstream version: the distribution may already have fixed it */
+.hinv-maybe-patched {
+    display: inline-block;
+    margin-top: 3px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: help;
+}
+
+/* "Connect a PC or server" (views/endpoint_connect.js, session 20d) */
+.endpoint-connect {
+    border-left: 3px solid var(--ln-blue-600);
+    border-radius: 8px;
+    background: rgba(37, 99, 235, 0.06);
+}
+
+.endpoint-connect-manual {
+    margin: 10px 0;
+}
+
+.endpoint-connect-manual summary {
+    cursor: pointer;
+}
+
+.endpoint-connect-manual ol {
+    padding-left: 20px;
+}
+
+/* Server details of an Omnia agent (session 20b-srv C, views/server_agent_details.js) */
+.server-agent-used {
+    white-space: nowrap;
+}
+
+.server-agent-used meter {
+    width: 6rem;
+    vertical-align: middle;
+    margin-right: 0.4rem;
+}
+
+.server-agent-services {
+    columns: 2 14rem;
+}
+
+/* Server page extras: certificates, port changes, logs (views/server_extras_view.js, session 20b-srv) */
+.srv-extras {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color, var(--ln-slate-200));
+}
+
+.srv-extras-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+}
+
+.srv-extras-card {
+    padding: 10px 12px;
+    border: 1px solid var(--border-color, var(--ln-slate-200));
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.srv-extras-card h4 {
+    margin: 0 0 8px 0;
+}
+
+.srv-extras-badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.srv-extras-ok {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.srv-extras-warn {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.srv-extras-bad {
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+}
+
+.srv-extras-muted {
+    background: rgba(100, 116, 139, 0.15);
+    color: inherit;
+}
+
+.srv-extras-perf {
+    margin: 0 0 10px 0;
+}
+
+/* Services found and the proposed checks (views/service_discovery_view.js, session 20b-conn D) */
+.svc-disc-checks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.svc-disc-checks li + li {
+    margin-top: 4px;
+}
+
+.svc-disc-hosts {
+    display: grid;
+    gap: 12px;
+}
+
+/* agent updates from Omnia (session 20b-conn C, views/agent_updates.js) */
+.agent-update-releases {
+    margin: 0.25rem 0 0.75rem;
+    padding-left: 1.25rem;
+}
+.agent-update-history-box {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+    border-radius: 8px;
+}
+.agent-update-history {
+    margin: 0.25rem 0 0.75rem;
+    padding-left: 1.25rem;
+}
+
+/* central agent configuration (session 20b-conn B) */
+.agent-config-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px 16px;
+    border: 0;
+    padding: 0;
+    margin: 0 0 12px;
+}
+
+.agent-config-grid legend {
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.agent-config-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.agent-config-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* Endpoint page in order (session 4m): four numbers, four tabs, the bar above the agents list */
+.endpoint-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.endpoint-num {
+    display: block;
+    text-align: left;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-ctl);
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    padding: 8px 12px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.endpoint-num:hover {
+    border-color: var(--accent);
+}
+
+.endpoint-num strong {
+    display: block;
+    font-size: 1.7em;
+    line-height: 1.15;
+}
+
+.endpoint-num span {
+    color: var(--text-secondary);
+    font-size: 0.9em;
+}
+
+.endpoint-num-ok strong { color: var(--fg-green-700); }
+.endpoint-num-bad strong { color: var(--fg-red-700); }
+.endpoint-num-warn strong { color: var(--fg-amber-700); }
+
+.endpoint-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.endpoint-tab {
+    border: 1px solid transparent;
+    border-bottom: 0;
+    margin-bottom: -1px;
+    border-radius: var(--radius-ctl) var(--radius-ctl) 0 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    padding: 0.5em 0.9em;
+    cursor: pointer;
+}
+
+.endpoint-tab[aria-selected="true"] {
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    font-weight: 600;
+    border-color: var(--glass-border);
+    border-bottom: 1px solid var(--glass-bg);
+    box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.endpoint-pill {
+    display: inline-block;
+    min-width: 1.6em;
+    margin-left: 0.4em;
+    padding: 0 0.4em;
+    border-radius: 1em;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 0.85em;
+    text-align: center;
+}
+
+.endpoint-panel > .endpoint-note,
+.endpoint-panel > .endpoint-central-link {
+    margin: 12px 0;
+}
+
+.endpoint-note {
+    border-left: 4px solid var(--ln-green-700);
+    background: rgba(21, 128, 61, 0.08);
+    padding: 8px 12px;
+    border-radius: var(--radius-ctl);
+}
+
+.endpoint-central-link {
+    padding-top: 10px;
+    border-top: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+}
+
+.endpoint-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 12px 0 8px;
+}
+
+.endpoint-spacer {
+    flex: 1;
+}
+
+.endpoint-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 6px 0;
+}
+
+.endpoint-chip {
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    border-radius: 1em;
+    padding: 0.15em 0.8em;
+    font: inherit;
+    font-size: 0.9em;
+    cursor: pointer;
+}
+
+.endpoint-chip[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    border-color: var(--accent);
+    font-weight: 600;
+}
+
+.endpoint-connect-area {
+    margin: 8px 0 12px;
+}
+
+.endpoint-fold {
+    margin-top: 10px;
+}
+
+.endpoint-fold > summary {
+    cursor: pointer;
+    padding: 4px 0;
+}
+
+.endpoint-tab:focus-visible,
+.endpoint-num:focus-visible,
+.endpoint-chip:focus-visible,
+.endpoint-panel:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .endpoint-num,
+    .endpoint-chip {
+        transition: border-color 0.12s, background 0.12s;
+    }
+}

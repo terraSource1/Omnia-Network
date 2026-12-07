@@ -1,0 +1,33 @@
+{
+    "name": {
+        "title": "Full name",
+        "type": "string",
+        "githubKey": "name",
+        "required": true
+    },
+    "email": {
+        "title": "E-mail",
+        "type": "string",
+        "githubKey": "email",
+        "required": true
+    },
+    "category": {
+        "title": "I sign the Omnia Contributor License Agreement",
+        "type": {
+            "enum": [
+                "on behalf of myself",
+                "on behalf of my employer"
+            ]
+        },
+        "required": true
+    },
+    "employer": {
+        "title": "Employer (only when you sign on behalf of your employer: its full legal name)",
+        "type": "string"
+    },
+    "agreement": {
+        "title": "I have read the Omnia Contributor License Agreement, version 1.0, and I agree to it. I keep the copyright in my contributions and give Salvatore Lombardo (TerraSource) the licence it describes.",
+        "type": "boolean",
+        "required": true
+    }
+}

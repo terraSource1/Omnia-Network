@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Omnia endpoint agent as a launchd daemon (root). The .pkg installs this file in
+  /usr/local/share/omnia-agent/ only; after enrolment the Admin copies it to /Library/LaunchDaemons
+  and loads it (docs/AGENT.md), so an agent that is not enrolled never runs.
+  launchd stops it with SIGTERM: the agent ends cleanly. Read-only: it changes no setting.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>org.omnia-network.agent</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/omnia-agent</string>
+        <string>run</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <!-- a crash or a missing enrolment is retried once a minute, not in a tight loop -->
+    <key>ThrottleInterval</key>
+    <integer>60</integer>
+    <key>ExitTimeOut</key>
+    <integer>30</integer>
+    <!-- lowest priority: CPU and disk work never slow the user down -->
+    <key>ProcessType</key>
+    <string>Background</string>
+    <key>Nice</key>
+    <integer>10</integer>
+    <key>LowPriorityIO</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/Library/Logs/omnia-agent.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Library/Logs/omnia-agent.log</string>
+</dict>
+</plist>

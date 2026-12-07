@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* LAN scanner export, print layout */
+/* Inter, self-hosted (same faces as style.css; paths resolve relative to this file) */
+@font-face{font-family:'Inter';font-style:normal;font-weight:300 800;font-display:swap;src:url('../assets/fonts/inter-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:300 800;font-display:swap;src:url('../assets/fonts/inter-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@page{size:A4 landscape;margin:10mm}
+body{font-family:'Inter',sans-serif;font-size:11px;color:#0f172a;margin:0;padding:12px}
+.report-header{border-bottom:2px solid #0284c7;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end}
+.logo-title{font-size:17px;font-weight:800;color:#0284c7}
+.meta-bar{display:flex;gap:16px;font-size:11px;background:#f8fafc;border:1px solid #e2e8f0;padding:6px 10px;border-radius:4px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:10.5px}
+th{background:#0f172a;color:#fff;text-align:left;padding:5px 6px;font-size:9.5px;font-weight:700}
+td{border-bottom:1px solid #e2e8f0;padding:5px 6px}
+tr:nth-child(even){background:#f8fafc}
+.badge{display:inline-block;padding:2px 5px;border-radius:3px;font-size:9px;font-weight:700}
+.badge-success{background:#dcfce7;color:#15803d}
+.badge-danger{background:#fee2e2;color:#b91c1c}
+.badge-warning{background:#fef3c7;color:#b45309}
+.badge-info{background:#e0f2fe;color:#0369a1}
+.footer{margin-top:16px;border-top:1px solid #cbd5e1;padding-top:6px;font-size:9.5px;color:#64748b;display:flex;justify-content:space-between}
+.report-subtitle{font-size:13px;font-weight:700;color:#334155;margin-top:2px}
+.report-meta{text-align:right;font-size:10px;color:#64748b}
+.col-status{width:50px}
+.col-ip{width:120px}
+.col-mac{width:140px}
+.col-type{width:150px}
+.col-services{width:110px}
+.col-registration{width:130px}
+.cell-small{font-size:10px}
+.cell-vendor{color:#64748b;font-size:9.5px}

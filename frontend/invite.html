@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (C) 2026 Salvatore Lombardo (TerraSource) -->
+<!-- Accepting an invitation (session 4j): the link is /invite.html#<token>; js/invite_page.js does the rest. -->
+<html lang="it" data-theme-lock="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="referrer" content="no-referrer">
+    <title>Omnia-Network</title>
+    <script src="js/boot_theme.js"></script>
+    <link rel="stylesheet" href="css/theme_palette.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png?v=3">
+    <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png?v=3">
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/invite.css">
+    <link rel="stylesheet" href="css/utilities.css">
+    <link rel="stylesheet" href="css/us_static_d.css">
+</head>
+<body>
+    <div class="background-mesh">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <main class="login-container">
+        <!-- the id lets js/login_i18n.js put its language picker in this card -->
+        <div class="login-card invite-card" id="login-form-container">
+            <h1 class="invite-brand"><span>Omnia</span><span class="invite-brand-accent">-Network</span></h1>
+            <div id="invite-root" aria-live="polite">
+                <p class="invite-text" data-i18n="invite_page.checking">…</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/login_i18n.js?v=1"></script>
+    <script src="js/invite_page.js?v=1"></script>
+</body>
+</html>

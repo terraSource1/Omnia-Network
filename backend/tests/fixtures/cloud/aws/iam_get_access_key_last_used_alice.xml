@@ -1,0 +1,11 @@
+<GetAccessKeyLastUsedResponse xmlns="https://iam.amazonaws.com/doc/2010-05-08/">
+  <GetAccessKeyLastUsedResult>
+    <AccessKeyLastUsed>
+      <Region>eu-west-1</Region>
+      <LastUsedDate>2026-01-15T10:00:00Z</LastUsedDate>
+      <ServiceName>s3</ServiceName>
+    </AccessKeyLastUsed>
+    <UserName>alice</UserName>
+  </GetAccessKeyLastUsedResult>
+  <ResponseMetadata><RequestId>510a6abf-d022-11e4-abe8-9b0ebEXAMPLE</RequestId></ResponseMetadata>
+</GetAccessKeyLastUsedResponse>

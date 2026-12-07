@@ -1,0 +1,366 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* "Agent Shield" view (frontend/js/views/agent_shield_*.js, session 14): protection for the
+   company's own AI agents. Not the "Omnia Shield" view (shield.css, virtual patching). */
+
+.as-view {
+    padding: 20px;
+}
+
+.as-header h2 {
+    margin: 0 0 4px 0;
+}
+
+.as-muted {
+    color: var(--fg-slate-500);
+    font-size: 0.8rem;
+}
+
+.as-mono,
+.as-log {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.as-wrap {
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.as-error {
+    color: var(--fg-red-700);
+    min-height: 1em;
+}
+
+/* tabs */
+.as-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+    border-bottom: 1px solid var(--ln-slate-200);
+}
+
+.as-tab {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--fg-slate-600);
+}
+
+.as-tab:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+.as-tab-active {
+    color: var(--fg-slate-900);
+    border-bottom-color: var(--ln-sky-600);
+}
+
+.as-tab:focus-visible {
+    outline: 2px solid var(--ln-sky-600);
+    outline-offset: 2px;
+}
+
+.as-count {
+    display: inline-block;
+    min-width: 1.4em;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--bg-amber-500);
+    color: var(--fg-white);
+    font-size: 0.75rem;
+}
+
+/* banners and panels */
+.as-banner {
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+.as-banner-warn {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.as-banner-info {
+    background: var(--bg-sky-100);
+    color: var(--fg-sky-800);
+}
+
+.as-banner-ok {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.as-banner-bad {
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+    font-weight: 600;
+}
+
+.as-panel {
+    margin: 14px 0;
+    padding: 14px 16px;
+}
+
+.as-panel h3 {
+    margin: 0 0 6px 0;
+}
+
+.as-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* overview */
+.as-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.as-card {
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: var(--bg-white);
+}
+
+.as-card-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.as-card-label {
+    color: var(--fg-slate-600);
+    font-size: 0.85rem;
+}
+
+.as-card-live {
+    border-color: var(--ln-sky-400);
+}
+
+.as-card-warn {
+    border-color: var(--ln-amber-500);
+    background: var(--bg-amber-50);
+}
+
+.as-card-bad {
+    border-color: var(--ln-red-500);
+    background: var(--bg-red-50);
+}
+
+.as-kill-panel {
+    border: 2px solid var(--ln-red-200);
+}
+
+.as-btn-kill-all {
+    font-size: 1.1rem;
+    padding: 0 1.6em;
+}
+
+.as-limits ul {
+    margin: 6px 0;
+    padding-left: 20px;
+}
+
+.as-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 2px 14px;
+    margin: 8px 0;
+    font-size: 0.85rem;
+}
+
+.as-facts dt {
+    color: var(--fg-slate-500);
+}
+
+.as-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.as-reasons {
+    margin: 4px 0 0 0;
+    padding-left: 18px;
+    font-size: 0.78rem;
+    color: var(--fg-slate-600);
+}
+
+/* tables */
+.as-table-wrap {
+    overflow-x: auto;
+}
+
+.as-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.as-table th,
+.as-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ln-slate-200);
+}
+
+.as-table code {
+    overflow-wrap: anywhere;
+}
+
+.as-row-selected {
+    background: var(--bg-sky-50);
+}
+
+.as-actions {
+    white-space: nowrap;
+}
+
+/* badges */
+.as-badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--bg-slate-200);
+    color: var(--fg-slate-700);
+}
+
+.as-st-running,
+.as-st-starting {
+    background: var(--bg-blue-100);
+    color: var(--fg-blue-700);
+}
+
+.as-st-killed,
+.as-st-error,
+.as-risk-high,
+.as-int-failed {
+    background: var(--bg-red-100);
+    color: var(--fg-red-700);
+}
+
+.as-risk-medium,
+.as-level-confirm {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.as-risk-low,
+.as-int-ok,
+.as-level-auto {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.as-level-off {
+    background: var(--bg-red-100);
+    color: var(--fg-red-700);
+}
+
+.as-level-suggest {
+    background: var(--bg-sky-100);
+    color: var(--fg-sky-800);
+}
+
+.as-flag {
+    background: var(--bg-amber-200);
+    color: var(--fg-amber-900);
+    margin: 1px 0;
+}
+
+/* forms */
+.as-form label,
+.as-inline-form label,
+.as-upload label {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 0.85rem;
+}
+
+.as-form fieldset {
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+    margin: 10px 0;
+    padding: 8px 12px;
+}
+
+.as-form .as-check,
+.as-inline-form .as-check {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    margin-right: 14px;
+}
+
+.as-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin: 8px 0;
+}
+
+.as-form-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+.as-inline-form,
+.as-upload {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.as-inline-form .as-muted,
+.as-upload .as-muted {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.as-level-help {
+    margin: 4px 0;
+    padding-left: 18px;
+}
+
+/* log tail: the agent's own output, shown as text */
+.as-log {
+    max-height: 360px;
+    overflow: auto;
+    background: var(--bg-slate-900);
+    color: var(--fg-slate-200);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+@media (max-width: 640px) {
+    .as-view {
+        padding: 12px;
+    }
+
+    .as-facts {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  omnia-edge-probe:
+    build: .
+    container_name: omnia-edge-probe
+    restart: unless-stopped
+    network_mode: "host" # Richiesto per scoprire la LAN fisica locale (ARP / Ping)
+    environment:
+      - OMNIA_SERVER_URL=https://omnia.tuodominio.com # o http://indirizzo-ip-centrale:8000
+      - PROBE_ID=probe-sede-distaccata-01
+      - TENANT_ID=cliente-enterprise
+      - FACILITY_TYPE=healthcare # healthcare | logistics | manufacturing | corporate
+      - SITE_NAME=Ospedale Periferico Reparto Radiologia
+      - SUBNET_CIDR=192.168.1.0/24
+      - SCAN_INTERVAL_SECONDS=60
+      - PROBE_AUTH_TOKEN=omnia_secret_token_123
+      # Heartbeat watch (see README): alert when Omnia stops answering
+      - HEARTBEAT_INTERVAL_SECONDS=60
+      - HEARTBEAT_FAILURES=3
+      # - ALERT_WEBHOOK_URL=https://hooks.example.com/omnia
+      # - ALERT_WEBHOOK_SECRET=change-me
+      # - ALERT_SMTP_HOST=smtp.example.com
+      # - ALERT_SMTP_TO=it@example.com

@@ -1,0 +1,12 @@
+{
+  "ports": [
+    { "proto": "tcp", "addr": "0.0.0.0", "port": 3389, "process": "svchost.exe" },
+    { "proto": "tcp", "addr": "0.0.0.0", "port": 445, "process": "System" },
+    { "proto": "tcp", "addr": "0.0.0.0", "port": 135, "process": "svchost.exe" },
+    { "proto": "tcp", "addr": "0.0.0.0", "port": 1433, "process": "sqlservr.exe" },
+    { "proto": "tcp", "addr": "0.0.0.0", "port": 3306, "process": "mysqld.exe" },
+    { "proto": "tcp", "addr": "0.0.0.0", "port": 80, "process": "httpd.exe" },
+    { "proto": "tcp", "addr": "0.0.0.0", "port": 22, "process": "sshd.exe" }
+  ],
+  "connections": []
+}

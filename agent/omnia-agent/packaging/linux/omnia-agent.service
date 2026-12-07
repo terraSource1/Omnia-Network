@@ -1,0 +1,47 @@
+[Unit]
+Description=Omnia endpoint agent (read-only: inventory, status, security posture, signed-rule scan)
+Documentation=file:/usr/share/doc/omnia-agent/AGENT.md
+After=network-online.target
+Wants=network-online.target
+
+# Installed by the .deb/.rpm DISABLED and STOPPED. After `sudo omnia-agent enrol ...`:
+#   sudo systemctl enable --now omnia-agent
+[Service]
+Type=simple
+ExecStart=/usr/bin/omnia-agent run
+# systemd sends SIGTERM; the agent stops cleanly (a running scan ends before the next file)
+KillSignal=SIGTERM
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=60
+# root: it must read the chosen scan folders, the auth journal and firewall state (nft needs
+# CAP_NET_ADMIN to list rules). It only reads: the sandbox below keeps the system read-only for it.
+User=root
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/omnia-agent
+ReadWritePaths=-/etc/omnia-agent
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictSUIDSGID=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# Declared budget: < 20 MB in normal work, up to ~60 MB while a YARA scan runs; at most a quarter
+# of one core, lowest CPU and disk priority
+MemoryHigh=64M
+MemoryMax=128M
+CPUQuota=25%
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

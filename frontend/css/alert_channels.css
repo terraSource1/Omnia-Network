@@ -1,0 +1,130 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Alert channel warning (components/alert_channels.js): shown when e-mail alerts reach nobody
+   and to offer desktop notifications for threats */
+
+.alert-channel-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--ln-amber-300);
+    border-left: 4px solid var(--ln-amber-500);
+    border-radius: 6px;
+    background: var(--bg-amber-50);
+    color: var(--fg-amber-900);
+    font-size: 0.82rem;
+}
+
+.alert-channel-banner-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 260px;
+}
+
+.alert-channel-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* Session 20a-ssh: no channel at all, seen by an Admin (Threat centre, Vulnerabilities, dashboard) */
+.vuln-alert-notice {
+    border-color: var(--ln-red-300);
+    border-left-color: var(--ln-red-600);
+    background: var(--bg-red-50);
+    color: var(--fg-red-900);
+}
+
+/* topbar badge "Alerts off": hidden unless an Admin has no channel configured and enabled */
+.topbar-alerts-off-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 8px;
+    padding: 4px 10px;
+    border: 1px solid var(--ln-red-600);
+    border-radius: 99px;
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.topbar-alerts-off-badge[hidden] {
+    display: none;
+}
+
+/* Webhook and Telegram channel settings (views/settings_alert_channels.js) */
+
+.alert-ext-section {
+    margin-top: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 10px;
+    background: var(--bg-slate-50);
+}
+
+.alert-ext-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--fg-slate-900);
+}
+
+.alert-ext-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.alert-ext-help {
+    margin: 6px 0 10px;
+    font-size: 0.78rem;
+    color: var(--fg-slate-500);
+}
+
+.alert-ext-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+}
+
+.alert-ext-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--fg-slate-600);
+}
+
+.alert-ext-field input,
+.alert-ext-field select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+    font-size: 0.84rem;
+    background: var(--bg-white);
+}
+
+.alert-ext-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+}

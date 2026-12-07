@@ -1,0 +1,156 @@
+{
+ "items": [
+  {
+   "id": "2001",
+   "name": "default-allow-ssh",
+   "network": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/global/networks/default",
+   "direction": "INGRESS",
+   "priority": 65534,
+   "sourceRanges": [
+    "0.0.0.0/0"
+   ],
+   "allowed": [
+    {
+     "IPProtocol": "tcp",
+     "ports": [
+      "22"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2002",
+   "name": "allow-web",
+   "network": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/global/networks/default",
+   "direction": "INGRESS",
+   "priority": 1000,
+   "sourceRanges": [
+    "0.0.0.0/0"
+   ],
+   "targetTags": [
+    "web"
+   ],
+   "allowed": [
+    {
+     "IPProtocol": "tcp",
+     "ports": [
+      "80",
+      "443"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2003",
+   "name": "deny-rdp",
+   "network": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/global/networks/default",
+   "direction": "INGRESS",
+   "priority": 100,
+   "sourceRanges": [
+    "0.0.0.0/0"
+   ],
+   "denied": [
+    {
+     "IPProtocol": "tcp",
+     "ports": [
+      "3389"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2004",
+   "name": "allow-rdp",
+   "network": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/global/networks/default",
+   "direction": "INGRESS",
+   "priority": 1000,
+   "sourceRanges": [
+    "0.0.0.0/0"
+   ],
+   "targetTags": [
+    "web"
+   ],
+   "allowed": [
+    {
+     "IPProtocol": "tcp",
+     "ports": [
+      "3389"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2005",
+   "name": "allow-pg-internal",
+   "network": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/global/networks/default",
+   "direction": "INGRESS",
+   "priority": 1000,
+   "sourceTags": [
+    "web"
+   ],
+   "targetTags": [
+    "db"
+   ],
+   "allowed": [
+    {
+     "IPProtocol": "tcp",
+     "ports": [
+      "5432"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2006",
+   "name": "old-open-all",
+   "network": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/global/networks/default",
+   "direction": "INGRESS",
+   "priority": 1000,
+   "disabled": true,
+   "sourceRanges": [
+    "0.0.0.0/0"
+   ],
+   "allowed": [
+    {
+     "IPProtocol": "all"
+    }
+   ]
+  },
+  {
+   "id": "2007",
+   "name": "deny-egress-smtp",
+   "network": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/global/networks/default",
+   "direction": "EGRESS",
+   "priority": 900,
+   "destinationRanges": [
+    "0.0.0.0/0"
+   ],
+   "denied": [
+    {
+     "IPProtocol": "tcp",
+     "ports": [
+      "25"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2008",
+   "name": "other-network",
+   "network": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/global/networks/lab",
+   "direction": "INGRESS",
+   "priority": 1000,
+   "sourceRanges": [
+    "0.0.0.0/0"
+   ],
+   "allowed": [
+    {
+     "IPProtocol": "tcp",
+     "ports": [
+      "3389"
+     ]
+    }
+   ]
+  }
+ ]
+}

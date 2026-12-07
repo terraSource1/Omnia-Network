@@ -1,0 +1,388 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Automatic maintenance page, device panel and plans (frontend/js/views/fleet_maintenance*.js,
+   maintenance_plans.js, session 20a-man). */
+
+.mnt-page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+}
+
+.mnt-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid var(--ln-slate-300);
+    padding-bottom: 12px;
+}
+
+.mnt-head h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--fg-slate-900);
+}
+
+.mnt-head p {
+    margin: 2px 0 0 0;
+}
+
+.mnt-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.mnt-muted {
+    color: var(--fg-slate-500);
+    font-size: 0.84rem;
+}
+
+.mnt-bad {
+    color: var(--fg-red-600);
+}
+
+.mnt-bad:empty {
+    display: none;
+}
+
+.mnt-right {
+    text-align: right;
+    justify-content: flex-end;
+}
+
+.mnt-nowrap {
+    white-space: nowrap;
+}
+
+.mnt-danger {
+    color: var(--fg-red-600);
+}
+
+/* tabs */
+.mnt-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--ln-slate-200);
+}
+
+.mnt-tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 8px 14px;
+    font-weight: 600;
+    color: var(--fg-slate-600);
+    cursor: pointer;
+}
+
+.mnt-tab.active {
+    color: var(--fg-sky-600);
+    border-bottom-color: var(--ln-sky-600);
+}
+
+/* indicators */
+.mnt-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.mnt-kpi {
+    padding: 12px;
+    border-left: 3px solid var(--ln-slate-400);
+}
+
+.mnt-kpi-bad { border-left-color: var(--ln-red-600); }
+.mnt-kpi-warn { border-left-color: var(--ln-amber-500); }
+.mnt-kpi-info { border-left-color: var(--ln-sky-600); }
+.mnt-kpi-ok { border-left-color: var(--ln-green-600); }
+
+.mnt-kpi-label {
+    font-size: 0.72rem;
+    color: var(--fg-slate-500);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.mnt-kpi-value {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--fg-slate-900);
+    margin-top: 4px;
+}
+
+.mnt-kpi-hint {
+    font-size: 0.75rem;
+    color: var(--fg-slate-500);
+    margin-top: 2px;
+}
+
+.mnt-notice {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 12px 0;
+    padding: 10px 14px;
+    border: 1px solid var(--ln-sky-200);
+    border-radius: 6px;
+    background: var(--bg-sky-50);
+    color: var(--fg-sky-800);
+    font-size: 0.86rem;
+}
+
+/* filters and table */
+.mnt-filters {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+}
+
+.mnt-filters input[type="search"] {
+    flex: 1;
+    min-width: 220px;
+}
+
+.mnt-table-wrap {
+    overflow-x: auto;
+}
+
+.mnt-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--fg-sky-600);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    text-align: left;
+}
+
+.mnt-link:hover {
+    text-decoration: underline;
+}
+
+.mnt-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--bg-slate-400);
+}
+
+.mnt-online { background: var(--bg-green-600); }
+.mnt-offline { background: var(--bg-red-600); }
+
+/* badges: signal severity, due state, check state */
+.mnt-sev,
+.mnt-due,
+.mnt-state {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--bg-slate-200);
+    color: var(--fg-slate-700);
+}
+
+.mnt-sev-critical,
+.mnt-due-overdue,
+.mnt-state-out_of_service {
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+}
+
+.mnt-sev-warning,
+.mnt-due-due_soon,
+.mnt-state-check_recommended {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.mnt-sev-info,
+.mnt-due-scheduled {
+    background: var(--bg-sky-100);
+    color: var(--fg-sky-800);
+}
+
+.mnt-state-ok {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+/* device panel and forms (inside the shared modal) */
+.mnt-panel h2 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.mnt-panel h3 {
+    margin: 16px 0 6px 0;
+    font-size: 0.95rem;
+}
+
+.mnt-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+}
+
+.mnt-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 14px;
+    margin: 0 0 12px 0;
+    font-size: 0.84rem;
+}
+
+.mnt-facts dt {
+    color: var(--fg-slate-500);
+    font-weight: 600;
+}
+
+.mnt-facts dd {
+    margin: 0;
+    word-break: break-word;
+}
+
+.mnt-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.86rem;
+}
+
+.mnt-suggestion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 6px;
+}
+
+.mnt-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 10px 0;
+}
+
+.mnt-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-weight: 700;
+    font-size: 0.82rem;
+}
+
+.mnt-field input:not([type="checkbox"]),
+.mnt-field select,
+.mnt-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.mnt-field small {
+    font-weight: 400;
+    color: var(--fg-slate-500);
+}
+
+.mnt-field-wide {
+    grid-column: 1 / -1;
+}
+
+.mnt-check-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.mnt-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+}
+
+.mnt-plans h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.1rem;
+}
+
+.mnt-plans {
+    padding: 14px;
+}
+
+.mnt-plans > button {
+    align-self: flex-start;
+    margin-bottom: 12px;
+}
+
+@media (max-width: 640px) {
+    .mnt-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* hardware inventory: its tabs, the device link and window, the devices on other pages (session 20x C) */
+.inventory-tabs {
+    margin-bottom: 12px;
+}
+
+.inv-device-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--fg-slate-900);
+    text-align: left;
+    cursor: pointer;
+}
+
+.inv-device-link:hover,
+.inv-device-link:focus-visible {
+    color: var(--fg-sky-600);
+    text-decoration: underline;
+}
+
+.inv-dev-maint {
+    margin-top: 12px;
+}
+
+.inventory-other {
+    margin-top: 14px;
+    padding: 10px 14px;
+}
+
+.inventory-other-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}

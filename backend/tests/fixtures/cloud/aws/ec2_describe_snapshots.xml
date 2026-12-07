@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DescribeSnapshotsResponse xmlns="http://ec2.amazonaws.com/doc/2016-11-15/">
+    <requestId>6a1fb8fd-0000-4000-8000-example</requestId>
+    <snapshotSet>
+        <item>
+            <snapshotId>snap-0public000000001</snapshotId>
+            <volumeId>vol-0a000000000000001</volumeId>
+            <status>completed</status>
+            <startTime>2026-06-01T10:00:00.000Z</startTime>
+            <progress>100%</progress>
+            <ownerId>123456789012</ownerId>
+            <volumeSize>30</volumeSize>
+            <description>shared by mistake</description>
+            <encrypted>false</encrypted>
+        </item>
+        <item>
+            <snapshotId>snap-0private00000002</snapshotId>
+            <volumeId>vol-0a000000000000002</volumeId>
+            <status>completed</status>
+            <ownerId>123456789012</ownerId>
+            <volumeSize>100</volumeSize>
+            <encrypted>true</encrypted>
+            <tagSet><item><key>Name</key><value>nightly db</value></item></tagSet>
+        </item>
+    </snapshotSet>
+</DescribeSnapshotsResponse>

@@ -1,0 +1,14 @@
+#omnia-file loadavg
+3.10 2.95 2.80 4/120 9000
+#omnia-file uptime
+1000.00 300.00
+#omnia-file meminfo
+MemTotal:        1000000 kB
+MemFree:          100000 kB
+Buffers:           50000 kB
+Cached:           150000 kB
+#omnia-file net/dev
+#omnia-file diskstats
+#omnia-file stat
+cpu  100 0 100 800 0 0 0 0
+#omnia-df

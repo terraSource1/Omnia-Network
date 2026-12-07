@@ -1,0 +1,21 @@
+#!/bin/sh
+# Omnia agent package: creates the private folders. It never enrols, never starts the agent and
+# never changes firewall or system settings. Enrolment is a separate step (docs/AGENT.md).
+set -e
+
+if [ "$1" = "configure" ]; then
+    # root only, mode 0700: the agent refuses a folder that others can write to
+    install -d -m 0700 -o root -g root /etc/omnia-agent /var/lib/omnia-agent
+    chown root:root /etc/omnia-agent /var/lib/omnia-agent
+    chmod 0700 /etc/omnia-agent /var/lib/omnia-agent
+    if [ ! -s /var/lib/omnia-agent/agent.token ] && [ ! -s /etc/omnia-agent/agent.token ]; then
+        echo "Omnia agent installed, not enrolled. Next steps (code from Omnia > Endpoint, Admin):"
+        echo "  export OMNIA_ENROL_CODE='<code>'"
+        echo "  sudo --preserve-env=OMNIA_ENROL_CODE omnia-agent enrol --server https://<omnia>:8000 --public-key <hex> --cert-sha256 <hex>"
+        echo "  sudo systemctl enable --now omnia-agent"
+    fi
+fi
+
+#DEBHELPER#
+
+exit 0

@@ -1,0 +1,16 @@
+<DescribeDBInstancesResponse xmlns="http://rds.amazonaws.com/doc/2014-10-31/">
+  <DescribeDBInstancesResult>
+    <DBInstances>
+      <DBInstance>
+        <DBInstanceIdentifier>reports-db</DBInstanceIdentifier>
+        <DBInstanceArn>arn:aws:rds:eu-west-1:123456789012:db:reports-db</DBInstanceArn>
+        <Engine>mysql</Engine>
+        <EngineVersion>8.0.39</EngineVersion>
+        <DBInstanceStatus>available</DBInstanceStatus>
+        <PubliclyAccessible>false</PubliclyAccessible>
+        <StorageEncrypted>true</StorageEncrypted>
+      </DBInstance>
+    </DBInstances>
+  </DescribeDBInstancesResult>
+  <ResponseMetadata><RequestId>01b2685a-b978-11d3-f272-7cd6cce12cc6</RequestId></ResponseMetadata>
+</DescribeDBInstancesResponse>

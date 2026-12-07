@@ -1,0 +1,11 @@
+ii 	apache2	2.4.58-1ubuntu8.4
+ii 	base-files	13ubuntu10.1
+ii 	dovecot-core	1:2.3.21+dfsg1-2ubuntu6
+ii 	libssl3t64	3.0.13-0ubuntu3.4
+ii 	nodejs	18.19.1+dfsg-6ubuntu5
+ii 	openssh-server	1:9.6p1-3ubuntu13.5
+ii 	openssl	3.0.13-0ubuntu3.4
+ii 	postfix	3.8.6-1build2
+ii 	python3.12	3.12.3-1ubuntu0.2
+ii 	sudo	1.9.15p5-3ubuntu5
+ii 	xz-utils	5.6.1+really5.4.5-1build0.1

@@ -1,0 +1,15 @@
+<ListAccessKeysResponse xmlns="https://iam.amazonaws.com/doc/2010-05-08/">
+   <ListAccessKeysResult>
+      <UserName>alice</UserName>
+      <AccessKeyMetadata>
+         <member>
+            <UserName>alice</UserName>
+            <AccessKeyId>AKIAEXAMPLEALICE0001</AccessKeyId>
+            <Status>Active</Status>
+            <CreateDate>2021-02-01T08:00:00Z</CreateDate>
+         </member>
+      </AccessKeyMetadata>
+      <IsTruncated>false</IsTruncated>
+   </ListAccessKeysResult>
+   <ResponseMetadata><RequestId>7a62c49f-347e-4fc4-9331-6e8eEXAMPLG</RequestId></ResponseMetadata>
+</ListAccessKeysResponse>

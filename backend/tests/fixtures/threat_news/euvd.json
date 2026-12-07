@@ -1,0 +1,2 @@
+[{"id":"EUVD-2026-117822","description":"Credentials embedded in the <b>MatchPoint</b> APK.","datePublished":"Nov 5, 2026, 9:59:47 PM","dateUpdated":"Nov 5, 2026, 9:59:47 PM","baseScore":9.1,"references":"https://www.example.es/notice\n","aliases":"CVE-2026-111495\nGHSA-965g-9cqv-fwmx\n","assigner":"INCIBE","enisaIdVendor":[{"id":"x","vendor":{"name":"TPC Software"}}],"enisaIdProduct":[{"id":"y","product":{"name":"MatchPoint"},"product_version":"<3.2"}]},
+ {"id":"not-an-euvd-id","description":"ignored"}]

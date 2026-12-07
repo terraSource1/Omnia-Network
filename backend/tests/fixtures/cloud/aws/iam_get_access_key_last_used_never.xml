@@ -1,0 +1,10 @@
+<GetAccessKeyLastUsedResponse xmlns="https://iam.amazonaws.com/doc/2010-05-08/">
+  <GetAccessKeyLastUsedResult>
+    <AccessKeyLastUsed>
+      <Region>N/A</Region>
+      <ServiceName>N/A</ServiceName>
+    </AccessKeyLastUsed>
+    <UserName>bob</UserName>
+  </GetAccessKeyLastUsedResult>
+  <ResponseMetadata><RequestId>510a6abf-d022-11e4-abe8-9b0ebEXAMPLF</RequestId></ResponseMetadata>
+</GetAccessKeyLastUsedResponse>

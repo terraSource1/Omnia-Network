@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>ServerSideEncryptionConfigurationNotFoundError</Code><Message>The server side encryption configuration was not found</Message><BucketName>private.logs.example</BucketName><RequestId>K2H6N7ZGQT6WHCE3</RequestId><HostId>EXAMPLEhostid=</HostId></Error>

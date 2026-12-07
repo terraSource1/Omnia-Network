@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DescribeVolumesResponse xmlns="http://ec2.amazonaws.com/doc/2016-11-15/">
+   <requestId>59dbff89-35bd-4eac-99ed-be587EXAMPLE</requestId>
+   <volumeSet>
+      <item>
+         <volumeId>vol-0a000000000000001</volumeId>
+         <size>30</size>
+         <availabilityZone>eu-west-1a</availabilityZone>
+         <status>in-use</status>
+         <attachmentSet><item><volumeId>vol-0a000000000000001</volumeId><instanceId>i-0a1b2c3d4e5f60001</instanceId><device>/dev/xvda</device><status>attached</status></item></attachmentSet>
+         <volumeType>gp3</volumeType>
+         <encrypted>false</encrypted>
+      </item>
+   </volumeSet>
+</DescribeVolumesResponse>

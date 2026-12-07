@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DescribeRegionsResponse xmlns="http://ec2.amazonaws.com/doc/2016-11-15/">
+    <requestId>59dbff89-35bd-4eac-99ed-be587EXAMPLE</requestId>
+    <regionInfo>
+        <item>
+            <regionName>eu-west-1</regionName>
+            <regionEndpoint>ec2.eu-west-1.amazonaws.com</regionEndpoint>
+            <optInStatus>opt-in-not-required</optInStatus>
+        </item>
+        <item>
+            <regionName>af-south-1</regionName>
+            <regionEndpoint>ec2.af-south-1.amazonaws.com</regionEndpoint>
+            <optInStatus>not-opted-in</optInStatus>
+        </item>
+    </regionInfo>
+</DescribeRegionsResponse>

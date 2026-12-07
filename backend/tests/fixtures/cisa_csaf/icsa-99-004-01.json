@@ -1,0 +1,70 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "distribution": { "text": "Disclosure is not limited", "tlp": { "label": "WHITE", "url": "https://us-cert.cisa.gov/tlp/" } },
+    "lang": "en-US",
+    "notes": [
+      { "category": "legal_disclaimer", "text": "Synthetic test advisory written for Omnia's tests. It describes no real product.", "title": "Legal Notice" },
+      { "category": "summary", "text": "Successful exploitation could allow an attacker to stop the controller.", "title": "Risk evaluation" }
+    ],
+    "publisher": { "category": "coordinator", "contact_details": "test@example.invalid", "name": "Test coordinator", "namespace": "https://example.invalid/" },
+    "references": [
+      { "category": "self", "summary": "ICS Advisory ICSA-99-004-01 JSON", "url": "https://example.invalid/icsa-99-004-01.json" }
+    ],
+    "title": "Example Automation PLC-500 and HMI Panel",
+    "tracking": {
+      "current_release_date": "2099-01-04T07:00:00.000000Z",
+      "generator": { "engine": { "name": "test" } },
+      "id": "ICSA-99-004-01",
+      "initial_release_date": "2099-01-04T07:00:00.000000Z",
+      "revision_history": [ { "date": "2099-01-04T07:00:00.000000Z", "legacy_version": "Initial", "number": "1", "summary": "Initial Publication" } ],
+      "status": "final",
+      "version": "1"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "Example Automation",
+        "branches": [
+          {
+            "category": "product_name",
+            "name": "PLC-500",
+            "branches": [
+              { "category": "product_version_range", "name": "<V2.9.4", "product": { "name": "Example Automation PLC-500 <V2.9.4", "product_id": "CSAFPID-0001" } },
+              { "category": "product_version", "name": "3.0.0", "product": { "name": "Example Automation PLC-500 3.0.0", "product_id": "CSAFPID-0002" } },
+              { "category": "product_version", "name": "V2.9.4", "product": { "name": "Example Automation PLC-500 V2.9.4", "product_id": "CSAFPID-0003" } }
+            ]
+          },
+          {
+            "category": "product_name",
+            "name": "HMI Panel 7",
+            "branches": [
+              { "category": "product_version_range", "name": "vers:all/*", "product": { "name": "Example Automation HMI Panel 7 vers:all/*", "product_id": "CSAFPID-0004" } }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "cve": "CVE-2099-5001",
+      "cwe": { "id": "CWE-306", "name": "Missing Authentication for Critical Function" },
+      "notes": [ { "category": "summary", "text": "The controller accepts stop commands without authentication." } ],
+      "product_status": { "known_affected": [ "CSAFPID-0001", "CSAFPID-0002" ], "fixed": [ "CSAFPID-0003" ] },
+      "remediations": [ { "category": "vendor_fix", "details": "Update to V2.9.4.", "product_ids": [ "CSAFPID-0001", "CSAFPID-0002" ] } ],
+      "scores": [ { "cvss_v3": { "baseScore": 9.8, "baseSeverity": "CRITICAL", "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", "version": "3.1" }, "products": [ "CSAFPID-0001", "CSAFPID-0002" ] } ]
+    },
+    {
+      "cve": "CVE-2099-5002",
+      "product_status": { "known_affected": [ "CSAFPID-0004" ] }
+    },
+    {
+      "cve": "CVE-2099-5001",
+      "product_status": { "known_affected": [ "CSAFPID-0001" ] }
+    }
+  ]
+}

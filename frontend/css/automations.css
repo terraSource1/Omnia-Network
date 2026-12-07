@@ -1,0 +1,317 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Settings → Automations card (frontend/js/views/settings_automations.js) */
+
+.automation-log-link {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.automation-intro {
+    background: var(--bg-slate-50);
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    color: var(--fg-slate-700);
+}
+
+.automation-intro ul {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.automation-ai-note {
+    margin: 10px 0 0 0;
+    color: var(--fg-slate-900);
+    font-weight: 600;
+}
+
+.automation-readonly-note {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--bg-amber-100);
+    border: 1px solid var(--ln-amber-200);
+    border-radius: 8px;
+    color: var(--fg-amber-800);
+    font-size: 0.82rem;
+}
+
+.automation-message {
+    padding: 16px;
+    text-align: center;
+    color: var(--fg-slate-500);
+    font-size: 0.85rem;
+}
+
+.automation-group {
+    margin-top: 16px;
+}
+
+.automation-group h4 {
+    margin: 0 0 8px 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--fg-slate-500);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.automation-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    background: var(--bg-white);
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+}
+
+.automation-row-text {
+    flex: 1 1 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.automation-row-text strong {
+    color: var(--fg-slate-900);
+    font-size: 0.9rem;
+}
+
+.automation-row-text span {
+    color: var(--fg-slate-500);
+    font-size: 0.78rem;
+}
+
+/* Fixed notes on activities that are never automatic or only suggest */
+.automation-row-text .automation-row-note {
+    color: var(--fg-amber-800);
+    font-weight: 600;
+}
+
+/* Nightly scan hour (frontend/js/views/settings_nightly_scan.js) */
+.nightly-scan-hour {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--fg-slate-600);
+}
+
+.nightly-scan-hour select {
+    padding: 4px 8px;
+    font-size: 0.82rem;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+    background: var(--bg-white);
+    color: var(--fg-slate-900);
+}
+
+.nightly-scan-hour-state {
+    font-weight: 400;
+    color: var(--fg-slate-500);
+}
+
+.automation-levels {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background: var(--bg-slate-200);
+    padding: 2px;
+    border-radius: 8px;
+    border: 1px solid var(--ln-slate-300);
+}
+
+.automation-level {
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--fg-slate-600);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.automation-level:hover:not([aria-disabled="true"]) {
+    background: var(--bg-slate-100);
+    color: var(--fg-slate-900);
+}
+
+.automation-level:focus-visible {
+    outline: 2px solid var(--ln-sky-600);
+    outline-offset: 1px;
+}
+
+.automation-level[aria-disabled="true"] {
+    cursor: not-allowed;
+}
+
+.automation-level.is-unavailable {
+    color: var(--fg-slate-400);
+    text-decoration: line-through;
+}
+
+.automation-level.is-current {
+    color: var(--fg-white);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.automation-level-off.is-current { background: var(--bg-slate-500); }
+.automation-level-suggest.is-current { background: var(--bg-sky-600); }
+.automation-level-confirm.is-current { background: var(--bg-amber-600); }
+.automation-level-auto.is-current { background: var(--bg-green-600); }
+
+/* Assignment rules sub-section (frontend/js/views/settings_assignment_rules.js) */
+
+.assignment-rules {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--ln-slate-200);
+}
+
+.assignment-rules h4 {
+    margin: 0 0 4px 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--fg-slate-500);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.assignment-rules-desc {
+    margin: 0 0 12px 0;
+    color: var(--fg-slate-500);
+    font-size: 0.8rem;
+}
+
+.assignment-rules-state {
+    padding: 12px;
+    text-align: center;
+    color: var(--fg-slate-500);
+    font-size: 0.85rem;
+}
+
+.assignment-rules-error {
+    color: var(--fg-red-700);
+}
+
+.assignment-rules-error p {
+    margin: 0 0 8px 0;
+}
+
+.assignment-rules-list {
+    list-style: none;
+    margin: 0 0 12px 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.assignment-rule {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 10px 14px;
+    background: var(--bg-white);
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+.assignment-rule-cidr {
+    font-family: var(--font-mono, monospace);
+    color: var(--fg-slate-900);
+    overflow-wrap: anywhere;
+}
+
+.assignment-rule-arrow {
+    color: var(--fg-slate-400);
+}
+
+.assignment-rule-department {
+    color: var(--fg-slate-900);
+    overflow-wrap: anywhere;
+}
+
+.assignment-rule-meta {
+    flex: 1 1 160px;
+    color: var(--fg-slate-400);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+.assignment-rule-delete {
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    background: var(--bg-white);
+    color: var(--fg-red-700);
+    border-color: var(--ln-red-300);
+}
+
+.assignment-rule-delete:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.assignment-rules-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 12px;
+}
+
+.assignment-rules-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 200px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--fg-slate-600);
+}
+
+.assignment-rules-field input,
+.assignment-rules-field select {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 8px;
+    background: var(--bg-white);
+    color: var(--fg-slate-900);
+}
+
+.assignment-rules-field input.is-invalid {
+    border-color: var(--ln-red-500);
+    background: #fff5f5;
+}
+
+.assignment-rules-add {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.assignment-rules-hint {
+    margin: 6px 0 0 0;
+    font-size: 0.75rem;
+    color: var(--fg-slate-500);
+}
+
+.assignment-rules-hint.is-error {
+    color: var(--fg-red-700);
+}

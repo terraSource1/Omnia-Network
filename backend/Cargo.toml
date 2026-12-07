@@ -1,0 +1,187 @@
+[package]
+name = "omnia_backend_rust"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+publish = false
+
+[dependencies]
+# Async Runtime
+tokio = { version = "1.40", features = ["full"] }
+
+# Web Framework & Middlewares
+axum = { version = "0.7", features = ["ws", "multipart"] }
+tower = "0.5"
+tower-http = { version = "0.5", features = ["cors", "fs", "trace"] }
+
+# Security pipeline ported from Python (WAF patterns, IoC ranges, tokens, alert e-mails)
+regex = "1"
+percent-encoding = "2"
+ipnet = "2"
+rand = "0.8"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif", "bmp"] }
+lettre = { version = "0.11", default-features = false, features = ["builder", "hostname", "smtp-transport", "tokio1", "tokio1-rustls-tls"] }
+
+# Serialization & Deserialization
+serde = { version = "1.0", features = ["derive"] }
+# preserve_order: JSON keys come out in insertion order, like Python dicts
+# float_roundtrip: floats parse to the nearest double, as Python's json does (the default parser can be 1 ulp off)
+serde_json = { version = "1.0", features = ["preserve_order", "float_roundtrip"] }
+
+# Database (SQLite Asynchronous)
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "macros"] }
+# Same library sqlx links: its online-backup API takes page-for-page snapshots like Python's
+libsqlite3-sys = "0.30"
+
+# Backup bundles (.zip) and streamed downloads
+zip = { version = "2", default-features = false, features = ["deflate"] }
+# GZip of the responses Rust produces, like Starlette's GZipMiddleware (same flate2 zip uses)
+flate2 = "1"
+# Deep file analysis of the malware scan (Omnia crate, crates/file_inspect)
+file_inspect = { path = "../crates/file_inspect" }
+http-body = "1"
+# Own HTTP/1 accept loop with a header-read timeout (http_limits.rs); the same versions axum builds
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+tokio-util = { version = "0.7", features = ["io"] }
+
+# Password & Security
+bcrypt = "0.15"
+# Argon2id password hashes (RustCrypto, MIT OR Apache-2.0), OWASP parameters
+argon2 = { version = "0.5", default-features = false, features = ["alloc", "password-hash"] }
+pbkdf2 = { version = "0.12", default-features = false }
+hmac = "0.12"
+sha2 = "0.10"
+# Ed25519 signatures of the endpoint rule bundle and the agent .exe (BSD-3-Clause)
+ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+hex = "0.4"
+# Two-factor authentication (RFC 6238 TOTP): HMAC-SHA1 (RustCrypto, MIT/Apache-2.0), base32
+# secrets (data-encoding, MIT) and the enrolment QR code drawn as SVG (qrcode, MIT/Apache-2.0)
+sha1 = "0.10"
+data-encoding = "2"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+# Secrets at rest (SMTP password, alert channel tokens, TOTP secrets): XChaCha20-Poly1305, RustCrypto, MIT/Apache-2.0
+chacha20poly1305 = { version = "0.10", default-features = false, features = ["alloc", "getrandom"] }
+# s19g-C: X25519 of the per-installation pack encryption (the curve crate ed25519-dalek already builds)
+curve25519-dalek = { version = "4.1", default-features = false, features = ["zeroize"] }
+# SNMPv3 privacy (RFC 3826 AES-128-CFB): RustCrypto block cipher and CFB mode, MIT/Apache-2.0
+aes = "0.8"
+cfb-mode = "0.8"
+# ETags of static files: Starlette hashes "mtime-size" with MD5
+md-5 = "0.10"
+
+# Hostnames of endpoint agents compared after NFKC with invisible (category Cf) characters dropped
+# (security test 2026-11-17, B12). Both crates are already built for typst (biblatex, rustybuzz):
+# no new crate in Cargo.lock.
+unicode-normalization = "0.1"
+unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
+
+# session 4e B: unified diffs of network configurations (Apache-2.0, no dependencies, linear-space
+# Myers with a deadline)
+similar = { version = "2", default-features = false, features = ["text"] }
+
+# Configuration & Environment
+dotenvy = "0.15"
+
+# Logging & Observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# System, Network & Date Utilities
+chrono = { version = "0.4", features = ["serde"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+# host kinds of reqwest's URLs (literal addresses bypass the resolver)
+url = "2"
+# the crawler reads TLS versions and suites itself (same rustls build and features reqwest uses)
+rustls = { version = "0.23", default-features = false, features = ["std", "tls12", "ring", "logging"] }
+# session 4n B: HTTPS in the binary on the same port (first byte 0x16 = TLS). The tokio-rustls build
+# reqwest already uses, with ring; rcgen makes the local CA and the server certificate (ECDSA P-256),
+# x509-parser (the version yara-x already builds) reads their expiry and names back
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+rcgen = { version = "0.13", default-features = false, features = ["pem", "ring"] }
+x509-parser = { version = "0.18", default-features = false }
+time = { version = "0.3", default-features = false }
+# s16b-B: RS256 signatures of Google service-account JWTs (Omnia Cloud); the ring rustls already builds
+ring = "0.17"
+# response charsets, as httpx decodes them (already built for axum multipart)
+encoding_rs = "0.8"
+# threat news feeds (session 11): streaming XML reader, no DTD or entity expansion (MIT); the version typst already builds
+quick-xml = { version = "0.36", default-features = false }
+socket2 = { version = "0.5", features = ["all"] }
+# statvfs and getifaddrs for the server metrics (the same system calls psutil makes)
+libc = "0.2"
+# s13-B: host metrics on Windows and macOS (CPU, RAM, swap, disks, network, processes,
+# temperatures, user names); Linux keeps its psutil-exact /proc readers. MIT. No GPU, no rayon.
+sysinfo = { version = "0.40.1", default-features = false, features = ["system", "disk", "network", "component", "user"] }
+# end s13-B
+
+# PDF reports: typst lays out tables, page headers and "page X of Y" in pure Rust; data
+# reaches it as JSON, never as markup (ADR-005)
+typst = "0.13"
+typst-pdf = "0.13"
+typst-assets = { version = "0.13", features = ["fonts"] }
+comemo = "0.4.0" # the version typst 0.13 already uses: its cache is evicted in pdf_render
+
+# Malware engine: YARA rules in pure Rust (BSD-3-Clause, VirusTotal). Only the modules the
+# committed rules use (pe, elf) and the small utility modules; no console/dex/dotnet/macho/vt.
+yara-x = { version = "1.22", default-features = false, features = ["constant-folding", "exact-atoms", "fast-regexp", "pe-module", "elf-module", "math-module", "hash-module", "string-module", "time-module"] }
+
+# s14-B: Agent Shield sandbox (Linux only): Landlock filesystem + TCP rules (MIT OR Apache-2.0)
+# and a seccomp-bpf syscall filter (Apache-2.0 OR BSD-3-Clause), both applied in the `shield-exec` helper
+[target.'cfg(target_os = "linux")'.dependencies]
+landlock = "0.4.7"
+seccompiler = "0.5"
+# end s14-B
+
+# s13-D: key files sealed with DPAPI and limited by an ACL (raw windows-rs bindings, MIT/Apache-2.0),
+# Windows service mode `omnia_backend_rust service` (windows-service, MIT/Apache-2.0)
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Security_Cryptography"] }
+windows-service = "0.8"
+# s13-A: network facts per OS (src/platform/). Windows: IP Helper (ARP table, adapters, ICMP echo),
+# computer name and reverse DNS through the `windows` crate (MIT OR Apache-2.0), the version whose
+# windows-core is already in the lock file. macOS needs nothing: system programs and libc.
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+    "Win32_System_IO",
+    "Win32_System_SystemInformation",
+] }
+# end s13-A
+# end s13-D
+
+# s13-D: Debian package (`cargo deb` in backend/). Everything lives in /opt/omnia, laid out like the
+# repository so OMNIA_PROJECT_ROOT=/opt/omnia finds frontend/ and the rules; data/ and logs/ are
+# created there by the postinst script. The unit is the repository's systemd unit adapted to /opt/omnia.
+[package.metadata.deb]
+name = "omnia"
+maintainer = "Omnia-Network community"
+copyright = "Copyright (C) 2026 Salvatore Lombardo (TerraSource), AGPL-3.0-only"
+extended-description = "Industrial hardware, fleet and network monitoring platform (one Rust binary, port 8000)."
+section = "net"
+priority = "optional"
+depends = "$auto"
+maintainer-scripts = "deploy/linux/debian"
+systemd-units = { unit-name = "omnia", unit-scripts = "deploy/linux", enable = false, start = false }
+assets = [
+    ["target/release/omnia_backend_rust", "opt/omnia/bin/", "755"],
+    ["../frontend/**/*", "opt/omnia/frontend/", "644"],
+    ["rules/**/*", "opt/omnia/backend/rules/", "644"],
+    ["deploy/config/guardrails/**/*", "opt/omnia/backend/deploy/config/guardrails/", "644"],
+    ["tools/omnia_server_agent.py", "opt/omnia/backend/tools/", "644"],
+    ["deploy/README-platforms.md", "usr/share/doc/omnia/", "644"],
+]
+# end s13-D
+
+
+
+# Hashing (PBKDF2 with 100k iterations, like Python) is unusably slow unoptimised:
+# optimise dependencies in debug builds too, so tests and local runs stay fast.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3

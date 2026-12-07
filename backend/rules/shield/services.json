@@ -1,0 +1,160 @@
+{
+ "entries": [
+  {
+   "id": "smb",
+   "port": "tcp/445",
+   "measures": [
+    "smbv1_disable",
+    "smb_restrict"
+   ]
+  },
+  {
+   "id": "netbios",
+   "port": "tcp/139",
+   "measures": [
+    "smb_restrict"
+   ]
+  },
+  {
+   "id": "rdp",
+   "port": "tcp/3389",
+   "measures": [
+    "rdp_restrict"
+   ]
+  },
+  {
+   "id": "telnet",
+   "port": "tcp/23",
+   "measures": [
+    "telnet_block"
+   ]
+  },
+  {
+   "id": "ftp",
+   "port": "tcp/21",
+   "measures": [
+    "ftp_restrict"
+   ]
+  },
+  {
+   "id": "ssh",
+   "port": "tcp/22",
+   "measures": [
+    "ssh_restrict"
+   ]
+  },
+  {
+   "id": "vnc",
+   "port": "tcp/5900",
+   "measures": [
+    "vnc_restrict"
+   ]
+  },
+  {
+   "id": "http_mgmt",
+   "port": "tcp/80",
+   "measures": [
+    "mgmt_web_restrict"
+   ]
+  },
+  {
+   "id": "https_mgmt",
+   "port": "tcp/443",
+   "measures": [
+    "mgmt_web_restrict"
+   ]
+  },
+  {
+   "id": "http_alt_mgmt",
+   "port": "tcp/8080",
+   "measures": [
+    "mgmt_web_restrict"
+   ]
+  },
+  {
+   "id": "https_alt_mgmt",
+   "port": "tcp/8443",
+   "measures": [
+    "mgmt_web_restrict"
+   ]
+  },
+  {
+   "id": "snmp",
+   "port": "udp/161",
+   "measures": [
+    "snmp_write_disable",
+    "snmp_restrict"
+   ]
+  },
+  {
+   "id": "printer_raw",
+   "port": "tcp/9100",
+   "measures": [
+    "printer_raw_restrict"
+   ]
+  },
+  {
+   "id": "mysql",
+   "port": "tcp/3306",
+   "measures": [
+    "db_restrict"
+   ]
+  },
+  {
+   "id": "postgresql",
+   "port": "tcp/5432",
+   "measures": [
+    "db_restrict"
+   ]
+  },
+  {
+   "id": "mssql",
+   "port": "tcp/1433",
+   "measures": [
+    "db_restrict"
+   ]
+  },
+  {
+   "id": "modbus",
+   "port": "tcp/502",
+   "measures": [
+    "modbus_segment"
+   ]
+  },
+  {
+   "id": "s7comm",
+   "port": "tcp/102",
+   "measures": [
+    "s7_segment"
+   ]
+  },
+  {
+   "id": "ethernet_ip",
+   "port": "tcp/44818",
+   "measures": [
+    "enip_segment"
+   ]
+  },
+  {
+   "id": "opc_ua",
+   "port": "tcp/4840",
+   "measures": [
+    "opcua_restrict"
+   ]
+  },
+  {
+   "id": "winbox",
+   "port": "tcp/8291",
+   "measures": [
+    "mikrotik_mgmt_restrict"
+   ]
+  },
+  {
+   "id": "smart_install",
+   "port": "tcp/4786",
+   "measures": [
+    "cisco_smart_install_disable"
+   ]
+  }
+ ]
+}

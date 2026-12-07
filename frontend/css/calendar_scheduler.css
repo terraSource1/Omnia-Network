@@ -1,0 +1,65 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Calendar & scan scheduler view */
+.calendar-tab-btn { background: transparent; color: var(--fg-slate-500); padding: 6px 16px; border-radius: var(--radius-ctl); font-size: 0.82rem; font-weight: 600; border: none; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.calendar-tab-btn.active { background: var(--bg-white); color: var(--accent-text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.calendar-tab-btn:hover:not(.active) { color: var(--fg-slate-900); background: rgba(0,0,0,0.03); }
+
+.calendar-table { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.calendar-th { padding: 9px 4px; text-align: center; font-size: 0.88rem; font-weight: 800; color: var(--fg-slate-900); text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid var(--ln-slate-300); border-bottom: 2px solid var(--ln-slate-400); background: var(--bg-slate-200); border-radius: 4px; }
+.calendar-th.th-sunday { color: var(--fg-red-800) !important; font-weight: 900; background: var(--bg-red-100); border-color: var(--ln-red-300); }
+
+.calendar-day-cell { min-height: 98px; height: 106px; vertical-align: top; background: var(--bg-white); border: 1px solid var(--ln-slate-200); border-radius: 6px; padding: 6px; transition: all 0.15s ease; position: relative; cursor: pointer; }
+.calendar-day-cell:hover { background: var(--bg-slate-50); border-color: var(--ln-slate-400); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+.calendar-day-cell.other-month { opacity: 0.45; background: var(--bg-slate-50); }
+.calendar-day-cell.is-today { border: 2px solid var(--ln-sky-600) !important; background: var(--bg-sky-50); }
+.calendar-day-cell.is-selected { border: 2px solid var(--ln-sky-600) !important; background: var(--bg-blue-50) !important; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.35) !important; }
+
+/* Sundays and Holidays in RED */
+.calendar-day-cell.is-sunday { border-color: var(--ln-red-200); }
+.calendar-day-cell.is-sunday .day-number { color: var(--fg-red-600) !important; font-weight: 800; }
+.calendar-day-cell.is-holiday { border-color: var(--ln-red-300) !important; background: var(--bg-red-50) !important; }
+.calendar-day-cell.is-holiday .day-number { color: var(--fg-red-600) !important; font-weight: 800; }
+
+.cal-badge { display: block; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; transition: transform 0.1s; }
+.cal-badge:hover { transform: scale(1.02); filter: brightness(0.95); }
+.cal-badge[draggable="true"] { cursor: grab; }
+.cal-badge[draggable="true"]:active { cursor: grabbing; opacity: 0.55; }
+.cal-badge-holiday { background: var(--bg-red-100); color: var(--fg-red-800); border: 1px solid var(--ln-red-300); font-weight: 600; }
+.cal-badge-scan { background: var(--bg-sky-100); color: var(--fg-sky-700); border: 1px solid var(--ln-sky-200); font-weight: 600; }
+.cal-badge-scan.completed { background: var(--bg-green-100); color: var(--fg-green-800); border: 1px solid var(--ln-green-200); }
+.cal-badge-agenda { background: var(--bg-purple-100); color: var(--fg-purple-700); border: 1px solid var(--ln-purple-200); font-weight: 600; }
+.cal-badge-more { background: var(--bg-slate-100); color: var(--fg-slate-600); border: 1px solid var(--ln-slate-300); font-weight: 700; text-align: center; font-size: 0.70rem; }
+.cal-badge-more:hover { background: var(--bg-slate-200); color: var(--fg-slate-900); }
+
+/* Maintenance due items of the plans (calendar_maintenance.js): read only, dashed like the biomedical ones */
+.cal-badge.maint-cal-badge { background: var(--bg-green-50); color: var(--fg-green-800); border: 1px dashed var(--ln-green-500); cursor: pointer; }
+.cal-badge.maint-cal-due_soon { background: var(--bg-amber-100); color: var(--fg-amber-800); border-color: var(--ln-amber-500); }
+.cal-badge.maint-cal-overdue { background: var(--bg-red-100); color: var(--fg-red-800); border-color: var(--ln-red-500); }
+.cal-badge.maint-cal-done { opacity: 0.6; text-decoration: line-through; }
+
+/* Drag & Drop Over Day Cell */
+.calendar-day-cell.drag-hover { background: var(--bg-sky-100) !important; border: 2px dashed var(--ln-sky-600) !important; }
+
+/* Traffic / Network Load Bar at bottom of day cell */
+.cal-traffic-container { position: absolute; bottom: 2px; left: 4px; right: 4px; height: 3px; background: rgba(0,0,0,0.04); border-radius: 2px; overflow: hidden; }
+.cal-traffic-bar { height: 100%; border-radius: 2px; transition: width 0.2s ease; }
+
+.cal-context-item { display: block; padding: 8px 12px; font-size: 0.82rem; color: var(--fg-slate-800); border-radius: 5px; cursor: pointer; transition: background 0.15s; }
+.cal-context-item:hover { background: var(--bg-slate-100); color: var(--fg-sky-600); }
+.cal-context-divider { height: 1px; background: var(--bg-slate-200); margin: 4px 0; }
+
+/* Computed styles as state classes (session 4n: no style="" under the CSP) */
+.cal-day-num { font-size: 0.85rem; font-weight: 800; color: var(--fg-slate-900); }
+.cal-day-num.is-red { color: var(--fg-red-600); }
+.cal-traffic-bar.is-low { background: var(--bg-green-500); }
+.cal-traffic-bar.is-medium { background: var(--bg-amber-500); }
+.cal-traffic-bar.is-high { background: var(--bg-red-500); }
+.cal-status-text { color: var(--fg-sky-600); }
+.cal-status-text.is-done { color: var(--fg-green-800); }
+.cal-type-badge { font-size: 0.75rem; padding: 1px 6px; border-radius: 3px; font-weight: 600; background: var(--bg-purple-100); color: var(--fg-purple-700); }
+.cal-type-badge.is-scan { background: var(--bg-sky-100); color: var(--fg-sky-700); }
+.cal-result-pill { padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: var(--bg-sky-50); color: var(--fg-sky-700); border: 1px solid var(--ln-sky-200); }
+.cal-result-pill.is-ok { background: var(--bg-green-100); color: var(--fg-green-800); border-color: var(--ln-green-200); }
+.cal-result-pill.is-failed { background: var(--bg-red-100); color: var(--fg-red-800); border-color: var(--ln-red-300); }
+.cal-sched-scan-fields { background: var(--bg-slate-50); border: 1px solid var(--ln-slate-300); border-radius: 6px; padding: 12px; margin-bottom: 14px; }

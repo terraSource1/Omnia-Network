@@ -1,0 +1,4 @@
+# Only what the standalone Python scripts import (backend/tools/omnia_server_agent.py, backend/tools/edge_probe/, backend/tools/notify_iphone.py,
+# backend/tools/cloud_maintenance_notifier.py and the other backend/tools/ scripts). Install: pip install -r backend/tools/requirements.txt
+# The server itself is the Rust binary and needs no Python.
+psutil>=5.9.0            # backend/tools/omnia_server_agent.py (optional: falls back to /proc)

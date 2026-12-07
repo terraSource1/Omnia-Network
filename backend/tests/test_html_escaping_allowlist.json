@@ -1,0 +1,2294 @@
+[
+  {
+    "file": "components/desktop_alarms.js",
+    "reason": "cardBody() returns markup built from locale texts and fixed attributes only, from a template this check covers.",
+    "exprs": [
+      "cardBody()"
+    ]
+  },
+  {
+    "file": "views/it_assets_diagram.js",
+    "reason": "renderReliabilitySection()/renderAlarmsSection() return HTML from templates this check covers.",
+    "exprs": [
+      "renderReliabilitySection(relData, data)",
+      "renderAlarmsSection(alarmsData)",
+      "Omnia.pager.render({ total: alarmsData.total, limit: ALARMS_PAGE, offset: alarmsData.offset, action: 'Omnia.it.showAlarmsPage' })"
+    ]
+  },
+  {
+    "file": "views/fleet_scanner_history.js",
+    "reason": "Omnia.pager.render() (list_pager.js) returns markup whose numbers, labels and handler name all go through escapeHTML.",
+    "exprs": [
+      "Omnia.pager.render({ total: data.total, limit: 50, offset: pageStart, action: 'openScanHistoryModal' })"
+    ]
+  },
+  {
+    "file": "views/malware_engine_status.js",
+    "reason": "the list items are built from templates whose every server value goes through esc() (escapeHTML).",
+    "exprs": [
+      "items.join('')",
+      "sourcesList(engine)"
+    ]
+  },
+  {
+    "file": "components/backup_recovery_views.js",
+    "reason": "icon comes from a constant format-to-emoji map; itemsHtml is built from templates this check covers.",
+    "exprs": [
+      "icon",
+      "itemsHtml"
+    ]
+  },
+  {
+    "file": "components/command_palette.js",
+    "reason": "Palette items are constant commands (power_tools_commands.js) or assets whose badge/icon/category are constants; data.answer is escaped before the fixed <br>/<strong> markup is added; badgeHtml is built from those values.",
+    "exprs": [
+      "badgeHtml",
+      "currentCat",
+      "item.badge",
+      "item.icon",
+      "item.shortcut",
+      "window.escapeHTML(data.answer || '').replace(/\\n/g, '<br>').replace(/\\*\\*(.*?)\\*\\*/g, '<strong>$1</strong>')"
+    ]
+  },
+  {
+    "file": "components/crawler_modal.js",
+    "reason": "safeUrl() keeps only http(s) URLs and escapes them.",
+    "exprs": [
+      "safeUrl(srv.url)"
+    ]
+  },
+  {
+    "file": "components/interactive_tour.js",
+    "reason": "step.key is a constant tour key; badge is a t() string filled with numbers and a t() label.",
+    "exprs": [
+      "badge",
+      "step.key"
+    ]
+  },
+  {
+    "file": "components/spotlight_palette.js",
+    "reason": "idx is the array index; icon comes from the constant spotlight entries.",
+    "exprs": [
+      "idx",
+      "item.icon"
+    ]
+  },
+  {
+    "file": "core_dialogs.js",
+    "reason": "detailsHtml is raw HTML by design; documented at its definition: callers must escape (the only caller uses locale strings).",
+    "exprs": [
+      "detailsHtml"
+    ]
+  },
+  {
+    "file": "icons.js",
+    "reason": "inner comes from the constant ICONS map; cls holds a class name passed as a constant by every caller.",
+    "exprs": [
+      "cls",
+      "inner"
+    ]
+  },
+  {
+    "file": "login_page.js",
+    "reason": "company_name is escaped inline with the same replacement table as escapeHTML (login page loads before core.js).",
+    "exprs": [
+      "String(b.company_name).replace(/[&<>\"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#039;'})[c])"
+    ]
+  },
+  {
+    "file": "navigation_actions.js",
+    "reason": "dateStr is Date.toLocaleDateString() output.",
+    "exprs": [
+      "dateStr"
+    ]
+  },
+  {
+    "file": "navigation_diagnostics.js",
+    "reason": "Browser values: location.host, screen size, current language code. feedSourcesHtml() escapes every feed value before it fills the translated lines, which lines.join() assembles.",
+    "exprs": [
+      "feedSourcesHtml(feedStatus)",
+      "lines.join(' • ')",
+      "window.currentLang",
+      "window.location.host",
+      "window.screen.height",
+      "window.screen.width"
+    ]
+  },
+  {
+    "file": "navigation.js",
+    "reason": "Sidebar menu items and icons are constants and t()/tOpt() labels; getNavIcon() returns constant SVG or the constant emoji passed in.",
+    "exprs": [
+      "getNavIcon(item.icon, 20)",
+      "iconHtml",
+      "item.action",
+      "item.key.replace(/[^a-zA-Z0-9]/g, '-')",
+      "item.label",
+      "item.title",
+      "nameOrEmoji"
+    ]
+  },
+  {
+    "file": "navigation_modals.js",
+    "reason": "Each value is escapeHTML(x) behind a typeof escapeHTML check; core.js defines it before this module loads, so the raw branch never runs.",
+    "exprs": [
+      "message",
+      "title"
+    ]
+  },
+  {
+    "file": "navigation_notifications.js",
+    "reason": "macKey keeps only [a-zA-Z0-9]; renderAttackBadge() escapes its text and keeps only http(s) links; OmniaEnforcement.bannerHTML()/badgeHTML() (honest_quarantine.js) hold only escaped t() strings.",
+    "exprs": [
+      "macKey",
+      "window.OmniaEnforcement.badgeHTML()",
+      "window.OmniaEnforcement.bannerHTML(enforcement)",
+      "Omnia.nav.renderAttackBadge(t.attack)"
+    ]
+  },
+  {
+    "file": "navigation_toolbars.js",
+    "reason": "Toolbar buttons and module list are constants with t() labels; i is the array index.",
+    "exprs": [
+      "b.cls",
+      "b.icon",
+      "i",
+      "m.desc",
+      "m.name"
+    ]
+  },
+  {
+    "file": "quick_tools.js",
+    "reason": "getIcon() returns constant SVG; printer presets are constants.",
+    "exprs": [
+      "getIcon('award', 15)",
+      "getIcon('fullscreen', 15)",
+      "getIcon('layers', 15)",
+      "getIcon('monitor', 15)",
+      "getIcon('printer', 15)",
+      "getIcon('window-split', 15)",
+      "getIcon('zap', 15)",
+      "getPresetDisplayName(p)",
+      "p.name",
+      "pName"
+    ]
+  },
+  {
+    "file": "screen_adapter.js",
+    "reason": "Window and screen sizes (numbers).",
+    "exprs": [
+      "h",
+      "screenH",
+      "screenW",
+      "w"
+    ]
+  },
+  {
+    "file": "setup_and_recovery.js",
+    "reason": "t.* are locale-text getters (TEXT_KEYS); codeGroup() is the installation-code field built from them.",
+    "exprs": [
+      "codeGroup()",
+      "t.back",
+      "t.companyIntro",
+      "t.companyTitle",
+      "t.firstNameLabel",
+      "t.lastNameLabel",
+      "t.next",
+      "t.orgHint",
+      "t.orgLabel",
+      "t.orgPlaceholder",
+      "t.privacyNote",
+      "t.privateIntro",
+      "t.privateTitle",
+      "t.pwdConfirmLabel",
+      "t.pwdLabel",
+      "t.setupCodeHint",
+      "t.setupCodeLabel",
+      "t.userLabel",
+      "t.usernameHint"
+    ]
+  },
+  {
+    "file": "setup_rescue_key.js",
+    "reason": "t.* are locale-text getters of setup_and_recovery.js; codes is the list of recovery codes, each through esc() (the setup page loads without core.js).",
+    "exprs": [
+      "codes",
+      "t.accessBtn",
+      "t.confirmSaved",
+      "t.copyBtn",
+      "t.downloadBtn",
+      "t.installationLabel",
+      "t.rescueTitle",
+      "t.rescueWarning"
+    ]
+  },
+  {
+    "file": "setup_language_step.js",
+    "reason": "buttons is the markup of the five language buttons, built from constants with esc().",
+    "exprs": [
+      "buttons"
+    ]
+  },
+  {
+    "file": "setup_kind_step.js",
+    "reason": "ICONS are constant SVG paths; kind is one of the two constants of KINDS; card() builds its markup with esc() on every text.",
+    "exprs": [
+      "ICONS[kind]",
+      "kind",
+      "icon(kind)",
+      "KINDS.map(kind => card(kind, selected)).join('')"
+    ]
+  },
+  {
+    "file": "setup_totp_step.js",
+    "reason": "qrImage() returns an <img> whose data: URL and alt text go through esc(); the server's SVG never enters the page as markup.",
+    "exprs": [
+      "qrImage(step.enrolment.qr_svg)"
+    ]
+  },
+  {
+    "file": "views/setup_home.js",
+    "reason": "stepRow(), homeCard() and switchHtml() build their markup with esc() (escapeHTML) on every text and value.",
+    "exprs": [
+      "steps.map(stepRow).join('')",
+      "steps.map(homeCard).join('')",
+      "switchHtml()"
+    ]
+  },
+  {
+    "file": "setup_recovery_modal.js",
+    "reason": "t.* are locale-text getters from setup_and_recovery.js.",
+    "exprs": [
+      "t.copyBtn",
+      "t.dockerDesc",
+      "t.newPwdLabel",
+      "t.recoveryTitle",
+      "t.rescueKeyInput",
+      "t.resetBtn",
+      "t.tabDocker",
+      "t.tabRescue",
+      "t.userLabel"
+    ]
+  },
+  {
+    "file": "views/action_log.js",
+    "reason": "Omnia.mcp.request.actorHtml() (mcp_labels.js) escapes the actor and the agent's name.",
+    "exprs": [
+      "actorCell(entry)",
+      "renderButtons(entry)",
+      "renderDetails(entry)",
+      "state.entries.map(renderRow).join('')",
+      "renderFilters()",
+      "renderBody()"
+    ]
+  },
+  {
+    "file": "views/dashboard_digest.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; the digest text, period and model go through esc().",
+    "exprs": [
+      "sourceBadge(digest)",
+      "period(digest)",
+      "textBlock(digest)",
+      "historyButton()",
+      "cardBody(result)"
+    ]
+  },
+  {
+    "file": "views/digests.js",
+    "reason": "Helpers returning HTML built only from templates this check covers (window.OmniaDigestFormat from dashboard_digest.js escapes every API value); the select options are constants.",
+    "exprs": [
+      "f.sourceBadge(digest)",
+      "f.period(digest)",
+      "f.textBlock(digest)",
+      "renderRunButton(kind)",
+      "renderListBody(kind)",
+      "renderSelect('digest_language', LANGUAGES.map(l => ({ value: l.code, label: l.name })), locked)",
+      "renderSelect('morning_summary_hour', HOURS.map(h => ({ value: h, label: hourLabel(h) })), locked)",
+      "renderSelect('weekly_report_day', DAYS.map(d => ({ value: d, label: dayLabel(d) })), locked)",
+      "renderSelect('weekly_report_hour', HOURS.map(h => ({ value: h, label: hourLabel(h) })), locked)",
+      "KINDS.map(renderSection).join('')",
+      "renderSettings()"
+    ]
+  },
+  {
+    "file": "views/calendar_scheduler_export_doc.js",
+    "reason": "location.origin of the page.",
+    "exprs": [
+      "window.location.origin"
+    ]
+  },
+  {
+    "file": "views/calendar_scheduler_grid.js",
+    "reason": "Omnia.maintenanceCalendar.badges() (calendar_maintenance.js) returns the due-item badges built from esc()'d device names and keys, translated labels and a CSS suffix from a fixed list.",
+    "exprs": [
+      "Omnia.maintenanceCalendar.badges(cellDateStr)",
+      "cellClasses.join(' ')",
+      "cellDateStr",
+      "name",
+      "Omnia.biomed.calendar.badges(cellDateStr)"
+    ]
+  },
+  {
+    "file": "views/calendar_scheduler.js",
+    "reason": "Month names are locale strings; years a constant list; whOptionsHtml escapes every warehouse field.",
+    "exprs": [
+      "name",
+      "whOptionsHtml",
+      "yr"
+    ]
+  },
+  {
+    "file": "views/calendar_scheduler_results.js",
+    "reason": "renderDiffRows() returns HTML from templates this check covers.",
+    "exprs": [
+      "renderDiffRows(diff)"
+    ]
+  },
+  {
+    "file": "views/directory_scan_actions.js",
+    "reason": "idx is the array index; targetType is a constant scan mode; renderThreatAlertsNotice() escapes its only dynamic text (a translated string with a number).",
+    "exprs": [
+      "idx",
+      "targetType",
+      "renderThreatAlertsNotice(data.threat_alerts)"
+    ]
+  },
+  {
+    "file": "views/fleet_infra_drawer.js",
+    "reason": "rowsHtml comes from row(), which escapes every label and value; actionsHtml() returns markup whose texts all go through escapeHTML(t(...)).",
+    "exprs": [
+      "rowsHtml",
+      "actionsHtml(node)"
+    ]
+  },
+  {
+    "file": "views/fleet_infra_hud.js",
+    "reason": "styleOptions(), legendHtml() and contextItemsHtml() build markup from constants and t() strings, every value through escapeHTML.",
+    "exprs": [
+      "styleOptions(current)",
+      "legendHtml()",
+      "contextItemsHtml(isAdmin)"
+    ]
+  },
+  {
+    "file": "views/fleet_infra_metrics.js",
+    "reason": "every helper (card, connectionCell, servicesCell, alertsCell, cveCell, the row templates, deviceTable, vulnTable, trafficNote, summaryCards) escapes each server value with esc() (escapeHTML) and returns markup this check covers.",
+    "exprs": [
+      "[devices, alerts, vulns].join('')",
+      "connectionCell(n)",
+      "servicesCell(n)",
+      "alertsCell(n)",
+      "cveCell(n)",
+      "rows",
+      "summaryCards(nodes, threats)",
+      "deviceTable(nodes)",
+      "vulnTable()",
+      "trafficNote()"
+    ]
+  },
+  {
+    "file": "views/fleet_inventory.js",
+    "reason": "renderInventoryRows() returns HTML from templates this check covers; rowMarker() (asset_profile_fields.js) returns badges from a template this check covers, codes, dates and texts escaped inside it.",
+    "exprs": [
+      "renderInventoryRows(window.__inventoryAssets)",
+      "Omnia.assetProfile.fields.rowMarker(d.ID)"
+    ]
+  },
+  {
+    "file": "views/fleet_maintenance.js",
+    "reason": "Helpers of this file (indicator, options, signalCell, dueCell, seenCell, row, tabs, indicators, notices, filters, table) return HTML from templates this check covers, every server value escaped inside them.",
+    "exprs": [
+      "indicator('maintenance.kpi.overdue', i.overdue, 'maintenance.kpi.overdue_hint', 'bad')",
+      "indicator('maintenance.kpi.due_soon', i.dueSoon, 'maintenance.kpi.due_soon_hint', 'warn')",
+      "indicator('maintenance.kpi.signals', i.signals, 'maintenance.kpi.signals_hint', 'info')",
+      "indicator('maintenance.kpi.checks_month', i.checks, 'maintenance.kpi.checks_month_hint', 'ok')",
+      "options(A().KIND_KEYS, f.kind, 'maintenance.filter.all_kinds')",
+      "options(A().CATEGORY_KEYS, f.category, 'maintenance.filter.all_categories')",
+      "options(STATE_FILTER_KEYS, f.state, 'maintenance.filter.all_states')",
+      "signalCell(a)",
+      "dueCell(a)",
+      "seenCell(a)",
+      "shown.map(a => row(a)).join('')",
+      "tabs()",
+      "indicators()",
+      "notices()",
+      "filters()",
+      "table()"
+    ]
+  },
+  {
+    "file": "views/fleet_maintenance_modals.js",
+    "reason": "Helpers of this file (historyRow, signalItem, dueItem, history, deviceField, checklistField) return HTML from templates this check covers, every server value escaped inside them.",
+    "exprs": [
+      "state.checks.map(c => historyRow(c)).join('')",
+      "signals.map(s => signalItem(s)).join('')",
+      "due.map(d => dueItem(d)).join('')",
+      "history()",
+      "deviceField(key)",
+      "checklistField(base.checklist)"
+    ]
+  },
+  {
+    "file": "views/inventory_device_maintenance.js",
+    "reason": "Helpers of this file (nextDue, dueList, signalList, history, tabBar, panes) return HTML from templates this check covers, every server value escaped inside them; the tab names are fixed codes.",
+    "exprs": [
+      "nextDue()",
+      "dueList()",
+      "signalList()",
+      "history()",
+      "tabBar(tabs)",
+      "panes(tabs)"
+    ]
+  },
+  {
+    "file": "views/asset_profile_card.js",
+    "reason": "Helpers of this file (kindPicker, autoMark, badgeOf, readRow, editRow, groupsHtml, snmpHint, actions, updatedLine) and of asset_profile_fields.js (inputHtml, sourceBadge, lifecycleBadges) return HTML from templates this check covers, every device value (SNMP strings, names, sources) escaped inside them; head is built from those helpers.",
+    "exprs": [
+      "autoMark(field)",
+      "F().inputHtml(field, state.draft[field.key] || '')",
+      "badgeOf(field.key)",
+      "g.fields.map(readRow).join('')",
+      "g.fields.map(editRow).join('')",
+      "kindPicker()",
+      "life",
+      "head",
+      "groupsHtml()",
+      "actions()",
+      "updatedLine()",
+      "snmpHint()"
+    ]
+  },
+  {
+    "file": "views/asset_profile_fields.js",
+    "reason": "selectOptions() returns HTML from a template this check covers, every option value escaped inside it; common holds the escaped id and key plus limits(), whose min/max/maxlength are Number() values.",
+    "exprs": [
+      "selectOptions(field, value)",
+      "common"
+    ]
+  },
+  {
+    "file": "views/inventory_page.js",
+    "reason": "tabBar() returns HTML from a template this check covers; the tab names are fixed codes, escaped inside it.",
+    "exprs": [
+      "tabBar(tab, tabs)"
+    ]
+  },
+  {
+    "file": "views/maintenance_plans.js",
+    "reason": "Helpers and locals of this file (planRow, suggestionItem, categoryOptions, assetOptions, suggestedList, inner) hold HTML from templates this check covers, every server value escaped inside them.",
+    "exprs": [
+      "state.plans.map(p => planRow(p)).join('')",
+      "state.suggested.map(s => suggestionItem(s)).join('')",
+      "suggestedList",
+      "categoryOptions(p.scopeValue)",
+      "assetOptions(p.scopeValue)",
+      "inner"
+    ]
+  },
+  {
+    "file": "views/fleet_monitor_alerts.js",
+    "reason": "bannerId is a generated element id.",
+    "exprs": [
+      "bannerId"
+    ]
+  },
+  {
+    "file": "views/fleet_monitor.js",
+    "reason": "renderFleetTableRows(), renderHistoryRows() and reconnectionCell() return HTML from templates this check covers.",
+    "exprs": [
+      "Omnia.fleet.renderFleetTableRows(vehicles)",
+      "reconnectionCell(d, newest, vehicleByMac)",
+      "renderHistoryRows(disconnections, vehicles, days)"
+    ]
+  },
+  {
+    "file": "views/fleet_scanner_export.js",
+    "reason": "services are constant protocol names; location.origin of the page.",
+    "exprs": [
+      "services.join(', ')",
+      "window.location.origin"
+    ]
+  },
+  {
+    "file": "views/fleet_sectors_manage.js",
+    "reason": "Icon options come from a constant emoji list.",
+    "exprs": [
+      "i",
+      "opt",
+      "val"
+    ]
+  },
+  {
+    "file": "views/it_assets.js",
+    "reason": "bannerId is a generated element id; the tab pills come from tabPill(), a template this check covers.",
+    "exprs": [
+      "bannerId",
+      "IT_TABS.map(tabPill).join('')"
+    ]
+  },
+  {
+    "file": "views/server_monitor_actions.js",
+    "reason": "The page's own origin (window.location.origin) inside the command strings of Omnia.serverAgent; the modal escapes each whole command with escapeHTML. Omnia.monitoringNotice.shortHtml() (monitoring_notice.js) returns one paragraph whose only text is a t(...) string passed through escapeHTML.",
+    "exprs": [
+      "origin",
+      "Omnia.monitoringNotice.shortHtml()"
+    ]
+  },
+  {
+    "file": "views/server_monitor_details.js",
+    "reason": "remoteNote() returns '' or one paragraph whose only text is a t() string passed through escapeHTML.",
+    "exprs": [
+      "remoteNote(data)",
+      "daysText"
+    ]
+  },
+  {
+    "file": "views/server_monitor.js",
+    "reason": "Sub-navigation buttons and proactive actions are built from constants and t() strings.",
+    "exprs": [
+      "label",
+      "renderProactiveActionBtn(al.action_recommended)",
+      "renderSubNavBtn('automation', t('server_tab_automation'))",
+      "renderSubNavBtn('backup', t('server_tab_backup'))",
+      "renderSubNavBtn('disk', t('server_tab_disk'))",
+      "renderSubNavBtn('hardware', t('server_tab_hardware'))",
+      "renderSubNavBtn('inventory', t('server_tab_inventory'))",
+      "renderSubNavBtn('memory', t('server_tab_memory'))",
+      "renderSubNavBtn('network', t('server_tab_network'))",
+      "renderSubNavBtn('security', t('server_tab_security'))",
+      "renderSubNavBtn('services', t('server_tab_services'))",
+      "renderSubNavBtn('sysgauge', t('server_tab_sysgauge'), true)",
+      "tabKey",
+      "renderSubNavBtn('history', t('server_history.tab'))"
+    ]
+  },
+  {
+    "file": "views/server_monitor_overview.js",
+    "reason": "Gauge, chart and counter HTML from the widget helpers (templates this check covers); formatMB() returns a number with a unit; labels are t() strings.",
+    "exprs": [
+      "coresHtml",
+      "cpuChartHtml",
+      "formatMB(cacheMb)",
+      "formatMB(mem.free_mb)",
+      "formatMB(mem.total_mb)",
+      "formatMB(mem.used_mb)",
+      "freeGaugeHtml",
+      "idx",
+      "lblFree",
+      "lblUsed",
+      "memGaugeHtml",
+      "renderCounterCard(t('server_card_disk_iops'), stats.disk_iops, 'IOPS')",
+      "renderCounterCard(t('server_card_disk_transfer'), stats.disk_transfer, 'MB/s')",
+      "renderCounterCard(t('server_card_handles'), stats.total_handles, '')",
+      "renderCounterCard(t('server_card_kernel_cpu'), stats.kernel_cpu, '%')",
+      "renderCounterCard(t('server_card_memory_cache'), stats.memory_cache, 'MB')",
+      "renderCounterCard(t('server_card_net_transfer'), stats.network_transfer, 'MB/s')",
+      "renderCounterCard(t('server_card_processes'), stats.total_processes, '')",
+      "renderCounterCard(t('server_card_threads'), stats.total_threads, '')",
+      "renderCounterCard(t('server_card_used_memory'), stats.used_memory, 'MB')"
+    ]
+  },
+  {
+    "file": "views/server_monitor_widgets.js",
+    "reason": "SVG paths, coordinates and value labels are computed numbers; titles and sub-labels are t() strings passed by server_monitor_overview.js.",
+    "exprs": [
+      "areaD",
+      "cx",
+      "cy",
+      "displayVal",
+      "fillPath",
+      "height",
+      "needleEnd.x",
+      "needleEnd.y",
+      "pathD",
+      "subLabel",
+      "title",
+      "trackPath",
+      "width"
+    ]
+  },
+  {
+    "file": "views/settings_my_menu.js",
+    "reason": "rowHtml() returns a template this check covers: the menu label, the switch label and its data-args go through esc().",
+    "exprs": [
+      "items.map(rowHtml).join('')"
+    ]
+  },
+  {
+    "file": "views/settings_privacy.js",
+    "reason": "kindRow(), retentionCard() and personCard() return this module's templates, where every server value (kind ids, days, the last run) goes through esc() (escapeHTML).",
+    "exprs": [
+      "(s.kinds || []).map(kindRow).join('')",
+      "retentionCard()",
+      "personCard()"
+    ]
+  },
+  {
+    "file": "views/settings_modals.js",
+    "reason": "p is the page number from the pagination state.",
+    "exprs": [
+      "p"
+    ]
+  },
+  {
+    "file": "views/settings_assignment_rules.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; every rule and department value goes through esc().",
+    "exprs": [
+      "state.rules.map(renderRule).join('')",
+      "renderList()",
+      "renderForm()"
+    ]
+  },
+  {
+    "file": "views/settings_nightly_scan.js",
+    "reason": "h is an integer 0..23 from the constant HOURS list; options and renderBody() are built only from it and from templates this check covers.",
+    "exprs": [
+      "h",
+      "hourLabel(h)",
+      "options",
+      "renderBody()"
+    ]
+  },
+  {
+    "file": "views/settings_automations.js",
+    "reason": "level comes from the constant LEVELS list; the row and button HTML is built by templates this check covers.",
+    "exprs": [
+      "LEVELS.map(level => renderLevelButton(activity, level)).join('')",
+      "g.items.map(renderActivityRow).join('')",
+      "level"
+    ]
+  },
+  {
+    "file": "views/settings_session_timeout.js",
+    "reason": "Constant presets (minutes and locale key).",
+    "exprs": [
+      "options",
+      "p.key",
+      "p.minutes"
+    ]
+  },
+  {
+    "file": "views/vertical_presets_wizard.js",
+    "reason": "Sector names are t() strings of the chosen preset.",
+    "exprs": [
+      "s"
+    ]
+  },
+  {
+    "file": "views/settings_defence_watch.js",
+    "reason": "renderButtons() returns HTML built only from templates this check covers; every server value (device labels, users, dates, numbers) goes through esc().",
+    "exprs": [
+      "renderButtons(d)",
+      "renderHeartbeat(d)",
+      "renderApproved(d)",
+      "renderProposed(d)",
+      "renderLearning(d)",
+      "renderDrift(d)",
+      "deviceList(d.approved)",
+      "deviceList(d.proposed)",
+      "metricsTable(d.approved.metrics, d.live || null)",
+      "metricsTable(d.proposed.metrics)",
+      "profileSummary(d.proposed)",
+      "items",
+      "more",
+      "rows",
+      "head",
+      "approve"
+    ]
+  },
+  {
+    "file": "views/settings_alert_channels.js",
+    "reason": "Only module constants (channel names webhook/telegram, the FIELDS/ICONS/SEVERITIES tables and ids built from them) and templates this check covers; server values are set through .value, never through HTML.",
+    "exprs": [
+      "inputId(channel, field)",
+      "placeholder",
+      "s",
+      "ICONS[channel]",
+      "inputId(channel, 'enabled')",
+      "FIELDS[channel].map(f => fieldHtml(channel, f)).join('')",
+      "inputId(channel, 'min_severity')",
+      "severityOptions",
+      "channel",
+      "sectionHtml('webhook')",
+      "sectionHtml('telegram')"
+    ]
+  },
+  {
+    "file": "login_two_factor.js",
+    "reason": "codeField() is a fixed input template (its id is escaped); errorLine() escapes its translated text; qrImage() returns an <img> whose data: URI and alt are escaped, the server's SVG never becomes markup; setupGuide() is the enrolment guide, each locale text passed through esc().",
+    "exprs": [
+      "codeField('two-factor-code')",
+      "codeField('two-factor-setup-code')",
+      "errorLine()",
+      "qrImage(setup.qr_svg)",
+      "setupGuide()"
+    ]
+  },
+  {
+    "file": "views/settings_account_security.js",
+    "reason": "codeInput() is a fixed input template (its id is escaped); qrImage() returns an <img> whose data: URI and alt are escaped, the server's SVG never becomes markup.",
+    "exprs": [
+      "codeInput('account-security-disable-code')",
+      "qrImage(result.data.qr_svg)",
+      "codeInput('account-security-enable-code')"
+    ]
+  },
+  {
+    "file": "views/metrics_checks.js",
+    "reason": "where() and lastText() escape every server value; field, type and extra are constants of this module, label is a t() text, k comes from the constant KIND_KEYS; input() escapes the value; kinds and the render*() helpers are templates this check covers.",
+    "exprs": [
+      "Omnia.serviceDiscovery.listHtml()",
+      "extra",
+      "field",
+      "input('expect_status', 'number', f.expect_status, t('checks.expect_status'), 'min=\"0\" max=\"599\"')",
+      "input('host', 'text', f.host, t('checks.host'), 'maxlength=\"253\" spellcheck=\"false\"')",
+      "input('interval_minutes', 'number', f.interval_minutes, t('checks.interval'), 'min=\"1\" max=\"1440\"')",
+      "input('keyword', 'text', f.keyword, t('checks.keyword'), 'maxlength=\"128\"')",
+      "input('name', 'text', f.name, t('checks.col.name'), 'maxlength=\"80\"')",
+      "input('path', 'text', f.path, t('checks.path'), 'maxlength=\"512\" spellcheck=\"false\"')",
+      "input('port', 'number', f.port, t('checks.port'), 'min=\"1\" max=\"65535\"')",
+      "k",
+      "kinds",
+      "label",
+      "lastText(c)",
+      "renderForm()",
+      "renderList()",
+      "state.list.map(renderRow).join('')",
+      "type",
+      "where(c)"
+    ]
+  },
+  {
+    "file": "views/metrics_triggers.js",
+    "reason": "condition() escapes operator and threshold; channels are constant labels passed through esc(); field is a constant field name; select() escapes every value and label; the render*() helpers are templates this check covers.",
+    "exprs": [
+      "channels",
+      "condition(tr)",
+      "field",
+      "renderForm()",
+      "renderList()",
+      "select('metric', metrics, f.metric, t('metrics.metric'), t('metrics.choose_metric'))",
+      "select('operator', o.operators.map(op => ({ value: op, label: operatorLabel(op) })), f.operator, t('triggers.operator_label'))",
+      "select('severity', o.severities.map(s => ({ value: s, label: label(SEVERITY_KEYS, s) })), f.severity, t('triggers.col.severity'))",
+      "select('target', targets, f.target, t('metrics.target'), t('metrics.choose_target'))",
+      "state.list.map(renderRow).join('')"
+    ]
+  },
+  {
+    "file": "views/metrics_view.js",
+    "reason": "tab, r.id and ranges come from the constant TAB_KEYS/RANGES tables; options() escapes every target and metric; the render*() helpers are templates this check covers.",
+    "exprs": [
+      "options(state.metrics, state.metric, t('metrics.choose_metric'))",
+      "options(targets, state.target, t('metrics.choose_target'))",
+      "r.id",
+      "ranges",
+      "renderCharts()",
+      "renderLegend()",
+      "renderPicker()",
+      "renderTabs()",
+      "tab"
+    ]
+  },
+  {
+    "file": "views/snmp_device_form.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: every device, trap and MAC value goes through esc() (escapeHTML).",
+    "exprs": [
+      "templateOptions()",
+      "secretHint(community)",
+      "secretHint(authSet)",
+      "secretHint(privSet)"
+    ]
+  },
+  {
+    "file": "views/snmp_panels.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: every device, trap and MAC value goes through esc() (escapeHTML).",
+    "exprs": [
+      "trapsHtml(Array.isArray(data && data.traps) ? data.traps : [])",
+      "macHtml(entries, Number(data && data.limit) || 1000)",
+      "envNote(s)",
+      "statsHtml(s)"
+    ]
+  },
+  {
+    "file": "views/snmp_view.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: every device, trap and MAC value goes through esc() (escapeHTML).",
+    "exprs": [
+      "metricsHtml(device)",
+      "list",
+      "tabsHtml()",
+      "bodyHtml()"
+    ]
+  },
+  {
+    "file": "views/rogue_devices.js",
+    "reason": "local render helpers (flags, riskBadge, actionButtons, deviceRow, renderWatchState, renderFilter, renderTable) return templates whose every server value (MAC, IP, vendor, hostname, port) goes through esc() (escapeHTML).",
+    "exprs": [
+      "flags(d)",
+      "riskBadge(d)",
+      "actionButtons(d)",
+      "devices.map(deviceRow).join('')",
+      "renderWatchState()",
+      "renderFilter()",
+      "renderTable()"
+    ]
+  },
+  {
+    "file": "views/rogue_settings.js",
+    "reason": "s is a number from the constant INTERVALS list; options, renderForm, renderCaps and renderBody return templates whose every server value goes through esc() (escapeHTML).",
+    "exprs": [
+      "s",
+      "options",
+      "renderForm(d)",
+      "renderCaps(d)",
+      "renderBody()"
+    ]
+  },
+  {
+    "file": "views/flows_view.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; every flow value (addresses, ports, counters, feed names) goes through esc(), and the settings panel comes from flows_settings.js, which escapes the same way.",
+    "exprs": [
+      "rows.join('')",
+      "table([t('flows.column.time'), t('flows.column.local'), t('flows.column.remote'), t('flows.column.feed'), t('flows.column.bytes')], rows, 'flows.empty.hits')",
+      "table([t('flows.column.hour'), t('flows.column.source'), t('flows.column.destination'), t('flows.column.bytes'), t('flows.column.flows')], rows, 'flows.empty.history')",
+      "body",
+      "renderListenerState('netflow')",
+      "renderListenerState('sflow')",
+      "settings",
+      "renderTotals()",
+      "section('flows.section.hits', renderHits())",
+      "section('flows.section.talkers', renderTalkers())",
+      "section('flows.section.ports', renderPorts())",
+      "section('flows.section.pairs', renderPairs())",
+      "section('flows.section.history', renderHistory())",
+      "renderBody()"
+    ]
+  },
+  {
+    "file": "views/ot_inventory.js",
+    "reason": "Helpers returning HTML built only from templates this check covers (smartLink(), trafficLink(): fixed links whose text and args go through esc()); every OT value (address, MAC, name, brand, model, firmware, notes) goes through esc().",
+    "exprs": [
+      "protocolBadges(asset.protocols)",
+      "smartLink()",
+      "trafficLink()",
+      "state.assets.map(renderRow).join('')",
+      "renderBody()"
+    ]
+  },
+  {
+    "file": "views/fim_panel.js",
+    "reason": "args() is esc(JSON.stringify(...)) of agent ids; admin, body, renderWebFolder(a) and renderBody() are HTML built from templates whose every server value goes through esc() (escapeHTML).",
+    "exprs": [
+      "args([a.id])",
+      "args([null])",
+      "admin",
+      "body",
+      "renderWebFolder(a)",
+      "renderBody()"
+    ]
+  },
+  {
+    "file": "views/logs_settings.js",
+    "reason": "renderBody() returns HTML built from templates whose every server value goes through esc() (escapeHTML).",
+    "exprs": [
+      "renderBody()"
+    ]
+  },
+  {
+    "file": "views/logs_view.js",
+    "reason": "severityCell, messageCell, renderRow, renderFilters and renderTable build their HTML from templates whose every log field goes through esc() (escapeHTML); the severity class is a fixed word chosen from a number.",
+    "exprs": [
+      "severityCell(e.severity)",
+      "messageCell(e)",
+      "byTime(state.events).map(renderRow).join('')",
+      "renderFilters()",
+      "renderTable()"
+    ]
+  },
+  {
+    "file": "views/wazuh_settings.js",
+    "reason": "renderLastRun and renderBody build their HTML from templates whose every server value goes through esc() (escapeHTML); the class is a fixed word.",
+    "exprs": [
+      "renderLastRun(d)",
+      "renderBody()"
+    ]
+  },
+  {
+    "file": "views/vuln_view.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; every server value (source name, licence, error, asset name) goes through esc(), counts through Number().",
+    "exprs": [
+      "s.sources.map(sourceRow).join('')",
+      "count(a.kev, 'vuln-kev')",
+      "count(a.critical, 'vuln-sev vuln-sev-critical')",
+      "assets.map(assetRow).join('')",
+      "banner()",
+      "totals()",
+      "renderSources()",
+      "renderAssets()",
+      "count(a.security_updates, 'vuln-updates')"
+    ]
+  },
+  {
+    "file": "views/vuln_detail.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; CVE ids, products, versions and summaries go through esc(), the severity class comes from a constant key map; renderHardware() lists a PC's hardware items through the same renderFindings()/renderUnknown().",
+    "exprs": [
+      "severityBadge(f)",
+      "findings.map(findingRow).join('')",
+      "renderUnknown(unknown)",
+      "renderFindings(findings, 'vuln.hardware_no_findings')",
+      "renderFindings(software, 'vuln.no_findings')",
+      "advisories",
+      "renderUnknown(softwareUnknown)",
+      "renderHardware(findings.filter(isHardware), unknown.filter(isHardware))"
+    ]
+  },
+  {
+    "file": "views/biomed_vulns.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: CVE ids, products, versions and fixed versions go through esc(), the NVD link only for a CVE id matching /^CVE-\\d{4}-\\d{4,7}$/ and escaped, the CVSS score through Number().toFixed() and esc(); rows, the missing-fields notice, the table and the body are this module's templates.",
+    "exprs": [
+      "cveCell(f)",
+      "score(f)",
+      "versionCell(f)",
+      "items.map(row).join('')",
+      "missingNotice(missing)",
+      "table",
+      "body(data)",
+      "advisories"
+    ]
+  },
+  {
+    "file": "views/ot_vulns.js",
+    "reason": "Helpers returning HTML built only from templates this check covers (session 19e): CVE ids, products, versions and fixed versions go through esc(), the NVD link only for a CVE id matching /^CVE-\\d{4}-\\d{4,7}$/ and escaped, the CVSS score through Number().toFixed() and esc(), the advisories from Omnia.vuln.advisories.html() (vuln_advisories.js, every value escaped); rows, the missing-fields notice, the table and the section are this module's templates.",
+    "exprs": [
+      "cveCell(f)",
+      "score(f)",
+      "items.map(row).join('')",
+      "missingNotice(missing)",
+      "table",
+      "inner"
+    ]
+  },
+  {
+    "file": "views/vuln_advisories.js",
+    "reason": "one() builds each advisory reference from this module's template: the label and the tooltip go through esc(), the link only for an id matching /^ICS(M?)A-\\d{2}-\\d{3}-\\d{2}[A-Z]?$/ and escaped.",
+    "exprs": [
+      "list.map(one).join(' ')"
+    ]
+  },
+  {
+    "file": "views/compliance_view.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; labels come from constant key maps through t() and esc(), facts are numbers and dates.",
+    "exprs": [
+      "stateBadge(e.state)",
+      "clauses.map(clauseRows).join('')",
+      "renderTabs()",
+      "renderFramework()"
+    ]
+  },
+  {
+    "file": "views/endpoint_agents.js",
+    "reason": "The sections are built by this module's templates, where every server value goes through esc() (escapeHTML); enrolCommands() is this module's template with esc()'d values, code is one of its results. caVariant() gets a command built only from esc()'d values (server origin, public key) and fixed text. renderList() returns Omnia.endpoint.agentList.html() (views/endpoint_agent_list.js), whose templates escape every agent value. Omnia.monitoringNotice.shortHtml() (monitoring_notice.js) returns one paragraph whose only text is a t(...) string passed through escapeHTML. Session 4m: renderSettings(s), renderToolbar(s), renderChips() and renderHitsPart() are this module's templates (fixed key tables, esc()'d texts and counts, args through esc(JSON.stringify(...))); open is the constant ' open' or ''.",
+    "exprs": [
+      "renderKey()",
+      "renderEnrol()",
+      "renderHits()",
+      "body",
+      "enrolCommands(state.code)",
+      "code",
+      "command",
+      "caVariant(`${install} -CaFile caddy-root.crt`)",
+      "caVariant(`${enrol} --ca-file &lt;file&gt;`)",
+      "Omnia.monitoringNotice.shortHtml()",
+      "renderList()",
+      "renderSettings(s)",
+      "renderToolbar(s)",
+      "renderChips()",
+      "renderHitsPart()",
+      "open"
+    ]
+  },
+  {
+    "file": "views/endpoint_agent_list.js",
+    "reason": "args() is esc(JSON.stringify(...)) of ids validated as positive integers (idOf, replacedBy); POSTURE_CLASS[...] is a constant class name; cls and action are constant class names and method names passed by actionButtons(); rowClass is built from constant class names only; extra comes from retiredText() or duplicateText(), fold and rows from this module's templates, postureCell(), healthCells(), actionButtons() and table() are this module's templates: every agent value (hostname, address, version, OS, health) goes through esc() (escapeHTML) and numbers through Number().",
+    "exprs": [
+      "POSTURE_CLASS[worst]",
+      "args([by])",
+      "cls",
+      "action",
+      "args([id])",
+      "args([idOf(a)])",
+      "rowClass",
+      "extra",
+      "fold",
+      "postureCell(a)",
+      "healthCells(a)",
+      "actionButtons(a, view)",
+      "rows",
+      "table(retired.map(a => renderRow(a, view, byId, undefined)).join(''))"
+    ]
+  },
+  {
+    "file": "views/winrm_hosts.js",
+    "reason": "m is a constant interval in minutes; args() is esc(JSON.stringify(...)); a, trust and options are built from esc()'d values and constant markup; the cells and rows come from this module's templates, where every server value goes through esc() (escapeHTML).",
+    "exprs": [
+      "m",
+      "options",
+      "list.map(f => esc(t(FINDING_KEYS[f]))).join('<br>')",
+      "args([h.id])",
+      "trust",
+      "a",
+      "args([h.id, 'quick'])",
+      "args([h.id, 'full'])",
+      "protectionCell(h)",
+      "defenderCell(h)",
+      "findingsCell(h)",
+      "checkedCell(h)",
+      "scanCell(h)",
+      "actionsCell(h)",
+      "detectionsRow(h)",
+      "rows",
+      "body"
+    ]
+  },
+  {
+    "file": "views/suppliers_form.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; option values and labels come from constant key maps through esc(t(...)); server values go into inputs through .value, never through HTML.",
+    "exprs": [
+      "options(table)",
+      "input('name', 'suppliers.form.name', 120)",
+      "input('service', 'suppliers.form.service', 200)",
+      "input('contact', 'suppliers.form.contact', 200)",
+      "select('access_type', 'suppliers.form.access_type', s.ACCESS_TYPE_KEYS)",
+      "select('access_level', 'suppliers.form.access_level', s.ACCESS_LEVEL_KEYS)",
+      "select('data_access', 'suppliers.form.data_access', s.DATA_KEYS)",
+      "input('last_assessment', 'suppliers.form.last_assessment', 0, 'date')",
+      "input('next_review', 'suppliers.form.next_review', 0, 'date')",
+      "clauses",
+      "buttons()",
+      "options(Omnia.suppliers.LEVEL_KEYS)"
+    ]
+  },
+  {
+    "file": "views/suppliers_view.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; every server value (name, service, reason, user, dates) goes through esc(), level classes come from a constant key map.",
+    "exprs": [
+      "levelBadge(s.level)",
+      "clausesCell(s.clauses)",
+      "riskCell(s)",
+      "list.map(row).join('')",
+      "table()"
+    ]
+  },
+  {
+    "file": "views/nis2_draft.js",
+    "reason": "ids and CHOICES are escaped or constant option values; renderContents/renderText/renderFacts and fieldInput build templates whose every server value goes through esc().",
+    "exprs": [
+      "c",
+      "options",
+      "renderContents(d.stage_info)",
+      "d.fields.map(fieldInput).join('')",
+      "renderText()",
+      "renderFacts(d.facts || {})"
+    ]
+  },
+  {
+    "file": "views/nis2_view.js",
+    "reason": "id is built with esc(); countdown() returns constant classes and escaped text; rows/actions/stage cards/body are templates whose every server value goes through esc().",
+    "exprs": [
+      "countdown(next)",
+      "rows",
+      "id",
+      "countdown(s)",
+      "actions",
+      "STAGES.map(id => stageCard(i, id)).join('')",
+      "renderList()",
+      "body"
+    ]
+  },
+  {
+    "file": "views/nis2_wizard.js",
+    "reason": "severity values are constants; country options, threat rows (Number ids, esc text), review rows and step bodies are templates whose every server value goes through esc().",
+    "exprs": [
+      "s",
+      "severities",
+      "list",
+      "rows",
+      "body"
+    ]
+  },
+  {
+    "file": "views/restore_test_panel.js",
+    "reason": "cls comes from a constant status-to-class map; weekday/hour values are constant numbers; statusPill, hourLabel and the render helpers build templates whose every server value goes through esc().",
+    "exprs": [
+      "cls",
+      "statusPill(r.status)",
+      "w",
+      "h",
+      "hourLabel(h)",
+      "days",
+      "hours",
+      "items",
+      "renderLatest(d)",
+      "renderForm(d)",
+      "renderHistory(d)"
+    ]
+  },
+  {
+    "file": "views/auto_backup_panel.js",
+    "reason": "renderSchedule, renderLast and renderForm build templates whose every server value goes through esc().",
+    "exprs": [
+      "renderSchedule(d)",
+      "renderLast(d)",
+      "renderForm(d)"
+    ]
+  },
+  {
+    "file": "views/scan_subnets.js",
+    "reason": "rows, skipped and errors are templates whose every server value goes through escapeHTML() or Number(); renderProgress/renderBody build such templates.",
+    "exprs": [
+      "p.skipped_subnets",
+      "skipped",
+      "rows",
+      "errors",
+      "renderProgress()",
+      "renderBody()"
+    ]
+  },
+  {
+    "file": "views/threat_news_attacks.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; ports, services, addresses and malware names go through esc(), counts through Number(), window ids come from the constant WINDOWS list.",
+    "exprs": [
+      "portsTable(ports)",
+      "serversTable(servers)",
+      "windowButtons()",
+      "body()"
+    ]
+  },
+  {
+    "file": "views/threat_news_detail.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; CVE ids, products, device names and addresses go through esc(); the badges come from Omnia.threatNews.view (escaped there).",
+    "exprs": [
+      "deviceMatch(d)",
+      "deviceRows(state.devices)",
+      "views.severityBadge(item.severity)",
+      "views.flagBadges(item)",
+      "translateButton()",
+      "list(item.cves)",
+      "list(item.products)",
+      "renderDevices()"
+    ]
+  },
+  {
+    "file": "views/threat_news_sources.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; source names, licence text, errors and dates go through esc(), the licence link only after safeLink() (https only) and esc().",
+    "exprs": [
+      "toggle(src)",
+      "stateCell(src)",
+      "licence(src)",
+      "state.sources.map(row).join('')"
+    ]
+  },
+  {
+    "file": "views/threat_news_view.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; every feed value (title, source, country, date) goes through esc(), the severity class only comes from the constant SEVERITY_KEYS map, option values and labels are escaped; the pager is list_pager.js (escapes its own output).",
+    "exprs": [
+      "options(sources, f.source, 'threatnews.filter.all')",
+      "options(countries, f.country, 'threatnews.filter.all')",
+      "options(severities, f.severity, 'threatnews.filter.all')",
+      "flagBadges(item)",
+      "severityBadge(item.severity)",
+      "state.items.map(itemRow).join('')",
+      "Omnia.pager.render({ total: state.total, limit: PAGE_SIZE, offset: state.offset, action: 'Omnia.threatNews.view.page' })",
+      "freshness()",
+      "renderFilters()",
+      "renderList()"
+    ]
+  },
+  {
+    "file": "views/threat_news_alerts_settings.js",
+    "reason": "Only module constants: the MODES list (off/immediate/daily) and the hours 0-23 built in the module; server values are set through .value and textContent, never through HTML.",
+    "exprs": [
+      "m",
+      "h",
+      "String(h).padStart(2, '0')",
+      "modes",
+      "hours"
+    ]
+  },
+  {
+    "file": "views/shield_lists.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; device names, CVE ids, measure ids, allowed sources, addresses, ports and dates go through esc(), ports through Number(), badge classes and texts come from the constant STATES map.",
+    "exprs": [
+      "stateBadge(p)",
+      "stateNote(p)",
+      "sourcesOf(p)",
+      "expiry(p, now)",
+      "shown.map(p => protectionRow(p, now)).join('')",
+      "renderProtections()",
+      "attemptKind(a)",
+      "state.attempts.slice(0, ATTEMPTS_SHOWN).map(attemptRow).join('')",
+      "renderAttempts()"
+    ]
+  },
+  {
+    "file": "views/shield_packs.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; pack labels, hints, rule text and removal commands go through esc(); the generic text is worded from validated ports (Number) and the server's target and sources, then escaped.",
+    "exprs": [
+      "copyButton(i, 'rules')",
+      "copyButton(i, 'removal')"
+    ]
+  },
+  {
+    "file": "views/shield_proposal.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; catalogue texts, ports, references (https only), CVE ids, device names and the server's rule text go through esc(); rule packs come from shield_packs.js (escaped there); option values are indexes; badges come from shield_view.js / shield_lists.js (escaped there).",
+    "exprs": [
+      "measureSelect()",
+      "measureInfo(measure)",
+      "sources",
+      "applyNotes(result)",
+      "Omnia.shield.lists.stateBadge(result)",
+      "blocks",
+      "applySection(result)",
+      "v().priorityBadges(c)",
+      "content"
+    ]
+  },
+  {
+    "file": "views/shield_view.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; device names, addresses, CVE ids and CVSS go through esc(), badge classes come from constant maps or a fixed level list, the lifecycle badge comes from shield_lists.js (escaped there); the pager is list_pager.js (escapes its own output).",
+    "exprs": [
+      "deviceLabel(c)",
+      "priorityBadges(c)",
+      "stateCell",
+      "rows",
+      "Omnia.pager.render({ total: state.total, limit: PAGE_SIZE, offset: state.offset, action: 'Omnia.shield.view.page' })",
+      "renderCandidates()"
+    ]
+  },
+  {
+    "file": "views/endpoint_agent_detail.js",
+    "reason": "field() escapes its label (t() of a literal key) and its value with esc(); renderChart() only puts numbers (toFixed) into SVG points, escaped as well; the other helpers are this module's templates where every device value goes through esc() (renderMissingUpdates() too: a Number() count in a translated text); STATE_CLASS[...] is a constant class name.",
+    "exprs": [
+      "renderMissingUpdates()",
+      "field('endpoint.inv.os', osName)",
+      "field('endpoint.inv.arch', os.arch)",
+      "field('endpoint.inv.kernel', os.kernel)",
+      "field('endpoint.inv.manufacturer', hw.manufacturer)",
+      "field('endpoint.inv.model', hw.model)",
+      "field('endpoint.inv.serial', hw.serial)",
+      "field('endpoint.inv.cpu', hw.cpu_model)",
+      "field('endpoint.inv.cores', num(hw.cpu_cores))",
+      "field('endpoint.inv.ram', ram === null ? '' : `${(ram / 1024).toFixed(1)} GB`)",
+      "field('endpoint.inv.disks', disks)",
+      "field('endpoint.inv.macs', list(hw.macs).join(', '))",
+      "field('endpoint.inv.agent', agentText)",
+      "field('endpoint.inv.collected', when(inv.collected_at))",
+      "renderChart(samples)",
+      "field('endpoint.status.cpu', cpu === null ? '' : `${cpu.toFixed(1)} %`)",
+      "field('endpoint.status.ram', ramText)",
+      "field('endpoint.inv.disks', disks)",
+      "field('endpoint.status.uptime', uptime(last.uptime_secs !== undefined ? last.uptime_secs : last.uptime))",
+      "renderServices(last.services)",
+      "STATE_CLASS[st]",
+      "rows",
+      "renderInventory()",
+      "renderStatus()",
+      "renderPosture()",
+      "body",
+      "field('endpoint.inv.bios', bios)",
+      "field('endpoint.inv.board', board)"
+    ]
+  },
+  {
+    "file": "views/agent_shield_audit.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: agent names, actors and the audit detail JSON go through esc(), ids through Number(); event names come from the constant AUDIT_KIND table, escaped.",
+    "exprs": [
+      "rows.map(row).join('')",
+      "filtersHtml()",
+      "verifyHtml()",
+      "tableHtml()"
+    ]
+  },
+  {
+    "file": "views/agent_shield_detail.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: agent fields, run data, version notes, hashes and the log lines (agent output) go through esc(), sizes and ids through Number(); button() escapes its action name and class; badges and risk reasons come from agent_shield_labels.js (escaped there).",
+    "exprs": [
+      "ui().statusBadge(a)",
+      "ui().riskBadge(a)",
+      "ui().integrityBadge(a)",
+      "ui().reasonsList(a)",
+      "button('start', 'agent_shield.action.start', 'btn-primary', busy || running || killed || !a.current_version)",
+      "button('stop', 'agent_shield.action.stop', '', busy || !running)",
+      "button('kill', 'agent_shield.action.kill', 'as-btn-danger', busy || !running)",
+      "button('reenable', 'agent_shield.action.reenable', '', busy)",
+      "button('verify', 'agent_shield.action.verify', '', busy || !a.current_version)",
+      "rows",
+      "headHtml(a)",
+      "controlsHtml(a)",
+      "limitsHtml(a)",
+      "runsHtml()",
+      "logHtml()",
+      "uploadHtml()",
+      "versionsHtml(a)"
+    ]
+  },
+  {
+    "file": "views/agent_shield_guard.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: tool names, actions, targets, args and reasons sent by the sandboxed agent go through esc() after being cut; flag and decision badges come from agent_shield_labels.js (escaped there).",
+    "exprs": [
+      "ui().flagsList(r.flags)",
+      "decisionBadge(r)",
+      "decideButtons(r)",
+      "body",
+      "pendingHtml()",
+      "agentHtml()"
+    ]
+  },
+  {
+    "file": "views/agent_shield_inventory.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: agent names, owners, vendors and form values go through esc(), limits through Number(); `extra` is a literal attribute string from this module's callers; badges and risk reasons come from agent_shield_labels.js (escaped there).",
+    "exprs": [
+      "ui().riskBadge(agent)",
+      "ui().reasonsList(agent)",
+      "ui().statusBadge(agent)",
+      "versionCell(agent)",
+      "list.map(row).join('')",
+      "tableHtml()",
+      "extra",
+      "textInput('name', 'agent_shield.form.name', a.name, 'required maxlength=\"100\"')",
+      "textInput('owner', 'agent_shield.form.owner', a.owner, 'maxlength=\"100\"')",
+      "textInput('vendor', 'agent_shield.form.vendor', a.vendor, 'maxlength=\"100\"')",
+      "textInput('runs_where', 'agent_shield.form.runs_where', a.runs_where, 'maxlength=\"200\"')",
+      "checkboxes('data_access', L().DATA_ACCESS, ui().ids(a.data_access))",
+      "checkboxes('permissions', L().PERMISSIONS, ui().ids(a.permissions))",
+      "numberInput('mem', 'agent_shield.form.mem_limit', limitValue(a, 'mem_limit_mb', LIMITS.mem), LIMITS.mem)",
+      "numberInput('nproc', 'agent_shield.form.nproc_limit', limitValue(a, 'nproc_limit', LIMITS.nproc), LIMITS.nproc)",
+      "numberInput('runtime', 'agent_shield.form.max_runtime', limitValue(a, 'max_runtime_min', LIMITS.runtime), LIMITS.runtime)"
+    ]
+  },
+  {
+    "file": "views/agent_shield_labels.js",
+    "reason": "The badge title attribute is built from esc(hint) only.",
+    "exprs": [
+      "title"
+    ]
+  },
+  {
+    "file": "views/agent_shield_overview.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: counts go through Number(), host facts, reasons and every text through esc(), card classes come from the constant CARDS table.",
+    "exprs": [
+      "hostFacts(host)",
+      "cardsHtml()",
+      "hostHtml()",
+      "killAllHtml()",
+      "limitsHtml()"
+    ]
+  },
+  {
+    "file": "views/agent_shield_policy.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: hosts, upstream names, URLs, header names and tool patterns go through esc(), ports and ids through Number(); the level badge comes from agent_shield_labels.js (escaped there); the secret is never rendered.",
+    "exprs": [
+      "removeButton('egress', e.id)",
+      "removeButton('upstreams', u.id)",
+      "badge",
+      "removeButton('rules', r.id)",
+      "items.map(ROWS[list]).join('')",
+      "tableHtml(list)",
+      "FORMS[list]()"
+    ]
+  },
+  {
+    "file": "views/iot_advice_log.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: asset names (devices and PCs) and CVE ids go through esc(); badges come from iot_labels.js (escaped there); rows are this module's templates; body is one of those templates.",
+    "exprs": [
+      "assetCells(a)",
+      "ui().levelBadge(a.level)",
+      "ui().severityBadge(a.severity)",
+      "rows.join('')",
+      "tableHtml(PENDING_COLUMNS, pending.map(pendingRow), 'iot.advice.pending_empty')",
+      "tableHtml(SENT_COLUMNS, sent.map(sentRow), 'iot.advice.sent_empty')",
+      "body"
+    ]
+  },
+  {
+    "file": "views/iot_device_detail.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: every probe value (evidence keys and values, vendor, model, firmware), CVE ids, summaries and fixed versions go through esc(); badges come from iot_labels.js (escaped there); rows and table() are this module's templates; frame() receives only those templates.",
+    "exprs": [
+      "rows",
+      "ui().categoryCell(d.category, d.medical_kind || d.kind)",
+      "ui().confidenceBadge(d.confidence)",
+      "ui().exposureBadges(d.exposure)",
+      "table(EVIDENCE_COLUMNS, rows)",
+      "ui().severityBadge(f.severity)",
+      "ui().levelBadge(f.level)",
+      "table(FINDING_COLUMNS, rows)",
+      "ui().levelBadge(a.level)",
+      "table(ADVICE_COLUMNS, rows)",
+      "ui().severityBadge(th.severity)",
+      "table(THREAT_COLUMNS, rows)",
+      "inner.title",
+      "inner.body"
+    ]
+  },
+  {
+    "file": "views/iot_devices.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: IPs, MACs, vendor, model and firmware (attacker-controlled probe data) go through esc(), counts through Number(); category, confidence, exposure and vulnerability badges come from iot_labels.js (escaped there); head/body and scopeHint() are this module's templates.",
+    "exprs": [
+      "ui().categoryCell(d.category, d.medical_kind || d.kind)",
+      "productCell(d)",
+      "ui().confidenceBadge(d.confidence)",
+      "ui().exposureBadges(d.exposure)",
+      "ui().vulnSummary(d.vulns)",
+      "summary(all)",
+      "head",
+      "body",
+      "limits()",
+      "headHtml()",
+      "tableHtml()",
+      "scopeHint()"
+    ]
+  },
+  {
+    "file": "views/biomed_card.js",
+    "reason": "input()/select() escape the label, the id and the value with esc(); missing and extra are constant attribute strings of this module; hintHtml/identityHtml/locationHtml/networkHtml/commHtml/viaHtml/deviceHtml are this module's templates over esc()'d values; Omnia.biomed.parts.*Html() (biomed_card_parts.js) are covered by this check too.",
+    "exprs": [
+      "missing",
+      "extra",
+      "input('name', 'biomed.field.name', p.name, { max: 120, list: 'biomed-catalogue' })",
+      "input('vendor', 'biomed.field.vendor', p.vendor, { missing: missing.includes('vendor'), watch: true })",
+      "input('model', 'biomed.field.model', p.model, { missing: missing.includes('model'), watch: true })",
+      "input('serial', 'biomed.field.serial', p.serial)",
+      "input('udi', 'biomed.field.udi', p.udi)",
+      "input('emdn', 'biomed.field.emdn', p.emdn)",
+      "input('gmdn', 'biomed.field.gmdn', p.gmdn)",
+      "input('civab', 'biomed.field.civab', p.civab)",
+      "select('status', 'biomed.field.status', statuses, p.status || 'active')",
+      "select('sector_id', 'biomed.field.department', sectors, p.sector_id, 'data-on-change=\"Omnia.biomed.card.sectorChanged\" data-args=\\'[\"$value\"]\\'')",
+      "select('room_id', 'biomed.field.room', rooms, p.room_id)",
+      "select('hardware_id', 'biomed.field.device', devices, p.hardware_id)",
+      "deviceHtml(p)",
+      "Omnia.biomed.parts.nicsHtml(p)",
+      "input('os', 'biomed.field.os', p.os)",
+      "input('firmware', 'biomed.field.firmware', p.firmware, { missing: missing.includes('firmware'), watch: true })",
+      "input('comm_vendor', 'biomed.field.comm_vendor', p.comm_vendor, { watch: true })",
+      "input('comm_model', 'biomed.field.comm_model', p.comm_model, { watch: true })",
+      "input('comm_firmware', 'biomed.field.comm_firmware', p.comm_firmware, { missing: missing.includes('comm_firmware'), watch: true })",
+      "select('connected_via_id', 'biomed.field.via_product', items, p.connected_via_id)",
+      "input('connected_via', 'biomed.field.via_text', p.connected_via)",
+      "hintHtml(p)",
+      "identityHtml(p, missing)",
+      "locationHtml(p)",
+      "networkHtml(p, missing)",
+      "commHtml(p, missing)",
+      "viaHtml(p)",
+      "Omnia.biomed.parts.maintenanceHtml(p)"
+    ]
+  },
+  {
+    "file": "views/biomed_card_parts.js",
+    "reason": "nicInput()/options() escape the label, the id and the value with esc(); extra is a constant attribute string; rows, tables and forms are this module's templates over esc()'d values; state is a constant CSS suffix.",
+    "exprs": [
+      "extra",
+      "nicInput('ip', 'biomed.nic.ip', v.ip)",
+      "nicInput('mac', 'biomed.nic.mac', v.mac)",
+      "options(CONNECTION_KEYS, v.connection || 'lan')",
+      "nicInput('ssid', 'biomed.nic.ssid', v.ssid)",
+      "nicInput('vlan', 'biomed.nic.vlan', v.vlan, 'inputmode=\"numeric\" maxlength=\"4\"')",
+      "nicInput('switch_port', 'biomed.nic.switch_port', v.switch_port)",
+      "options(PROTOCOL_KEYS, v.protocol || '')",
+      "nicInput('protocol_other', 'biomed.nic.protocol_other', v.protocol_other)",
+      "nicInput('service_port', 'biomed.nic.service_port', v.service_port, 'inputmode=\"numeric\" maxlength=\"5\"')",
+      "nics.map(n => nicRow(n, editable)).join('')",
+      "table",
+      "form",
+      "state",
+      "entries.map(m => maintenanceRow(m, editable)).join('')",
+      "options(kinds, 'preventive')",
+      "list"
+    ]
+  },
+  {
+    "file": "views/biomed_list.js",
+    "reason": "Helpers of this module returning HTML built only from templates this check covers: every product value (name, vendor, model, department, room, IP, dates) goes through esc(), counts through Number(), labels through t() and esc(); state is a constant CSS suffix ('soon' / 'overdue' / 'done'); list/body/toolbar()/inventoryTable() are this module's templates.",
+    "exprs": [
+      "state",
+      "productCell(p)",
+      "networkCell(p)",
+      "statusBadge(p.status)",
+      "dueBadge(p.next_maintenance)",
+      "items.map(compactRow).join('')",
+      "list",
+      "vulnCell(p.vuln)",
+      "body",
+      "options(KIND_FILTER_KEYS, inv.kind)",
+      "options(statuses, inv.status)",
+      "toolbar()",
+      "inventoryTable()"
+    ]
+  },
+  {
+    "file": "views/iot_settings.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: subnets and channel ids from the server go through esc(), option values come from constant tables.",
+    "exprs": [
+      "fullDetailsRows()",
+      "probesCard()",
+      "adviceCard()"
+    ]
+  },
+  {
+    "file": "views/cloud_account_form.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: field ids come from this module's constant FORMS table, config values the server returns (attacker-controllable) and placeholders go through esc(); secret fields are never prefilled; guideBox() holds only locale texts through esc().",
+    "exprs": [
+      "placeholder",
+      "input",
+      "form.config.map(f => configRow(f, config)).join('')",
+      "form.credentials.map(credentialRow).join('')",
+      "guideBox(form)"
+    ]
+  },
+  {
+    "file": "views/cloud_accounts.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: account names, status and error codes go through esc(), counts and ids through Number(); the provider badge comes from cloud_labels.js (escaped there); rows and tableHtml() are this module's templates.",
+    "exprs": [
+      "ui().providerBadge(a.provider)",
+      "statusCell(a)",
+      "countButton(a, 'resources', 'inventory')",
+      "countButton(a, 'findings_open', 'findings')",
+      "countButton(a, 'not_checked', 'findings')",
+      "actions(a)",
+      "list.map(row).join('')",
+      "tableHtml()"
+    ]
+  },
+  {
+    "file": "views/cloud_findings.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: resource names, account names, API names and every key/value of a finding's detail (attacker-controllable cloud data) go through esc(); rule texts are locale keys through esc(); severity badges and api names come from cloud_labels.js (escaped there); rows and sections are this module's templates.",
+    "exprs": [
+      "ui().severityBadge(f.severity)",
+      "detailList(f.detail)",
+      "explain(f.rule_id)",
+      "summary(all)",
+      "all.map(row).join('')",
+      "Object.keys(STATES).map(stateButton).join('')",
+      "contentHtml()",
+      "rulesList()",
+      "ui().apiCell(n.api)"
+    ]
+  },
+  {
+    "file": "views/cloud_inventory.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: names, provider ids, regions, IPs, firewall rules and every normalised field (attacker-controllable cloud data) go through esc() here or in cloud_labels.js (textOrDash/list/tri escape); linked ids go through Number(); Omnia.pager.render() escapes its labels; rows and tabs are this module's templates.",
+    "exprs": [
+      "rules.slice(0, MAX_RULES_SHOWN).map(ruleLine).join('')",
+      "cell(r)",
+      "nameCell(r)",
+      "account",
+      "ui().textOrDash(r.region)",
+      "cells",
+      "shown.map(r => row(r, fields, showAccount)).join('')",
+      "pager",
+      "tabs",
+      "tableHtml()"
+    ]
+  },
+  {
+    "file": "views/cloud_view.js",
+    "reason": "limitsBox() and agentHint() return constant markup with locale texts through esc().",
+    "exprs": [
+      "limitsBox()",
+      "agentHint()"
+    ]
+  },
+  {
+    "file": "views/updates_cards.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: versions, platform, dates and the last check code (server data from a downloaded release) go through esc(); switch ids and handler names are this module's constants through esc(); the channel options come from the fixed CHANNEL table of updates_labels.js.",
+    "exprs": [
+      "channelSelect(s.channel)",
+      "switchRow('updates-check-enabled', !!s.check_enabled, 'Omnia.updates.view.setCheckEnabled', t('updates.check_enabled'), t('updates.check_enabled_help'))",
+      "lastCheck(s)",
+      "step(s, latest, busy)"
+    ]
+  },
+  {
+    "file": "views/updates_panels.js",
+    "reason": "Helpers returning HTML built only from templates this check covers: rule versions, dates, history versions, results, codes and report keys/values (server data) go through esc(); report values are numbers, sizes or yes/no texts; field ids and labels are this module's constants through esc(); rows, filter and body are this module's templates.",
+    "exprs": [
+      "verifiedBadge(r)",
+      "dayField('updates-hk-threat-days', 'updates.hk.threat_days', hk.threat_days, MIN_THREAT_DAYS)",
+      "dayField('updates-hk-log-days', 'updates.hk.log_days', hk.log_days, MIN_LOG_DAYS)",
+      "report(hk.last_report)",
+      "resultCell(item)",
+      "items.map(historyRow).join('')",
+      "kindFilter(kind)",
+      "body"
+    ]
+  },
+  {
+    "file": "views/updates_view.js",
+    "reason": "main and panels hold the markup of Omnia.updates.cards.main() and Omnia.updates.panels.* (updates_cards.js, updates_panels.js, checked there), where every server value goes through esc().",
+    "exprs": [
+      "main",
+      "panels"
+    ]
+  },
+  {
+    "file": "views/updates_import_panels.js",
+    "reason": "args() is esc(JSON.stringify(...)) of this module's slot/part ids and row indexes; picker(), uploadRow(), head(), lastManual(), vulnResult(), feedRow(), packRow(), packList(), keyBox() and the part bodies are this module's templates where every file name, size, date, pack id/label/version/contents and key value goes through esc() and numbers through Number(); FEEDS, PARTS and BODIES are this module's constants.",
+    "exprs": [
+      "args([slot, '$el'])",
+      "args([slot])",
+      "args([id])",
+      "args([index])",
+      "picker('app', '.tar', s.files.app, !!s.uploading)",
+      "uploadRow(s, 'app')",
+      "picker('rules', '.tar', s.files.rules, !!s.uploading)",
+      "uploadRow(s, 'rules')",
+      "picker(metaSlot, '.meta', s.files[metaSlot], !!s.uploading, 'updates.import.vuln.choose_meta')",
+      "lastManual(s, feed)",
+      "picker(slot, feed.accept, s.files[slot], !!s.uploading)",
+      "metaPick",
+      "uploadRow(s, slot)",
+      "vulnResult(s, feed)",
+      "FEEDS.map(feed => feedRow(s, feed)).join('')",
+      "s.packs.map((pack, i) => packRow(pack, i, !!s.uploading || s.removing)).join('')",
+      "picker('pack', '.omnia-pack', s.files.pack, !!s.uploading)",
+      "uploadRow(s, 'pack')",
+      "packList(s)",
+      "keyBox(s)",
+      "head(id, open)",
+      "BODIES[id](s, status)",
+      "PARTS.map(id => part(s, status, id)).join('')"
+    ]
+  },
+  {
+    "file": "views/hospital_structure.js",
+    "reason": "helper markup (deviceRow, roomSection, roomsHtml, deptCard, productsSlot, the move-room select) is built from templates that escape every server value and every name with esc().",
+    "exprs": [
+      "move",
+      "devices.map(d => deviceRow(d, null, sec.ID)).join('')",
+      "roomsHtml(sec)",
+      "g.sectors.map(deptCard).join('')",
+      "devices.map(d => deviceRow(d, rooms, sec.ID)).join('')",
+      "productsSlot(sec.ID, room.id)",
+      "rooms.map(r => roomSection(r, inRoom(r), sec, rooms)).join('')",
+      "loose.map(d => deviceRow(d, rooms, sec.ID)).join('')",
+      "productsSlot(sec.ID, null)"
+    ]
+  },
+  {
+    "file": "views/hospital_wizard.js",
+    "reason": "resultHtml(), quickHtml() and areaHtml() return markup whose template names, counts and texts all go through esc().",
+    "exprs": [
+      "resultHtml()",
+      "quickHtml()",
+      "state.template.areas.map(areaHtml).join('')"
+    ]
+  },
+  {
+    "file": "views/action_log_details.js",
+    "reason": "Omnia.sectorSuggest.slotHtml() (sector_suggest.js) returns an empty placeholder span whose only value, the MAC, goes through escapeHTML; the suggestion filled in later is escaped there too.",
+    "exprs": [
+      "Omnia.sectorSuggest.slotHtml(d.mac, 'text')"
+    ]
+  },
+  {
+    "file": "views/fleet_scanner_results.js",
+    "reason": "Omnia.hardwareTriage.sortedBadge() (hardware_triage_modal.js) returns a fixed badge whose area label (a fixed table entry, also for the stored sorted_area) goes through esc().",
+    "exprs": [
+      "Omnia.hardwareTriage.sortedBadge(d.mac, d.sorted_area)",
+      "Omnia.sectorSuggest.slotHtml(d.mac)"
+    ]
+  },
+  {
+    "file": "views/mcp_calls.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; every API value goes through esc().",
+    "exprs": [
+      "flagsHtml(call)",
+      "state.calls.map(rowHtml).join('')",
+      "bodyHtml()"
+    ]
+  },
+  {
+    "file": "views/mcp_settings.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; every API value goes through esc().",
+    "exprs": [
+      "state.tokens.map(rowHtml).join('')",
+      "table",
+      "switchHtml()",
+      "httpsWarningHtml()",
+      "tokensHtml()"
+    ]
+  },
+  {
+    "file": "views/mcp_token_form.js",
+    "reason": "Helpers returning HTML built only from templates this check covers; tool names and descriptions go through esc().",
+    "exprs": [
+      "list.map(toolHtml).join('')",
+      "groupHtml(false)",
+      "groupHtml(true)"
+    ]
+  },
+  {
+    "file": "views/settings_self_defense.js",
+    "reason": "args() is escapeHTML(JSON.stringify(...)); helpHtml(), cardBody(), cardHtml() and the field helpers are this module's templates where every server value goes through esc(); lists/audit/extra are the html() of settings_self_defense_lists.js and settings_self_defense_audit.js, which escape every server value.",
+    "exprs": [
+      "args([section, field.key, '$checked'])",
+      "helpHtml(field)",
+      "args([section, field.key, '$value'])",
+      "fields",
+      "args([section])",
+      "extra",
+      "cardBody(section)",
+      "L().SECTION_ORDER.map(cardHtml).join('')",
+      "lists",
+      "audit"
+    ]
+  },
+  {
+    "file": "views/settings_self_defense_lists.js",
+    "reason": "args() is escapeHTML(JSON.stringify(...)); stateBody() returns fixed markup or the table helpers of this module, where address, reason, user name and times go through esc().",
+    "exprs": [
+      "args([String(ban.ip)])",
+      "args([String(account.username)])",
+      "stateBody(state.bans, 'self_defense.bans.empty', bansTable)",
+      "stateBody(state.accounts, 'self_defense.locked.empty', accountsTable)"
+    ]
+  },
+  {
+    "file": "views/settings_self_defense_audit.js",
+    "reason": "args() is escapeHTML(JSON.stringify(...)); rowsHtml(), filterHtml(), verifyHtml() and tableHtml() are this module's templates where actor, address, event and details go through esc().",
+    "exprs": [
+      "rowsHtml(list.items)",
+      "args([state.page - 1])",
+      "args([state.page + 1])",
+      "filterHtml()",
+      "verifyHtml()",
+      "tableHtml()"
+    ]
+  },
+  {
+    "file": "views/host_inventory_detail.js",
+    "reason": "args() is escapeHTML(JSON.stringify(...)); table(), truncated(), processCell(), severity(), the panels, metaHtml(), tabsHtml() and body() are this module's templates where every server value (package, version, address, process, origin, CVE, summary, server check subject and fix command) goes through esc() and numbers through num(); pager is built from esc()'d page numbers and constant markup.",
+    "exprs": [
+      "Omnia.serviceDiscovery.html(state.kind, state.id)",
+      "rows.join('')",
+      "args([p.page - 1])",
+      "args([p.page + 1])",
+      "truncated('packages')",
+      "table(['host_inventory.col.package', 'host_inventory.col.version', 'host_inventory.col.package_kind'], rows, state.query ? 'host_inventory.empty.search' : 'host_inventory.empty.packages')",
+      "pager",
+      "processCell(p.process, p.pid)",
+      "truncated('ports')",
+      "table(['host_inventory.col.proto', 'host_inventory.col.address', 'host_inventory.col.port', 'host_inventory.col.process'], rows, 'host_inventory.empty.ports')",
+      "processCell(c.process, c.pid)",
+      "truncated('updates')",
+      "table(['host_inventory.col.package', 'host_inventory.col.installed', 'host_inventory.col.available', 'host_inventory.col.origin'], rows, 'host_inventory.empty.updates')",
+      "severity(f)",
+      "args([tab])",
+      "metaHtml()",
+      "tabsHtml()",
+      "PANELS[state.tab]()",
+      "body()",
+      "table(['vuln.col.severity', 'server_checks.col.check', 'server_checks.col.seen', 'server_checks.col.fix'], rows, 'server_checks.none')",
+      "Omnia.serverExtras.html(state.kind, state.id)"
+    ]
+  },
+  {
+    "file": "views/host_inventory_list.js",
+    "reason": "count() puts an esc()'d number in a constant class; row() is this module's template where every server value goes through esc().",
+    "exprs": [
+      "count(h.securityUpdates, 'endpoint-warn')",
+      "count(h.findings, 'endpoint-bad')",
+      "state.hosts.map(row).join('')"
+    ]
+  },
+  {
+    "file": "views/ssh_prepare.js",
+    "reason": "args() is escapeHTML(JSON.stringify(...)); copyButton() escapes its id and label; familyButtons() is this module's template of constant family codes and esc()'d labels.",
+    "exprs": [
+      "args([id])",
+      "args([code])",
+      "copyButton('ssh-inv-public-key')",
+      "args(['$value'])",
+      "copyButton('ssh-inv-authorized-line')",
+      "familyButtons()",
+      "copyButton('ssh-inv-prep-block')"
+    ]
+  },
+  {
+    "file": "views/ssh_hosts.js",
+    "reason": "a holds escapeHTML(JSON.stringify(...)) (args()); accept and parts are built from esc()'d values and constant markup; the cells and rows are this module's templates where every server value (name, address, user, fingerprint, error code text) goes through esc().",
+    "exprs": [
+      "a",
+      "args([h.id, fingerprint])",
+      "accept",
+      "parts.join('')",
+      "stateCell(h)",
+      "keyCell(h)",
+      "actionsCell(h)",
+      "keyRow(h)",
+      "rows"
+    ]
+  },
+  {
+    "file": "views/hardware_triage_modal.js",
+    "reason": "headHtml(), deviceHtml(), guessHtml(), areasHtml(), placeHtml(), formHtml(), errorHtml() and doneHtml() are this module's templates where every scan and server value (IP, MAC, host name, vendor, category, evidence, type, department and room names) goes through esc().",
+    "exprs": [
+      "placeHtml()",
+      "headHtml()",
+      "errorHtml()",
+      "doneHtml()",
+      "deviceHtml()",
+      "guessHtml()",
+      "areasHtml()",
+      "formHtml()"
+    ]
+  },
+  {
+    "file": "views/file_quarantine.js",
+    "reason": "row() and body() build their markup from templates whose every server value (path, hash, detection, date) goes through esc() (escapeHTML).",
+    "exprs": [
+      "state.items.map(row).join('')",
+      "body()"
+    ]
+  },
+  {
+    "file": "views/my_password.js",
+    "reason": "secretInput() takes constant field ids and locale keys and escapes both itself.",
+    "exprs": [
+      "secretInput(FIELDS[0], 'my_password.current')",
+      "secretInput(FIELDS[1], 'my_password.new')",
+      "secretInput(FIELDS[2], 'my_password.confirm')"
+    ]
+  },
+  {
+    "file": "views/threat_quarantine.js",
+    "reason": "enforcementBadge() picks its class from a fixed map and escapes its text; deviceRow() and body() escape every device field with esc() (escapeHTML).",
+    "exprs": [
+      "enforcementBadge(device.enforcement)",
+      "state.devices.map(deviceRow).join('')",
+      "body()"
+    ]
+  },
+  {
+    "file": "views/about_omnia.js",
+    "reason": "sourceHtml(), textBlock() and licencePanelHtml() return templates this check covers: the source link and every text go through esc() (escapeHTML), the link only when it is http(s).",
+    "exprs": [
+      "licencePanelHtml(data, scan)",
+      "sourceHtml(data)",
+      "textBlock('license', 'about.show_license')",
+      "textBlock('notices', 'about.show_notices')",
+      "textBlock('terms', 'about.licence_panel.show_terms')"
+    ]
+  },
+  {
+    "file": "views/fleet_inventory_modals.js",
+    "reason": "Omnia.fleet.editTypeOptions() builds the type <option>s from constants and t() strings; the stored type and every value go through escapeHTML.",
+    "exprs": [
+      "options.join('')",
+      "Omnia.fleet.editTypeOptions(currentTipo)"
+    ]
+  },
+  {
+    "file": "views/endpoint_connect.js",
+    "reason": "the parts of the \"Connect a PC or server\" panel are built by this module's own render functions, whose every value (commands, codes, hashes, hostnames, texts) goes through esc() (escapeHTML).",
+    "exprs": [
+      "commandBox('endpoint-connect-manual-cmd', cmds.manual, 'endpoint.connect.command_label')",
+      "commandBox('endpoint-connect-cmd', cmds.one, 'endpoint.connect.command_label')",
+      "renderManual(os, cmds, base)",
+      "renderChoice()",
+      "renderCaMissing()",
+      "caLine()",
+      "httpWarning()",
+      "body"
+    ]
+  },
+  {
+    "file": "views/server_tunnel.js",
+    "reason": "the parts of the \"Server on the internet\" panel are built by this module's own render functions (commandBox, renderNext, renderTunnel, renderCreated, renderList), whose every value (commands, configs, keys, addresses, names, texts) goes through esc() (escapeHTML).",
+    "exprs": [
+      "commandBox('server-tunnel-server-cmd', c.server_commands, 'server_tunnel.step_server', 14)",
+      "commandBox('server-tunnel-omnia-cmd', c.omnia_commands, 'server_tunnel.step_omnia', 14)",
+      "commandBox('server-tunnel-server-conf', c.server_config, 'server_tunnel.config_server', 9)",
+      "commandBox('server-tunnel-omnia-conf', c.omnia_config, 'server_tunnel.config_omnia', 10)",
+      "renderNext(tunnel)",
+      "items",
+      "renderCreated()",
+      "renderForm()",
+      "renderList()"
+    ]
+  },
+  {
+    "file": "views/servers_overview.js",
+    "reason": "markup built by this module's own templates, whose every server value goes through esc() (escapeHTML): meter/bar(), card(), options(), siteOptions(), renderToolbar(); args and remove hold JSON already passed through esc(); updates is the badge of server_updates_badge.js, an escaped translated text with a Number() count.",
+    "exprs": [
+      "updates",
+      "meter",
+      "args",
+      "bar('cpu', m.cpu)",
+      "bar('mem', m.mem)",
+      "bar('disk', m.disk)",
+      "remove",
+      "options(sites, state.filter.site, v => v)",
+      "options(Object.keys(STATUS_KEYS), f.status, v => t(STATUS_KEYS[v]))",
+      "options(Object.keys(SOURCE_KEYS), f.source, v => t(SOURCE_KEYS[v]))",
+      "siteOptions()",
+      "options(Object.keys(SORT_KEYS), state.sort, v => t(SORT_KEYS[v]))",
+      "rows.map(card).join('')",
+      "renderToolbar()"
+    ]
+  },
+  {
+    "file": "views/server_agent_details.js",
+    "reason": "field() escapes its label (t() of a literal key) and its value with esc(); percentClass() and fc.cls are constant class names; used is a <meter> with numbers only (toFixed) plus an esc()-ed percent; rows, items and the render*() helpers are this module's templates where every device value goes through esc().",
+    "exprs": [
+      "percentClass(p)",
+      "used",
+      "fc.cls",
+      "rows",
+      "items",
+      "field('server_agent.load', loadText(d.load))",
+      "field('server_agent.disk_io', pairText(rate(io.read_bps), rate(io.write_bps)))",
+      "field('server_agent.net', pairText(rate(net.rx_bps), rate(net.tx_bps)))",
+      "field('endpoint.status.uptime', uptime(d.uptime_secs))",
+      "renderPartitions(d.disks, d.forecast)",
+      "renderInterfaces(d.net)",
+      "renderServices(d.services)"
+    ]
+  },
+  {
+    "file": "views/server_extras_view.js",
+    "reason": "each part is built from templates this check covers (every server value through esc()); args() is escapeHTML(JSON.stringify(...)).",
+    "exprs": [
+      "expiryCell(c)",
+      "rows",
+      "args([String(term)])",
+      "links",
+      "perfHtml(d)",
+      "certificatesHtml(d)",
+      "portsHtml(d)",
+      "logsHtml(d)",
+      "render(entry || { status: 'loading' })"
+    ]
+  },
+  {
+    "file": "views/server_history_view.js",
+    "reason": "Session 20b-srv A: the section renderers and the legend escape every server value with esc() and build the rest from t() and constants; `firing` is a list of esc()-ed rule labels.",
+    "exprs": [
+      "legend(g)",
+      "firing",
+      "RULES.map(k => ruleRow(k, cfg[k], admin)).join('')",
+      "renderStatus()",
+      "renderCharts()",
+      "renderUptime()",
+      "renderThresholds()"
+    ]
+  },
+  {
+    "file": "views/service_discovery_view.js",
+    "reason": "Session 20b-conn D: each part is built from templates this check covers (every server value through esc(), numbers through Number()); busy is a constant attribute; args() is escapeHTML(JSON.stringify(...)).",
+    "exprs": [
+      "busy",
+      "args([key, hi, si, pi])",
+      "proposals.map((p, pi) => proposalHtml(key, hi, si, p, pi)).join('')",
+      "stateCell(s)",
+      "checks",
+      "rows",
+      "servicesTable(LIST_KEY, hi, h)",
+      "exposedLine(exposed)",
+      "blocks",
+      "renderHost(key, cached(key))",
+      "renderList(cached(LIST_KEY))"
+    ]
+  },
+  {
+    "file": "views/agent_updates.js",
+    "reason": "Session 20b-conn C: args() is esc(JSON.stringify(...)) of numeric ids; EVENT_CLASS[...] is a constant class name or ''; stateCell(), lastCell, update, history, rows and body are this module's templates where every server value goes through esc() (escapeHTML) and codes only through fixed key tables. Session 4m: shown.map(renderRow) is the same row template over the filtered list; args([f]) is esc(JSON.stringify(...)) of a fixed filter name.",
+    "exprs": [
+      "EVENT_CLASS[last.event]",
+      "args([a.id])",
+      "stateCell(a)",
+      "lastCell",
+      "update",
+      "history",
+      "EVENT_CLASS[e.event]",
+      "rows",
+      "body",
+      "shown.map(renderRow).join('')",
+      "args([f])"
+    ]
+  },
+  {
+    "file": "views/agent_config_view.js",
+    "reason": "Session 20b-conn B: the section renderers and option() build their HTML from esc()-ed values, t() texts and constants; `modules` and `v` are joined esc()-ed rows or a fixed option value ('', 'on', 'off'); args() is esc(JSON.stringify(...)); commandBlock() builds a label, a textarea and a copy button from esc()-ed constants (s20 OpenRC).",
+    "exprs": [
+      "modules",
+      "v",
+      "option('', 'agent_config.inherit')",
+      "option('on', 'agent_config.on')",
+      "option('off', 'agent_config.off')",
+      "args([id])",
+      "commandBlock('agent-config-uninstall-commands', os)",
+      "commandBlock('agent-config-uninstall-commands-openrc', 'linux_openrc')",
+      "renderOverride(a)",
+      "renderRenewal(a)",
+      "renderUninstall(a)"
+    ]
+  },
+  {
+    "file": "views/netconfig_form.js",
+    "reason": "Session 4e: helpers returning HTML built only from templates this check covers: device names, addresses, users and Omnia's public key go through esc(); profile names and help texts are t() texts through esc(); option values are fixed ids through esc(); `box` is one of two esc()-ed templates. Secrets are never written into HTML.",
+    "exprs": [
+      "box",
+      "keyHelp()",
+      "profileOptions(d.profile || 'cisco_ios')",
+      "authChoice(state.auth)",
+      "secretFields(editing)"
+    ]
+  },
+  {
+    "file": "views/netconfig_history.js",
+    "reason": "Session 4e: the version list is built from esc()-ed dates and hashes and Number() ids/counts; `head` joins esc(t(...)) column titles, `compare` is a template of esc()-ed labels and versionOptions(); rows and listHtml() are this module's templates. Configuration text (device-controlled) never reaches innerHTML: it is drawn with textContent.",
+    "exprs": [
+      "versionOptions(second)",
+      "versionOptions(newest)",
+      "compare",
+      "head",
+      "state.versions.map(versionRow).join('')",
+      "listHtml()"
+    ]
+  },
+  {
+    "file": "views/netconfig_view.js",
+    "reason": "Session 4e: helpers returning HTML built only from templates this check covers: device names, addresses, users and last errors (typed by admins or sent by devices) go through esc(), counts and ids through Number(); status and limits are t() texts through esc(); rows, tableHtml() and settingsHtml() are this module's templates.",
+    "exprs": [
+      "statusCell(d)",
+      "actions(d)",
+      "state.devices.map(row).join('')",
+      "limitsBox()",
+      "settingsHtml()",
+      "tableHtml()"
+    ]
+  },
+  {
+    "file": "invite_page.js",
+    "reason": "qrImage() returns an <img> whose data: src and alt go through esc(); secretField(), totpBlock() and errorLine() return templates this check covers, with every text through esc().",
+    "exprs": [
+      "qrImage(setup.qr_svg)",
+      "secretField('invite-password', 'invite_page.password_label')",
+      "secretField('invite-password-repeat', 'invite_page.password_repeat_label')",
+      "totpBlock()",
+      "errorLine()"
+    ]
+  },
+  {
+    "file": "views/settings_sections.js",
+    "reason": "Omnia.settings.invites.renderCard() (settings_user_invites.js) returns a fixed table whose texts go through escapeHTML.",
+    "exprs": [
+      "Omnia.settings.invites.renderCard()"
+    ]
+  },
+  {
+    "file": "views/settings_user_invites.js",
+    "reason": "header(), scopeRow() and qrImage() return templates this check covers: the title, labels, site names and the data: src go through esc() (escapeHTML).",
+    "exprs": [
+      "header(t(home ? 'user_invites.invite_button_private' : 'user_invites.invite_button'))",
+      "header(t(title, { username: created.username, role: roleName(created.role) }))",
+      "scopeRow(sites, scope)",
+      "qrImage(created.qr_svg)"
+    ]
+  },
+  {
+    "file": "views/fleet_scanner.js",
+    "reason": "Omnia.sectorSuggest.slotHtml() (sector_suggest.js) returns an empty placeholder span whose only value, the MAC, goes through escapeHTML; the suggestion filled in later is escaped there too.",
+    "exprs": [
+      "Omnia.sectorSuggest.slotHtml(d.mac)"
+    ]
+  },
+  {
+    "file": "views/fleet_scanner_modals.js",
+    "reason": "Interval groups and labels are t() strings filled with numbers; m is the loop number.",
+    "exprs": [
+      "label",
+      "m"
+    ]
+  },
+  {
+    "file": "views/settings_sections.js",
+    "reason": "warehousesGridHtml and whOptionsHTML escape every warehouse field (settings.js); the session timeout card is built from constants.",
+    "exprs": [
+      "warehousesGridHtml",
+      "whOptionsHTML",
+      "Omnia.settings.renderSettingsAutomationsCard()",
+      "Omnia.settings.renderSettingsSessionTimeoutCard()"
+    ]
+  },
+  {
+    "file": "views/settings.js",
+    "reason": "Session 4i: card() and links() wrap constant element ids and section HTML from the settings modules (templates this check covers); l.id is an id of the constant MODULE_LINKS table of settings_catalog.js.",
+    "exprs": [
+      "id",
+      "html",
+      "l.id"
+    ]
+  },
+  {
+    "file": "views/settings_nav.js",
+    "reason": "Session 4i: icons are constant emoji of the GROUPS table (settings_catalog.js); groups/body are the section HTML of the settings modules; sideHtml(), homeHtml() and the tiles are this module's templates where texts go through esc(); mark() escapes every piece of the text around <mark>; i is a loop index.",
+    "exprs": [
+      "catalog().group(id).icon",
+      "groups",
+      "catalog().groupIds().map(tileHtml).join('')",
+      "body",
+      "sideHtml()",
+      "homeHtml()",
+      "i",
+      "mark(e.name, q)"
+    ]
+  },
+  {
+    "file": "views/settings_sites.js",
+    "reason": "Session 4i: args() is esc(JSON.stringify(...)); manage, cards, chip(), listHtml() and addForm() are this module's templates where site and department names go through esc().",
+    "exprs": [
+      "args(['edit', wh])",
+      "args(['delete', wh])",
+      "args([String(wh.city ?? '')])",
+      "manage",
+      "cards",
+      "args([d.name])",
+      "remove",
+      "args([siteId, '$event'])",
+      "items.map(chip).join('')",
+      "listHtml(mine, 'config.dept.none')",
+      "addForm(site.id)",
+      "listHtml(free, 'config.dept.none')",
+      "addForm(null)"
+    ]
+  },
+  {
+    "file": "views/settings_status.js",
+    "reason": "Session 4i: ICON is a constant table of marks.",
+    "exprs": [
+      "ICON[l.kind]"
+    ]
+  },
+  {
+    "file": "views/settings_system.js",
+    "reason": "Session 4i: the language options come from the constant LANGUAGES table; known is one of the constant FORMATS.",
+    "exprs": [
+      "code",
+      "options",
+      "known"
+    ]
+  },
+  {
+    "file": "views/fleet_scanner.js",
+    "reason": "Session 4i: renderScanSchedulePanel() (fleet_scanner_modals.js) is a template this check covers; dates and texts go through escapeHTML/t().",
+    "exprs": [
+      "Omnia.fleet.renderScanSchedulePanel(config, isScanAdmin)"
+    ]
+  },
+  {
+    "file": "views/fleet_scanner_modals.js",
+    "reason": "Session 4i: buildScanIntervalOptionsHtml() builds <option>s from numbers (Number()) and t() labels.",
+    "exprs": [
+      "Omnia.fleet.buildScanIntervalOptionsHtml(cfg.interval_minutes)"
+    ]
+  },
+  {
+    "file": "views/endpoint_view.js",
+    "reason": "Session 4m: args([id]) is esc(JSON.stringify(...)) of a fixed number or tab id; buttons, tabs, numbersHtml(), tabsHtml() and panels are this module's templates over fixed tables (TABS, NUMBERS) with every text through esc(); body is one of the fixed panel templates of pageHtml() (slot divs and esc()'d texts).",
+    "exprs": [
+      "args([id])",
+      "buttons",
+      "tabs",
+      "body",
+      "numbersHtml()",
+      "tabsHtml()",
+      "panels"
+    ]
+  },
+  {
+    "file": "views/places_assign.js",
+    "reason": "selectHtml() and the rows are built here with esc() for every device name, IP, type, department, room and place; options come from places_edit.js roomOptions(), which escapes them; list is one of those templates; the drag attributes are JSON.stringify'd and esc()'d.",
+    "exprs": [
+      "extraOption",
+      "list",
+      "options",
+      "selectHtml(d, 0, 'places.assign.choose_room')",
+      "state.devices.map(unplacedRow).join('')"
+    ]
+  },
+  {
+    "file": "views/places_edit.js",
+    "reason": "forms and menus built here with esc() for every name, label, department and place value; handler is one of this module's constant function names; options, extra, label and body are markup built here with esc(); datalist() escapes every option; nameField and actionsRow are templates this check covers.",
+    "exprs": [
+      "actionsRow()",
+      "actionsRow(another)",
+      "body",
+      "btn('startRoom', `+ ${esc(t('places.action.add_room'))}`)",
+      "btn('startSiteEdit', esc(t('places.action.edit_place')))",
+      "btn('removeSite', esc(t('places.action.delete_place')))",
+      "order",
+      "datalist('places-f-labels', labelsOf(form.siteId))",
+      "datalist('places-f-locations', state.locations)",
+      "extra",
+      "extraButton",
+      "handler",
+      "item('removeRoom', t('places.menu.delete'))",
+      "item('startRoomEdit', t('places.menu.edit'))",
+      "item('startRoomMove', t('places.menu.move'))",
+      "item('stepRoom', t('places.menu.down'), [1])",
+      "item('stepRoom', t('places.menu.up'), [-1])",
+      "moveChoice",
+      "nameField(form)",
+      "options"
+    ]
+  },
+  {
+    "file": "views/places_home.js",
+    "reason": "room cards are built here with esc() for every name and device name; known is one of the constant status names; menu, form and banner parts are the markup of places_edit.js / places_assign.js, which escape every value.",
+    "exprs": [
+      "add",
+      "assign",
+      "edit.roomForm(room)",
+      "edit.roomMenu(room)",
+      "known",
+      "rooms.map(r => roomCard(site, r)).join('')"
+    ]
+  },
+  {
+    "file": "views/places_view.js",
+    "reason": "helpers that return HTML built here with esc() for every name, label, department, subnet and device value; ids go through num()/Number(); status, cls and known come from the constant status maps; move, drag and dropAttrs are the markup of places_assign.js, menu, form and tools that of places_edit.js, which escape every value themselves; the page parts (actionsHtml, filtersHtml, bodyHtml, cardBody, statusBadge) are templates this check covers.",
+    "exprs": [
+      "actionsHtml()",
+      "bodyHtml()",
+      "btn('all', t('places.filter.all'))",
+      "btn('attention', t('places.filter.attention', { n: attentionCount }))",
+      "cardBody(site, rooms)",
+      "cls",
+      "devicesHtml(site, room)",
+      "drag",
+      "dropAttrs",
+      "filtersHtml()",
+      "form",
+      "g.rooms.map(r => roomHtml(site, r)).join('')",
+      "key",
+      "known",
+      "menu",
+      "move",
+      "num(site.id)",
+      "shown.map(d => deviceRow(site, room, d)).join('')",
+      "statusBadge(room)",
+      "statusBadge(site)"
+    ]
+  },
+  {
+    "file": "views/structure_kit_wizard.js",
+    "reason": "badge() returns constant markup with a t() label; planList() is a template whose every server name goes through esc(); content is one step's template.",
+    "exprs": [
+      "badge(plan.site && plan.site.exists)",
+      "badge(r.exists)",
+      "content",
+      "planList(p)"
+    ]
+  }
+]

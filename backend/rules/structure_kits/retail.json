@@ -1,0 +1,71 @@
+{
+ "id": "retail",
+ "title": {
+  "it": "Negozio",
+  "de": "Einzelhandel",
+  "en": "Retail store",
+  "fr": "Commerce de détail",
+  "es": "Tienda"
+ },
+ "buildings": [
+  {
+   "name": {
+    "it": "Negozio",
+    "de": "Filiale",
+    "en": "Store",
+    "fr": "Magasin",
+    "es": "Tienda"
+   },
+   "floors": [
+    {
+     "name": {
+      "it": "Piano terra",
+      "de": "Erdgeschoss",
+      "en": "Ground floor",
+      "fr": "Rez-de-chaussée",
+      "es": "Planta baja"
+     },
+     "level": 0,
+     "zones": [
+      {
+       "name": {
+        "it": "Area vendita",
+        "de": "Verkaufsfläche",
+        "en": "Sales floor",
+        "fr": "Surface de vente",
+        "es": "Sala de ventas"
+       }
+      },
+      {
+       "name": {
+        "it": "Casse",
+        "de": "Kassen",
+        "en": "Checkouts",
+        "fr": "Caisses",
+        "es": "Cajas"
+       }
+      },
+      {
+       "name": {
+        "it": "Retrobottega",
+        "de": "Lagerraum",
+        "en": "Stockroom",
+        "fr": "Réserve",
+        "es": "Trastienda"
+       }
+      },
+      {
+       "name": {
+        "it": "Back office",
+        "de": "Backoffice",
+        "en": "Back office",
+        "fr": "Back-office",
+        "es": "Oficina interna"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

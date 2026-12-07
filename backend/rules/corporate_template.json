@@ -1,0 +1,1272 @@
+{
+ "version": 1,
+ "sets": [
+  "office_building",
+  "small_office",
+  "campus"
+ ],
+ "areas": [
+  {
+   "key": "reception",
+   "names": {
+    "it": "Accoglienza e aree comuni",
+    "de": "Empfang und Gemeinschaftsflächen",
+    "en": "Reception and common areas",
+    "fr": "Accueil et espaces communs",
+    "es": "Recepción y zonas comunes"
+   },
+   "departments": [
+    {
+     "key": "front_desk",
+     "names": {
+      "it": "Reception",
+      "de": "Empfang",
+      "en": "Reception",
+      "fr": "Accueil",
+      "es": "Recepción"
+     },
+     "sets": [
+      "office_building",
+      "small_office",
+      "campus"
+     ],
+     "rooms": [
+      {
+       "key": "desk",
+       "names": {
+        "it": "Banco reception",
+        "de": "Empfangstheke",
+        "en": "Front desk",
+        "fr": "Banque d'accueil",
+        "es": "Mostrador de recepción"
+       }
+      },
+      {
+       "key": "waiting_area",
+       "names": {
+        "it": "Sala d'attesa",
+        "de": "Wartebereich",
+        "en": "Waiting area",
+        "fr": "Espace d'attente",
+        "es": "Sala de espera"
+       }
+      }
+     ]
+    },
+    {
+     "key": "canteen",
+     "names": {
+      "it": "Mensa aziendale",
+      "de": "Kantine",
+      "en": "Canteen",
+      "fr": "Restaurant d'entreprise",
+      "es": "Comedor"
+     },
+     "sets": [
+      "office_building",
+      "campus"
+     ],
+     "rooms": [
+      {
+       "key": "kitchen",
+       "names": {
+        "it": "Cucina",
+        "de": "Küche",
+        "en": "Kitchen",
+        "fr": "Cuisine",
+        "es": "Cocina"
+       }
+      },
+      {
+       "key": "dining_hall",
+       "names": {
+        "it": "Sala mensa",
+        "de": "Speisesaal",
+        "en": "Dining hall",
+        "fr": "Salle de restauration",
+        "es": "Sala comedor"
+       }
+      }
+     ]
+    },
+    {
+     "key": "break_areas",
+     "names": {
+      "it": "Aree ristoro",
+      "de": "Pausenräume und Teeküchen",
+      "en": "Break areas",
+      "fr": "Espaces détente",
+      "es": "Zonas de descanso"
+     },
+     "sets": [
+      "office_building",
+      "small_office",
+      "campus"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "mail_room",
+     "names": {
+      "it": "Ufficio posta",
+      "de": "Poststelle",
+      "en": "Post room",
+      "fr": "Service courrier",
+      "es": "Correspondencia y paquetería"
+     },
+     "sets": [
+      "office_building",
+      "campus"
+     ],
+     "rooms": []
+    }
+   ]
+  },
+  {
+   "key": "workspaces",
+   "names": {
+    "it": "Piani uffici",
+    "de": "Büroetagen",
+    "en": "Office floors",
+    "fr": "Plateaux de bureaux",
+    "es": "Plantas de oficinas"
+   },
+   "departments": [
+    {
+     "key": "open_space",
+     "names": {
+      "it": "Open space",
+      "de": "Großraumbüro",
+      "en": "Open-plan offices",
+      "fr": "Open space",
+      "es": "Oficina abierta (open space)"
+     },
+     "sets": [
+      "office_building",
+      "small_office",
+      "campus"
+     ],
+     "rooms": [
+      {
+       "key": "ground_floor",
+       "names": {
+        "it": "Piano terra",
+        "de": "Erdgeschoss",
+        "en": "Ground floor",
+        "fr": "Rez-de-chaussée",
+        "es": "Planta baja"
+       }
+      },
+      {
+       "key": "first_floor",
+       "names": {
+        "it": "Primo piano",
+        "de": "1. Obergeschoss",
+        "en": "First floor",
+        "fr": "1er étage",
+        "es": "Planta primera"
+       }
+      },
+      {
+       "key": "second_floor",
+       "names": {
+        "it": "Secondo piano",
+        "de": "2. Obergeschoss",
+        "en": "Second floor",
+        "fr": "2e étage",
+        "es": "Planta segunda"
+       }
+      }
+     ]
+    },
+    {
+     "key": "management",
+     "names": {
+      "it": "Direzione",
+      "de": "Geschäftsführung",
+      "en": "Management offices",
+      "fr": "Direction",
+      "es": "Dirección"
+     },
+     "sets": [
+      "office_building",
+      "small_office",
+      "campus"
+     ],
+     "rooms": [
+      {
+       "key": "executive_office",
+       "names": {
+        "it": "Ufficio direzione",
+        "de": "Büro der Geschäftsführung",
+        "en": "Executive office",
+        "fr": "Bureau de direction",
+        "es": "Despacho de dirección"
+       }
+      },
+      {
+       "key": "secretariat",
+       "names": {
+        "it": "Segreteria",
+        "de": "Sekretariat",
+        "en": "Executive assistants",
+        "fr": "Secrétariat",
+        "es": "Secretaría"
+       }
+      }
+     ]
+    },
+    {
+     "key": "corporate_administration",
+     "names": {
+      "it": "Amministrazione e contabilità",
+      "de": "Verwaltung und Buchhaltung",
+      "en": "Administration and accounts",
+      "fr": "Administration et comptabilité",
+      "es": "Administración y contabilidad"
+     },
+     "sets": [
+      "office_building",
+      "small_office",
+      "campus"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "human_resources",
+     "names": {
+      "it": "Risorse umane",
+      "de": "Personalabteilung",
+      "en": "Human resources",
+      "fr": "Ressources humaines",
+      "es": "Recursos humanos"
+     },
+     "sets": [
+      "office_building",
+      "campus"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "sales",
+     "names": {
+      "it": "Ufficio commerciale",
+      "de": "Vertrieb",
+      "en": "Sales",
+      "fr": "Service commercial",
+      "es": "Departamento comercial"
+     },
+     "sets": [
+      "office_building",
+      "campus"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "it_department",
+     "names": {
+      "it": "Sistemi informativi (ufficio IT)",
+      "de": "IT-Abteilung",
+      "en": "IT department",
+      "fr": "Service informatique (DSI)",
+      "es": "Departamento de informática"
+     },
+     "sets": [
+      "office_building",
+      "campus"
+     ],
+     "rooms": []
+    }
+   ]
+  },
+  {
+   "key": "meeting",
+   "names": {
+    "it": "Sale riunioni e conferenze",
+    "de": "Besprechungs- und Konferenzräume",
+    "en": "Meeting and conference rooms",
+    "fr": "Salles de réunion et de conférence",
+    "es": "Salas de reuniones y conferencias"
+   },
+   "departments": [
+    {
+     "key": "meeting_rooms",
+     "names": {
+      "it": "Sale riunioni",
+      "de": "Besprechungsräume",
+      "en": "Meeting rooms",
+      "fr": "Salles de réunion",
+      "es": "Salas de reuniones"
+     },
+     "sets": [
+      "office_building",
+      "small_office",
+      "campus"
+     ],
+     "rooms": [
+      {
+       "key": "meeting_room_1",
+       "names": {
+        "it": "Sala riunioni 1",
+        "de": "Besprechungsraum 1",
+        "en": "Meeting room 1",
+        "fr": "Salle de réunion 1",
+        "es": "Sala de reuniones 1"
+       }
+      },
+      {
+       "key": "meeting_room_2",
+       "names": {
+        "it": "Sala riunioni 2",
+        "de": "Besprechungsraum 2",
+        "en": "Meeting room 2",
+        "fr": "Salle de réunion 2",
+        "es": "Sala de reuniones 2"
+       }
+      },
+      {
+       "key": "meeting_room_3",
+       "names": {
+        "it": "Sala riunioni 3",
+        "de": "Besprechungsraum 3",
+        "en": "Meeting room 3",
+        "fr": "Salle de réunion 3",
+        "es": "Sala de reuniones 3"
+       }
+      }
+     ]
+    },
+    {
+     "key": "conference_room",
+     "names": {
+      "it": "Sala conferenze",
+      "de": "Konferenzsaal",
+      "en": "Conference room",
+      "fr": "Salle de conférence",
+      "es": "Sala de conferencias"
+     },
+     "sets": [
+      "office_building",
+      "campus"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "training_rooms",
+     "names": {
+      "it": "Aule di formazione",
+      "de": "Schulungsräume",
+      "en": "Training rooms",
+      "fr": "Salles de formation",
+      "es": "Aulas de formación"
+     },
+     "sets": [
+      "office_building",
+      "campus"
+     ],
+     "rooms": [
+      {
+       "key": "training_room_1",
+       "names": {
+        "it": "Aula formazione 1",
+        "de": "Schulungsraum 1",
+        "en": "Training room 1",
+        "fr": "Salle de formation 1",
+        "es": "Aula de formación 1"
+       }
+      },
+      {
+       "key": "training_room_2",
+       "names": {
+        "it": "Aula formazione 2",
+        "de": "Schulungsraum 2",
+        "en": "Training room 2",
+        "fr": "Salle de formation 2",
+        "es": "Aula de formación 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "auditorium",
+     "names": {
+      "it": "Auditorium / Aula magna",
+      "de": "Auditorium / Aula",
+      "en": "Auditorium",
+      "fr": "Amphithéâtre",
+      "es": "Auditorio / Salón de actos"
+     },
+     "sets": [
+      "campus"
+     ],
+     "rooms": []
+    }
+   ]
+  },
+  {
+   "key": "it_infrastructure",
+   "names": {
+    "it": "Locali tecnici e informatici",
+    "de": "IT- und Technikräume",
+    "en": "IT and plant rooms",
+    "fr": "Locaux techniques et informatiques",
+    "es": "Salas técnicas e informática"
+   },
+   "departments": [
+    {
+     "key": "corporate_server_room",
+     "names": {
+      "it": "Sala server (CED)",
+      "de": "Serverraum",
+      "en": "Server room",
+      "fr": "Salle serveurs",
+      "es": "Sala de servidores (CPD)"
+     },
+     "sets": [
+      "office_building",
+      "small_office",
+      "campus"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "network_closets",
+     "names": {
+      "it": "Locali rack di piano",
+      "de": "Etagenverteiler",
+      "en": "Floor comms rooms",
+      "fr": "Locaux techniques d'étage",
+      "es": "Cuartos de comunicaciones"
+     },
+     "sets": [
+      "office_building",
+      "campus"
+     ],
+     "rooms": [
+      {
+       "key": "closet_ground_floor",
+       "names": {
+        "it": "Rack piano terra",
+        "de": "Etagenverteiler EG",
+        "en": "Comms room ground floor",
+        "fr": "Local technique RDC",
+        "es": "Rack planta baja"
+       }
+      },
+      {
+       "key": "closet_first_floor",
+       "names": {
+        "it": "Rack primo piano",
+        "de": "Etagenverteiler 1. OG",
+        "en": "Comms room first floor",
+        "fr": "Local technique 1er étage",
+        "es": "Rack planta primera"
+       }
+      },
+      {
+       "key": "closet_second_floor",
+       "names": {
+        "it": "Rack secondo piano",
+        "de": "Etagenverteiler 2. OG",
+        "en": "Comms room second floor",
+        "fr": "Local technique 2e étage",
+        "es": "Rack planta segunda"
+       }
+      }
+     ]
+    },
+    {
+     "key": "print_room",
+     "names": {
+      "it": "Centro stampa",
+      "de": "Kopierraum",
+      "en": "Print room",
+      "fr": "Local reprographie",
+      "es": "Sala de reprografía"
+     },
+     "sets": [
+      "office_building",
+      "small_office",
+      "campus"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "building_services",
+     "names": {
+      "it": "Impianti tecnici dell'edificio",
+      "de": "Haustechnik",
+      "en": "Building services (plant room)",
+      "fr": "Technique du bâtiment",
+      "es": "Instalaciones del edificio"
+     },
+     "sets": [
+      "office_building",
+      "campus"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "archive",
+     "names": {
+      "it": "Archivio",
+      "de": "Archiv",
+      "en": "Archive",
+      "fr": "Archives",
+      "es": "Archivo"
+     },
+     "sets": [
+      "office_building",
+      "campus"
+     ],
+     "rooms": []
+    }
+   ]
+  },
+  {
+   "key": "education",
+   "names": {
+    "it": "Didattica e ricerca",
+    "de": "Lehre und Forschung",
+    "en": "Teaching and research",
+    "fr": "Enseignement et recherche",
+    "es": "Docencia e investigación"
+   },
+   "departments": [
+    {
+     "key": "classrooms",
+     "names": {
+      "it": "Aule",
+      "de": "Seminar- und Unterrichtsräume",
+      "en": "Classrooms",
+      "fr": "Salles de cours",
+      "es": "Aulas"
+     },
+     "sets": [
+      "campus"
+     ],
+     "rooms": [
+      {
+       "key": "classroom_1",
+       "names": {
+        "it": "Aula 1",
+        "de": "Seminarraum 1",
+        "en": "Classroom 1",
+        "fr": "Salle de cours 1",
+        "es": "Aula 1"
+       }
+      },
+      {
+       "key": "classroom_2",
+       "names": {
+        "it": "Aula 2",
+        "de": "Seminarraum 2",
+        "en": "Classroom 2",
+        "fr": "Salle de cours 2",
+        "es": "Aula 2"
+       }
+      },
+      {
+       "key": "classroom_3",
+       "names": {
+        "it": "Aula 3",
+        "de": "Seminarraum 3",
+        "en": "Classroom 3",
+        "fr": "Salle de cours 3",
+        "es": "Aula 3"
+       }
+      }
+     ]
+    },
+    {
+     "key": "computer_labs",
+     "names": {
+      "it": "Laboratori informatici",
+      "de": "Computerräume (PC-Pools)",
+      "en": "Computer labs",
+      "fr": "Salles informatiques",
+      "es": "Aulas de informática"
+     },
+     "sets": [
+      "campus"
+     ],
+     "rooms": [
+      {
+       "key": "computer_lab_1",
+       "names": {
+        "it": "Laboratorio informatico 1",
+        "de": "PC-Pool 1",
+        "en": "Computer lab 1",
+        "fr": "Salle informatique 1",
+        "es": "Aula de informática 1"
+       }
+      },
+      {
+       "key": "computer_lab_2",
+       "names": {
+        "it": "Laboratorio informatico 2",
+        "de": "PC-Pool 2",
+        "en": "Computer lab 2",
+        "fr": "Salle informatique 2",
+        "es": "Aula de informática 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "laboratories",
+     "names": {
+      "it": "Laboratori",
+      "de": "Labore",
+      "en": "Laboratories",
+      "fr": "Laboratoires",
+      "es": "Laboratorios"
+     },
+     "sets": [
+      "campus"
+     ],
+     "rooms": [
+      {
+       "key": "laboratory_1",
+       "names": {
+        "it": "Laboratorio 1",
+        "de": "Labor 1",
+        "en": "Laboratory 1",
+        "fr": "Laboratoire 1",
+        "es": "Laboratorio 1"
+       }
+      },
+      {
+       "key": "laboratory_2",
+       "names": {
+        "it": "Laboratorio 2",
+        "de": "Labor 2",
+        "en": "Laboratory 2",
+        "fr": "Laboratoire 2",
+        "es": "Laboratorio 2"
+       }
+      }
+     ]
+    },
+    {
+     "key": "library",
+     "names": {
+      "it": "Biblioteca",
+      "de": "Bibliothek",
+      "en": "Library",
+      "fr": "Bibliothèque",
+      "es": "Biblioteca"
+     },
+     "sets": [
+      "campus"
+     ],
+     "rooms": [
+      {
+       "key": "reading_room",
+       "names": {
+        "it": "Sala lettura",
+        "de": "Lesesaal",
+        "en": "Reading room",
+        "fr": "Salle de lecture",
+        "es": "Sala de lectura"
+       }
+      }
+     ]
+    },
+    {
+     "key": "student_services",
+     "names": {
+      "it": "Segreteria studenti",
+      "de": "Studierendensekretariat",
+      "en": "Student services office",
+      "fr": "Service de la scolarité",
+      "es": "Secretaría de alumnos"
+     },
+     "sets": [
+      "campus"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "faculty_offices",
+     "names": {
+      "it": "Studi dei docenti",
+      "de": "Dozentenbüros",
+      "en": "Academic staff offices",
+      "fr": "Bureaux des enseignants",
+      "es": "Despachos de profesores"
+     },
+     "sets": [
+      "campus"
+     ],
+     "rooms": []
+    }
+   ]
+  },
+  {
+   "key": "access_parking",
+   "names": {
+    "it": "Accessi e parcheggi",
+    "de": "Zutritt und Parken",
+    "en": "Access control and parking",
+    "fr": "Contrôle d'accès et stationnement",
+    "es": "Accesos y aparcamiento"
+   },
+   "departments": [
+    {
+     "key": "entrances",
+     "names": {
+      "it": "Ingressi e tornelli",
+      "de": "Eingänge und Zutrittskontrolle",
+      "en": "Entrances and turnstiles",
+      "fr": "Entrées et contrôle d'accès",
+      "es": "Entradas y tornos"
+     },
+     "sets": [
+      "office_building",
+      "campus"
+     ],
+     "rooms": [
+      {
+       "key": "main_entrance",
+       "names": {
+        "it": "Ingresso principale",
+        "de": "Haupteingang",
+        "en": "Main entrance",
+        "fr": "Entrée principale",
+        "es": "Entrada principal"
+       }
+      },
+      {
+       "key": "staff_entrance",
+       "names": {
+        "it": "Ingresso dipendenti",
+        "de": "Personaleingang",
+        "en": "Staff entrance",
+        "fr": "Entrée du personnel",
+        "es": "Entrada de personal"
+       }
+      }
+     ]
+    },
+    {
+     "key": "parking",
+     "names": {
+      "it": "Parcheggio",
+      "de": "Parkhaus / Parkplatz",
+      "en": "Car park",
+      "fr": "Parking",
+      "es": "Aparcamiento"
+     },
+     "sets": [
+      "office_building",
+      "campus"
+     ],
+     "rooms": []
+    },
+    {
+     "key": "security_office",
+     "names": {
+      "it": "Vigilanza",
+      "de": "Sicherheitszentrale",
+      "en": "Security office",
+      "fr": "Poste de sécurité (PC sécurité)",
+      "es": "Centro de control de seguridad"
+     },
+     "sets": [
+      "office_building",
+      "campus"
+     ],
+     "rooms": []
+    }
+   ]
+  }
+ ],
+ "equipment": [
+  {
+   "key": "desktop_pc",
+   "names": {
+    "it": "PC desktop",
+    "de": "Desktop-PC",
+    "en": "Desktop PC",
+    "fr": "Ordinateur de bureau",
+    "es": "Ordenador de sobremesa"
+   },
+   "areas": [
+    "reception",
+    "workspaces",
+    "education"
+   ],
+   "networked": true
+  },
+  {
+   "key": "laptop",
+   "names": {
+    "it": "Portatile (notebook)",
+    "de": "Notebook",
+    "en": "Laptop",
+    "fr": "Ordinateur portable",
+    "es": "Portátil"
+   },
+   "areas": [
+    "workspaces",
+    "education",
+    "meeting"
+   ],
+   "networked": true
+  },
+  {
+   "key": "thin_client",
+   "names": {
+    "it": "Thin client",
+    "de": "Thin Client",
+    "en": "Thin client",
+    "fr": "Client léger",
+    "es": "Cliente ligero"
+   },
+   "areas": [
+    "workspaces",
+    "education"
+   ],
+   "networked": true
+  },
+  {
+   "key": "tablet",
+   "names": {
+    "it": "Tablet",
+    "de": "Tablet",
+    "en": "Tablet",
+    "fr": "Tablette",
+    "es": "Tableta"
+   },
+   "areas": [
+    "workspaces",
+    "education",
+    "meeting"
+   ],
+   "networked": true
+  },
+  {
+   "key": "multifunction_printer",
+   "names": {
+    "it": "Stampante multifunzione",
+    "de": "Multifunktionsdrucker (MFP)",
+    "en": "Multifunction printer (MFP)",
+    "fr": "Imprimante multifonction",
+    "es": "Impresora multifunción"
+   },
+   "areas": [
+    "workspaces",
+    "it_infrastructure",
+    "education"
+   ],
+   "networked": true
+  },
+  {
+   "key": "network_printer",
+   "names": {
+    "it": "Stampante di rete",
+    "de": "Netzwerkdrucker",
+    "en": "Network printer",
+    "fr": "Imprimante réseau",
+    "es": "Impresora de red"
+   },
+   "areas": [
+    "reception",
+    "workspaces",
+    "it_infrastructure",
+    "education"
+   ],
+   "networked": true
+  },
+  {
+   "key": "voip_phone",
+   "names": {
+    "it": "Telefono VoIP",
+    "de": "IP-Telefon",
+    "en": "VoIP phone",
+    "fr": "Téléphone IP",
+    "es": "Teléfono IP"
+   },
+   "areas": [
+    "reception",
+    "workspaces",
+    "meeting",
+    "education",
+    "access_parking"
+   ],
+   "networked": true
+  },
+  {
+   "key": "dect_base",
+   "names": {
+    "it": "Base DECT IP",
+    "de": "DECT-Basisstation",
+    "en": "DECT base station",
+    "fr": "Borne DECT",
+    "es": "Base DECT"
+   },
+   "areas": [
+    "workspaces",
+    "it_infrastructure"
+   ],
+   "networked": true
+  },
+  {
+   "key": "ip_pbx",
+   "names": {
+    "it": "Centralino telefonico (IP-PBX)",
+    "de": "Telefonanlage (IP-PBX)",
+    "en": "Telephone system (IP PBX)",
+    "fr": "Standard téléphonique (IPBX)",
+    "es": "Centralita telefónica (IP-PBX)"
+   },
+   "areas": [
+    "it_infrastructure"
+   ],
+   "networked": true
+  },
+  {
+   "key": "conference_system",
+   "names": {
+    "it": "Sistema di videoconferenza",
+    "de": "Videokonferenzsystem",
+    "en": "Video conferencing system",
+    "fr": "Système de visioconférence",
+    "es": "Sistema de videoconferencia"
+   },
+   "areas": [
+    "meeting",
+    "education"
+   ],
+   "networked": true
+  },
+  {
+   "key": "room_booking_panel",
+   "names": {
+    "it": "Pannello di prenotazione sala",
+    "de": "Raumbuchungsdisplay",
+    "en": "Room booking panel",
+    "fr": "Écran de réservation de salle",
+    "es": "Panel de reserva de sala"
+   },
+   "areas": [
+    "meeting",
+    "education"
+   ],
+   "networked": true
+  },
+  {
+   "key": "projector_display",
+   "names": {
+    "it": "Proiettore / display",
+    "de": "Beamer / Display",
+    "en": "Projector / display",
+    "fr": "Vidéoprojecteur / écran",
+    "es": "Proyector / pantalla"
+   },
+   "areas": [
+    "meeting",
+    "education"
+   ],
+   "networked": true
+  },
+  {
+   "key": "interactive_whiteboard",
+   "names": {
+    "it": "Lavagna interattiva (LIM)",
+    "de": "Interaktives Whiteboard",
+    "en": "Interactive whiteboard",
+    "fr": "Tableau blanc interactif (TBI)",
+    "es": "Pizarra digital interactiva (PDI)"
+   },
+   "areas": [
+    "meeting",
+    "education"
+   ],
+   "networked": true
+  },
+  {
+   "key": "av_controller",
+   "names": {
+    "it": "Controller audio/video di sala",
+    "de": "Mediensteuerung",
+    "en": "AV control system",
+    "fr": "Système de pilotage audiovisuel",
+    "es": "Controlador audiovisual de sala"
+   },
+   "areas": [
+    "meeting",
+    "education"
+   ],
+   "networked": true
+  },
+  {
+   "key": "digital_signage",
+   "names": {
+    "it": "Monitor informativo (digital signage)",
+    "de": "Digital-Signage-Display",
+    "en": "Digital signage display",
+    "fr": "Affichage dynamique",
+    "es": "Cartelería digital"
+   },
+   "areas": [
+    "reception",
+    "education"
+   ],
+   "networked": true
+  },
+  {
+   "key": "access_point",
+   "names": {
+    "it": "Access point Wi-Fi",
+    "de": "WLAN-Access-Point",
+    "en": "Wi-Fi access point",
+    "fr": "Borne Wi-Fi",
+    "es": "Punto de acceso Wi-Fi"
+   },
+   "areas": [
+    "reception",
+    "workspaces",
+    "meeting",
+    "it_infrastructure",
+    "education",
+    "access_parking"
+   ],
+   "networked": true
+  },
+  {
+   "key": "switch",
+   "names": {
+    "it": "Switch di rete",
+    "de": "Switch",
+    "en": "Network switch",
+    "fr": "Switch (commutateur)",
+    "es": "Switch (conmutador)"
+   },
+   "areas": [
+    "it_infrastructure"
+   ],
+   "networked": true
+  },
+  {
+   "key": "router",
+   "names": {
+    "it": "Router",
+    "de": "Router",
+    "en": "Router",
+    "fr": "Routeur",
+    "es": "Router"
+   },
+   "areas": [
+    "it_infrastructure"
+   ],
+   "networked": true
+  },
+  {
+   "key": "firewall",
+   "names": {
+    "it": "Firewall",
+    "de": "Firewall",
+    "en": "Firewall",
+    "fr": "Pare-feu",
+    "es": "Cortafuegos (firewall)"
+   },
+   "areas": [
+    "it_infrastructure"
+   ],
+   "networked": true
+  },
+  {
+   "key": "server",
+   "names": {
+    "it": "Server",
+    "de": "Server",
+    "en": "Server",
+    "fr": "Serveur",
+    "es": "Servidor"
+   },
+   "areas": [
+    "it_infrastructure"
+   ],
+   "networked": true
+  },
+  {
+   "key": "nas",
+   "names": {
+    "it": "NAS (archiviazione di rete)",
+    "de": "NAS (Netzwerkspeicher)",
+    "en": "NAS (network storage)",
+    "fr": "NAS (serveur de stockage)",
+    "es": "NAS (almacenamiento en red)"
+   },
+   "areas": [
+    "it_infrastructure",
+    "workspaces"
+   ],
+   "networked": true
+  },
+  {
+   "key": "ups",
+   "names": {
+    "it": "UPS (gruppo di continuità)",
+    "de": "USV-Anlage",
+    "en": "UPS",
+    "fr": "Onduleur",
+    "es": "SAI (sistema de alimentación ininterrumpida)"
+   },
+   "areas": [
+    "it_infrastructure"
+   ],
+   "networked": true
+  },
+  {
+   "key": "badge_reader",
+   "names": {
+    "it": "Lettore di badge",
+    "de": "Ausweisleser",
+    "en": "Badge reader",
+    "fr": "Lecteur de badge",
+    "es": "Lector de tarjetas"
+   },
+   "areas": [
+    "access_parking",
+    "reception",
+    "it_infrastructure"
+   ],
+   "networked": true
+  },
+  {
+   "key": "access_controller",
+   "names": {
+    "it": "Centrale di controllo accessi",
+    "de": "Zutrittskontrollzentrale",
+    "en": "Door access controller",
+    "fr": "Centrale de contrôle d'accès",
+    "es": "Controladora de accesos"
+   },
+   "areas": [
+    "access_parking",
+    "it_infrastructure"
+   ],
+   "networked": true
+  },
+  {
+   "key": "time_clock",
+   "names": {
+    "it": "Rilevatore presenze (timbratore)",
+    "de": "Zeiterfassungsterminal",
+    "en": "Time clock terminal",
+    "fr": "Pointeuse (badgeuse)",
+    "es": "Terminal de fichaje"
+   },
+   "areas": [
+    "reception",
+    "access_parking"
+   ],
+   "networked": true
+  },
+  {
+   "key": "door_intercom",
+   "names": {
+    "it": "Videocitofono IP",
+    "de": "IP-Türsprechanlage",
+    "en": "IP door intercom",
+    "fr": "Portier vidéo IP",
+    "es": "Videoportero IP"
+   },
+   "areas": [
+    "access_parking",
+    "reception"
+   ],
+   "networked": true
+  },
+  {
+   "key": "ip_camera",
+   "names": {
+    "it": "Telecamera IP",
+    "de": "IP-Kamera",
+    "en": "IP camera",
+    "fr": "Caméra IP",
+    "es": "Cámara IP"
+   },
+   "areas": [
+    "access_parking",
+    "reception",
+    "it_infrastructure"
+   ],
+   "networked": true
+  },
+  {
+   "key": "nvr",
+   "names": {
+    "it": "Videoregistratore di rete (NVR)",
+    "de": "Netzwerk-Videorekorder (NVR)",
+    "en": "Network video recorder (NVR)",
+    "fr": "Enregistreur vidéo réseau (NVR)",
+    "es": "Grabador de vídeo en red (NVR)"
+   },
+   "areas": [
+    "it_infrastructure",
+    "access_parking"
+   ],
+   "networked": true
+  },
+  {
+   "key": "parking_barrier",
+   "names": {
+    "it": "Sbarra del parcheggio",
+    "de": "Schrankenanlage",
+    "en": "Car park barrier",
+    "fr": "Barrière de parking",
+    "es": "Barrera de aparcamiento"
+   },
+   "areas": [
+    "access_parking"
+   ],
+   "networked": true
+  },
+  {
+   "key": "ev_charger",
+   "names": {
+    "it": "Colonnina di ricarica (wallbox)",
+    "de": "Ladestation (Wallbox)",
+    "en": "EV charging point",
+    "fr": "Borne de recharge",
+    "es": "Punto de recarga (wallbox)"
+   },
+   "areas": [
+    "access_parking"
+   ],
+   "networked": true
+  },
+  {
+   "key": "payment_terminal",
+   "names": {
+    "it": "Terminale POS",
+    "de": "Kartenterminal",
+    "en": "Card payment terminal",
+    "fr": "Terminal de paiement (TPE)",
+    "es": "Datáfono (TPV)"
+   },
+   "areas": [
+    "reception"
+   ],
+   "networked": true
+  },
+  {
+   "key": "bms_controller",
+   "names": {
+    "it": "Controllore di supervisione impianti (BMS)",
+    "de": "Gebäudeleittechnik-Controller (GLT)",
+    "en": "Building management controller (BMS)",
+    "fr": "Automate de gestion technique du bâtiment (GTB)",
+    "es": "Controlador de gestión técnica del edificio (BMS)"
+   },
+   "areas": [
+    "it_infrastructure"
+   ],
+   "networked": true
+  }
+ ]
+}

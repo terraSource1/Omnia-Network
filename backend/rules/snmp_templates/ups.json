@@ -1,0 +1,49 @@
+{
+  "id": "ups",
+  "category": "ups",
+  "priority": 30,
+  "match": {
+    "probe_oids": [
+      "1.3.6.1.2.1.33.1.1"
+    ]
+  },
+  "metrics": [
+    {
+      "key": "ups.battery.status",
+      "oid": "1.3.6.1.2.1.33.1.2.1.0",
+      "kind": "gauge"
+    },
+    {
+      "key": "ups.battery.minutes_remaining",
+      "oid": "1.3.6.1.2.1.33.1.2.3.0",
+      "kind": "gauge"
+    },
+    {
+      "key": "ups.battery.charge_percent",
+      "oid": "1.3.6.1.2.1.33.1.2.4.0",
+      "kind": "gauge"
+    },
+    {
+      "key": "ups.battery.temperature_c",
+      "oid": "1.3.6.1.2.1.33.1.2.7.0",
+      "kind": "gauge"
+    },
+    {
+      "key": "ups.input.{i}.voltage",
+      "oid": "1.3.6.1.2.1.33.1.3.3.1.3",
+      "table": true,
+      "kind": "gauge"
+    },
+    {
+      "key": "ups.output.{i}.load_percent",
+      "oid": "1.3.6.1.2.1.33.1.4.4.1.5",
+      "table": true,
+      "kind": "gauge"
+    },
+    {
+      "key": "ups.output.source",
+      "oid": "1.3.6.1.2.1.33.1.4.1.0",
+      "kind": "gauge"
+    }
+  ]
+}

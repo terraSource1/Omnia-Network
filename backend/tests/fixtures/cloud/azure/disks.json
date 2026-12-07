@@ -1,0 +1,24 @@
+{
+ "value": [
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Compute/disks/web01-os",
+   "name": "web01-os",
+   "location": "westeurope",
+   "managedBy": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Compute/virtualMachines/web01",
+   "properties": {
+    "diskSizeGB": 30,
+    "encryption": {
+     "type": "EncryptionAtRestWithPlatformKey"
+    }
+   }
+  },
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Compute/disks/old-data",
+   "name": "old-data",
+   "location": "westeurope",
+   "properties": {
+    "diskSizeGB": 128
+   }
+  }
+ ]
+}

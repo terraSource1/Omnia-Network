@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Response><Errors><Error><Code>UnauthorizedOperation</Code><Message>You are not authorized to perform this operation. User: arn:aws:iam::123456789012:user/omnia-audit is not authorized to perform: ec2:DescribeVolumes</Message></Error></Errors><RequestID>8f7c1d2e-0000-4000-8000-000000000002</RequestID></Response>

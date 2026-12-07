@@ -1,0 +1,103 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Server area (js/views/server_monitor*.js): panels added in session 20d. */
+
+/* the actions act on the Omnia server itself: hidden while a remote server is shown */
+.server-remote-node .server-local-only {
+    display: none !important;
+}
+
+.server-remote-note {
+    margin: 0 0 14px 0;
+    padding: 10px 14px;
+    border: 1px solid var(--ln-amber-300);
+    border-radius: 6px;
+    background: var(--bg-amber-50);
+    color: var(--fg-amber-800);
+    font-size: 0.82rem;
+}
+
+.server-panel {
+    background: var(--bg-card, var(--bg-white));
+    border: 1px solid var(--border-color, var(--ln-slate-200));
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.server-panel-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-primary, var(--fg-slate-900));
+    margin: 0 0 12px 0;
+}
+
+.server-inv-note {
+    font-size: 0.85rem;
+    color: var(--text-secondary, var(--fg-slate-500));
+    margin: 0 0 14px 0;
+}
+
+/* the security tab: the status of each recent threat (an open one in red, history in green) */
+.server-sec-status-head {
+    padding: 8px 10px;
+}
+
+.server-sec-status {
+    padding: 8px 10px;
+    font-weight: 700;
+}
+
+.server-sec-status.is-open {
+    color: var(--fg-red-600);
+}
+
+.server-sec-status.is-closed {
+    color: var(--fg-green-600);
+}
+
+.server-empty-cell {
+    padding: 14px;
+    text-align: center;
+    color: var(--fg-slate-500);
+}
+
+/* Computed styles as state classes (session 4n: no style="" under the CSP) */
+.srv-alarm-row { background: var(--bg-amber-50); border: 1px solid var(--ln-amber-300); border-radius: 6px; padding: 10px 16px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.srv-alarm-row.is-critical { background: var(--bg-red-50); border-color: var(--ln-red-400); }
+.srv-alarm-title { color: var(--fg-amber-800); font-size: 0.88rem; }
+.srv-alarm-msg { color: var(--fg-amber-800); font-size: 0.84rem; margin-left: 6px; }
+.srv-alarm-row.is-critical .srv-alarm-title, .srv-alarm-row.is-critical .srv-alarm-msg { color: var(--fg-red-800); }
+.srv-inline-value { font-size: 0.92rem; margin-left: 6px; }
+.srv-big-value { font-size: 1.25rem; font-weight: 800; margin-top: 4px; }
+.srv-meter-fill { height: 100%; transition: width 0.3s ease; background: var(--bg-slate-400); }
+.srv-meter-fill.is-info { background: var(--bg-blue-500); }
+.srv-meter-fill.is-ok { background: var(--bg-green-600); }
+.srv-meter-fill.is-warn { background: var(--bg-amber-500); }
+.srv-meter-fill.is-bad { background: var(--bg-red-500); }
+.srv-meter-text.is-info { color: var(--fg-blue-500); }
+.srv-meter-text.is-ok { color: var(--fg-green-600); }
+.srv-meter-text.is-warn { color: var(--fg-amber-600); }
+.srv-meter-text.is-bad { color: var(--fg-red-600); }
+.srv-meter-text.is-unknown { color: var(--fg-slate-400); }
+.srv-state-pill { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; background: var(--bg-red-100); color: var(--fg-red-800); }
+.srv-state-pill.is-up { background: var(--bg-green-100); color: var(--fg-green-800); }
+.srv-sev-pill { padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; background: var(--bg-slate-100); color: var(--fg-slate-700); }
+.srv-sev-pill.is-critical { background: var(--bg-red-100); color: var(--fg-red-800); }
+.srv-sev-pill.is-high { background: var(--bg-orange-100); color: var(--fg-orange-800); }
+.srv-sev-pill.is-medium { background: var(--bg-yellow-100); color: var(--fg-yellow-800); }
+.srv-row-closed { opacity: 0.7; }
+/* Gauges and the CPU chart (SVG): colours from theme tokens so they follow the dark theme */
+.srv-gauge-track { stroke: var(--ln-slate-200); }
+.srv-gauge-stop { stop-color: var(--fg-blue-500); }
+.srv-gauge-stop.is-ok { stop-color: var(--fg-emerald-500); }
+.srv-gauge-stop.is-warn { stop-color: var(--fg-amber-500); }
+.srv-gauge-stop.is-bad { stop-color: var(--fg-red-500); }
+.srv-gauge-pivot { fill: var(--fg-slate-800); }
+.srv-gauge-needle { stroke: var(--fg-slate-900); }
+.srv-gauge-value { fill: var(--fg-slate-900); }
+.srv-gauge-unit { fill: var(--fg-slate-500); }
+.srv-chart-grid { stroke: var(--ln-slate-200); }
+.srv-chart-axis { stroke: var(--ln-slate-300); }
+.srv-chart-label { fill: var(--fg-slate-400); }
+.srv-chart-area-stop { stop-color: var(--fg-blue-500); }
+.srv-chart-line { stroke: var(--fg-blue-600); }

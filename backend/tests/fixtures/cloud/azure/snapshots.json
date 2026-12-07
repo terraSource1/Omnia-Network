@@ -1,0 +1,28 @@
+{
+ "value": [
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Compute/snapshots/exported",
+   "name": "exported",
+   "location": "westeurope",
+   "properties": {
+    "diskState": "ActiveSAS",
+    "networkAccessPolicy": "AllowAll",
+    "encryption": {
+     "type": "EncryptionAtRestWithPlatformKey"
+    }
+   }
+  },
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Compute/snapshots/nightly",
+   "name": "nightly",
+   "location": "westeurope",
+   "properties": {
+    "diskState": "Unattached",
+    "networkAccessPolicy": "AllowAll",
+    "encryption": {
+     "type": "EncryptionAtRestWithCustomerKey"
+    }
+   }
+  }
+ ]
+}

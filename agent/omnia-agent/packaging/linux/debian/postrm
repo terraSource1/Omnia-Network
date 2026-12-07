@@ -1,0 +1,13 @@
+#!/bin/sh
+# Omnia agent package: `apt purge` also deletes the token, configuration, queue and log.
+# A plain `apt remove` keeps them (re-installing then needs no new enrolment).
+# Revoke the agent in Omnia > Endpoint as well: its token stops working at once.
+set -e
+
+if [ "$1" = "purge" ]; then
+    rm -rf /var/lib/omnia-agent /etc/omnia-agent
+fi
+
+#DEBHELPER#
+
+exit 0

@@ -1,0 +1,121 @@
+{
+ "id": "production_hall",
+ "title": {
+  "it": "Capannone di produzione",
+  "de": "Produktionshalle",
+  "en": "Production hall",
+  "fr": "Hall de production",
+  "es": "Nave de producción"
+ },
+ "buildings": [
+  {
+   "name": {
+    "it": "Capannone produzione",
+    "de": "Produktionshalle",
+    "en": "Production hall",
+    "fr": "Hall de production",
+    "es": "Nave de producción"
+   },
+   "floors": [
+    {
+     "name": {
+      "it": "Piano terra",
+      "de": "Erdgeschoss",
+      "en": "Ground floor",
+      "fr": "Rez-de-chaussée",
+      "es": "Planta baja"
+     },
+     "level": 0,
+     "zones": [
+      {
+       "name": {
+        "it": "Linea di produzione 1",
+        "de": "Produktionslinie 1",
+        "en": "Production line 1",
+        "fr": "Ligne de production 1",
+        "es": "Línea de producción 1"
+       }
+      },
+      {
+       "name": {
+        "it": "Linea di produzione 2",
+        "de": "Produktionslinie 2",
+        "en": "Production line 2",
+        "fr": "Ligne de production 2",
+        "es": "Línea de producción 2"
+       }
+      },
+      {
+       "name": {
+        "it": "Controllo qualità",
+        "de": "Qualitätskontrolle",
+        "en": "Quality control",
+        "fr": "Contrôle qualité",
+        "es": "Control de calidad"
+       }
+      },
+      {
+       "name": {
+        "it": "Officina manutenzione",
+        "de": "Instandhaltungswerkstatt",
+        "en": "Maintenance workshop",
+        "fr": "Atelier de maintenance",
+        "es": "Taller de mantenimiento"
+       }
+      },
+      {
+       "name": {
+        "it": "Sala controllo",
+        "de": "Leitstand",
+        "en": "Control room",
+        "fr": "Salle de contrôle",
+        "es": "Sala de control"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": {
+    "it": "Palazzina uffici",
+    "de": "Bürogebäude",
+    "en": "Office building",
+    "fr": "Bâtiment administratif",
+    "es": "Edificio de oficinas"
+   },
+   "floors": [
+    {
+     "name": {
+      "it": "Piano terra",
+      "de": "Erdgeschoss",
+      "en": "Ground floor",
+      "fr": "Rez-de-chaussée",
+      "es": "Planta baja"
+     },
+     "level": 0,
+     "zones": [
+      {
+       "name": {
+        "it": "Uffici",
+        "de": "Büros",
+        "en": "Offices",
+        "fr": "Bureaux",
+        "es": "Oficinas"
+       }
+      },
+      {
+       "name": {
+        "it": "Sala server",
+        "de": "Serverraum",
+        "en": "Server room",
+        "fr": "Salle serveurs",
+        "es": "Sala de servidores"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

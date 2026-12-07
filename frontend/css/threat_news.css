@@ -1,0 +1,228 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* "Threat center" view (frontend/js/views/threat_news_*.js, session 11) */
+
+.tn-view {
+    padding: 20px;
+}
+
+.tn-header h2 {
+    margin: 0 0 4px 0;
+}
+
+.tn-muted {
+    color: var(--fg-slate-500);
+    font-size: 0.8rem;
+}
+
+.tn-banner {
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+.tn-banner-warn {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.tn-sources,
+.tn-attacks,
+.tn-detail {
+    margin: 14px 0;
+    padding: 14px 16px;
+}
+
+.tn-sources > summary {
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.tn-detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tn-detail-head h3 {
+    margin: 0;
+}
+
+.tn-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.tn-attacks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.tn-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin: 8px 0 12px 0;
+}
+
+.tn-filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+}
+
+.tn-filters .tn-check {
+    flex-direction: row;
+    align-items: center;
+    padding-bottom: 6px;
+}
+
+.tn-table-wrap {
+    overflow-x: auto;
+}
+
+.tn-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+}
+
+.tn-table th,
+.tn-table td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    vertical-align: top;
+}
+
+.tn-row-selected {
+    background: var(--bg-slate-100);
+}
+
+.tn-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--accent-color, var(--fg-sky-600));
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+}
+
+.tn-badge,
+.tn-sev {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.tn-badge-kev {
+    background: var(--bg-red-900);
+    color: var(--fg-white);
+}
+
+.tn-badge-mine {
+    background: var(--bg-blue-900);
+    color: var(--fg-white);
+}
+
+.tn-sev-critical {
+    background: var(--bg-red-600);
+    color: var(--fg-white);
+}
+
+.tn-sev-high {
+    background: var(--bg-orange-500);
+    color: var(--fg-white);
+}
+
+.tn-sev-medium {
+    background: var(--bg-yellow-400);
+    color: var(--fg-yellow-950);
+}
+
+.tn-sev-low {
+    background: var(--bg-slate-200);
+    color: var(--fg-slate-700);
+}
+
+.tn-sev-none {
+    background: var(--bg-slate-100);
+    color: var(--fg-slate-600);
+}
+
+.tn-tag {
+    display: inline-block;
+    padding: 1px 5px;
+    margin: 0 4px 4px 0;
+    border-radius: 4px;
+    background: var(--bg-slate-100);
+    font-size: 0.78rem;
+}
+
+.tn-summary,
+.tn-translation,
+.tn-licence-text {
+    max-width: 860px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.tn-translation {
+    border-left: 3px solid var(--ln-sky-600);
+    padding-left: 10px;
+}
+
+.tn-devices {
+    margin: 4px 0 0 0;
+    padding-left: 20px;
+}
+
+.tn-src-ok {
+    color: var(--fg-green-700);
+}
+
+.tn-src-error {
+    color: var(--fg-red-700);
+    font-weight: 700;
+}
+
+/* product installed, version not checked against the item: weaker than a CVE match */
+.tn-badge-product {
+    background: var(--bg-indigo-100);
+    color: var(--fg-indigo-800);
+}
+
+/* Quarantined devices of the Threat centre (js/views/threat_quarantine.js, session 19l) */
+.tn-q-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.tn-q-firewall {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.tn-q-recorded_only {
+    background: var(--bg-red-100);
+    color: var(--fg-red-700);
+}
+
+.tn-q-unknown {
+    background: var(--bg-slate-100);
+    color: var(--fg-slate-600);
+}

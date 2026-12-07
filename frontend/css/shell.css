@@ -1,0 +1,39 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Classes that replaced the style="" attributes of these pages (session 4n). Colours: theme tokens only. */
+
+/* IP context audit: open port chips */
+.ipc-port-chip { display: inline-block; padding: 2px 6px; margin: 2px; border-radius: 4px; font-size: 0.7rem; font-family: var(--font-mono); font-weight: 700; border: 1px solid; }
+.ipc-port-chip.is-risky { background: var(--bg-red-100); color: var(--fg-red-600); border-color: var(--ln-red-200); }
+.ipc-port-chip.is-safe { background: var(--bg-emerald-50); color: var(--fg-green-800); border-color: var(--ln-green-200); }
+
+/* Diagnostics: canary trigger count */
+.diag-canary-count { font-weight: 800; font-size: 0.95rem; }
+.diag-canary-count.is-alert { color: var(--fg-red-600); }
+.diag-canary-count.is-ok { color: var(--fg-green-600); }
+
+/* Notifications: threat cards (isolated, honeypot, registered scan, threat) */
+.notif-threat-card { border: 1px solid; border-left: 5px solid; border-radius: 6px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.notif-threat-title { font-weight: 800; font-size: 0.86rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.notif-threat-card.is-isolated { background: var(--bg-slate-100); border-color: var(--ln-slate-300); border-left-color: var(--ln-slate-600); }
+.notif-threat-card.is-isolated .notif-threat-title { color: var(--fg-slate-700); }
+.notif-threat-card.is-canary { background: var(--bg-amber-50); border-color: var(--ln-amber-200); border-left-color: var(--ln-amber-600); }
+.notif-threat-card.is-canary .notif-threat-title { color: var(--fg-amber-700); }
+.notif-threat-card.is-registered { background: var(--bg-blue-50); border-color: var(--ln-blue-200); border-left-color: var(--ln-blue-600); }
+.notif-threat-card.is-registered .notif-threat-title { color: var(--fg-blue-700); }
+.notif-threat-card.is-threat { background: var(--bg-red-50); border-color: var(--ln-red-400); border-left-color: var(--ln-red-600); }
+.notif-threat-card.is-threat .notif-threat-title { color: var(--fg-red-800); }
+
+/* Confirm dialog: icon tile per variant */
+.omnia-dialog-icon { width: 48px; height: 48px; border-radius: 12px; border: 1px solid; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+.omnia-dialog-icon.is-primary { background: var(--bg-sky-100); border-color: var(--ln-sky-200); color: var(--fg-sky-600); }
+.omnia-dialog-icon.is-danger, .omnia-dialog-icon.is-error { background: var(--bg-red-100); border-color: var(--ln-red-200); color: var(--fg-red-600); }
+.omnia-dialog-icon.is-error { color: var(--fg-red-700); }
+.omnia-dialog-icon.is-warning { background: var(--bg-amber-100); border-color: var(--ln-amber-200); color: var(--fg-amber-700); }
+.omnia-dialog-icon.is-success { background: var(--bg-green-100); border-color: var(--ln-green-200); color: var(--fg-green-600); }
+.omnia-dialog-icon.is-info { background: var(--bg-slate-100); border-color: var(--ln-slate-300); color: var(--fg-slate-600); }
+
+/* Screen adapter: automatic / manual mode badge */
+.screen-mode-badge { font-size: 0.78rem; color: var(--fg-white); padding: 2px 8px; border-radius: 12px; font-weight: 700; }
+.screen-mode-badge.is-auto { background: var(--bg-green-600); }
+.screen-mode-badge.is-manual { background: var(--bg-blue-600); }

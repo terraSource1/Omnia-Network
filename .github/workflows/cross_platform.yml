@@ -1,0 +1,121 @@
+name: Cross-platform build
+
+# Windows and macOS builds of the Rust binary, and the endpoint agent on Linux, Windows and macOS.
+# No push trigger: macOS minutes cost 10x on a private repository, so this runs only on pull
+# requests that touch the backend, the agent (or this file) and by hand.
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'crates/**'
+      - 'agent/**'
+      - '.github/workflows/cross_platform.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: cross-platform-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Changed parts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      agent: ${{ steps.filter.outputs.agent }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      # A pull request builds only the part it touches (this file: both); a manual run builds both.
+      # On a PR, HEAD is the merge commit and HEAD^1 the current base; an unreadable diff builds both.
+      - name: Classify changed files
+        id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          backend=true
+          agent=true
+          if [ "$EVENT" = pull_request ] && files=$(git diff --name-only HEAD^1 HEAD) && [ -n "$files" ]; then
+            if ! printf '%s\n' "$files" | grep -qx '.github/workflows/cross_platform.yml'; then
+              printf '%s\n' "$files" | grep -Eq '^(backend|crates)/' || backend=false
+              printf '%s\n' "$files" | grep -q '^agent/' || agent=false
+            fi
+          fi
+          echo "backend=$backend" | tee -a "$GITHUB_OUTPUT"
+          echo "agent=$agent" | tee -a "$GITHUB_OUTPUT"
+
+  build:
+    name: cargo build + test (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      # Checked-in hashes (SNMP template manifest, YARA rules) need the files byte for byte
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+
+      - name: cargo build --release
+        working-directory: backend
+        run: cargo build --release
+
+      - name: cargo test
+        working-directory: backend
+        run: cargo test --no-fail-fast
+
+  # The endpoint agent (agent/omnia-agent, its own crate, not part of the backend build)
+  agent:
+    name: agent build + test + clippy (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.agent == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: agent/omnia-agent
+
+      - name: cargo build --release
+        working-directory: agent/omnia-agent
+        run: cargo build --release --locked
+
+      - name: cargo test
+        working-directory: agent/omnia-agent
+        run: cargo test --locked --no-fail-fast
+
+      - name: cargo clippy
+        working-directory: agent/omnia-agent
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      # Hash-only build (no YARA), the variant for small devices such as a Raspberry Pi
+      - name: cargo build --no-default-features
+        working-directory: agent/omnia-agent
+        run: cargo build --locked --no-default-features

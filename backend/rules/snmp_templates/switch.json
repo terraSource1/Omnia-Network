@@ -1,0 +1,69 @@
+{
+  "id": "switch",
+  "category": "switch",
+  "priority": 20,
+  "match": {
+    "sys_descr_keywords": [
+      "switch",
+      "procurve",
+      "catalyst",
+      "aruba",
+      "netgear",
+      "unifi",
+      "edgeswitch",
+      "omniswitch",
+      "powerconnect"
+    ],
+    "probe_oids": [
+      "1.3.6.1.2.1.17.1.2"
+    ]
+  },
+  "mac_table": true,
+  "label_oid": "1.3.6.1.2.1.31.1.1.1.1",
+  "metrics": [
+    {
+      "key": "if.{i}.in_bps",
+      "oid": "1.3.6.1.2.1.31.1.1.1.6",
+      "table": true,
+      "kind": "rate",
+      "scale": 8
+    },
+    {
+      "key": "if.{i}.out_bps",
+      "oid": "1.3.6.1.2.1.31.1.1.1.10",
+      "table": true,
+      "kind": "rate",
+      "scale": 8
+    },
+    {
+      "key": "if.{i}.in_errors",
+      "oid": "1.3.6.1.2.1.2.2.1.14",
+      "table": true,
+      "kind": "rate"
+    },
+    {
+      "key": "if.{i}.out_errors",
+      "oid": "1.3.6.1.2.1.2.2.1.20",
+      "table": true,
+      "kind": "rate"
+    },
+    {
+      "key": "if.{i}.in_discards",
+      "oid": "1.3.6.1.2.1.2.2.1.13",
+      "table": true,
+      "kind": "rate"
+    },
+    {
+      "key": "if.{i}.oper_status",
+      "oid": "1.3.6.1.2.1.2.2.1.8",
+      "table": true,
+      "kind": "gauge"
+    },
+    {
+      "key": "if.{i}.speed_mbps",
+      "oid": "1.3.6.1.2.1.31.1.1.1.15",
+      "table": true,
+      "kind": "gauge"
+    }
+  ]
+}

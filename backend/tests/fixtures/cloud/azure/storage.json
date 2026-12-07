@@ -1,0 +1,41 @@
+{
+ "value": [
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Storage/storageAccounts/omniapublic",
+   "name": "omniapublic",
+   "location": "westeurope",
+   "properties": {
+    "allowBlobPublicAccess": true,
+    "encryption": {
+     "keySource": "Microsoft.Storage",
+     "services": {
+      "blob": {
+       "enabled": true
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Storage/storageAccounts/omniaprivate",
+   "name": "omniaprivate",
+   "location": "westeurope",
+   "properties": {
+    "allowBlobPublicAccess": false,
+    "encryption": {
+     "services": {
+      "blob": {
+       "enabled": true
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Storage/storageAccounts/omniaold",
+   "name": "omniaold",
+   "location": "westeurope",
+   "properties": {}
+  }
+ ]
+}

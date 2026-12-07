@@ -1,0 +1,4 @@
+{"cidr":"203.0.113.0/25","sblid":"SBL000001","rir":"test"}
+{"cidr":"192.0.2.0/24","sblid":"SBL000002","rir":"test"}
+{"cidr":"100.64.10.0/23","sblid":"SBL000003","rir":"test"}
+{"type":"metadata","timestamp":1793652242,"size":180,"records":3,"copyright":"hand-made test fixture, not Spamhaus data","terms":"none"}

@@ -1,0 +1,191 @@
+{
+ "value": [
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkSecurityGroups/web-nsg",
+   "name": "web-nsg",
+   "location": "westeurope",
+   "properties": {
+    "securityRules": [
+     {
+      "name": "allow-ssh",
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkSecurityGroups/web-nsg/securityRules/allow-ssh",
+      "properties": {
+       "priority": 100,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "Tcp",
+       "sourcePortRange": "*",
+       "destinationPortRange": "22",
+       "sourceAddressPrefix": "Internet",
+       "destinationAddressPrefix": "*"
+      }
+     },
+     {
+      "name": "deny-rdp",
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkSecurityGroups/web-nsg/securityRules/deny-rdp",
+      "properties": {
+       "priority": 110,
+       "direction": "Inbound",
+       "access": "Deny",
+       "protocol": "Tcp",
+       "sourcePortRange": "*",
+       "destinationPortRange": "3389",
+       "sourceAddressPrefix": "*",
+       "destinationAddressPrefix": "*"
+      }
+     },
+     {
+      "name": "deny-pg-office",
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkSecurityGroups/web-nsg/securityRules/deny-pg-office",
+      "properties": {
+       "priority": 120,
+       "direction": "Inbound",
+       "access": "Deny",
+       "protocol": "Tcp",
+       "sourcePortRange": "*",
+       "destinationPortRange": "5432",
+       "sourceAddressPrefix": "10.0.0.0/8",
+       "destinationAddressPrefix": "*"
+      }
+     },
+     {
+      "name": "allow-rdp",
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkSecurityGroups/web-nsg/securityRules/allow-rdp",
+      "properties": {
+       "priority": 200,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "Tcp",
+       "sourcePortRange": "*",
+       "destinationPortRange": "3389",
+       "sourceAddressPrefix": "*",
+       "destinationAddressPrefix": "*"
+      }
+     },
+     {
+      "name": "allow-pg",
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkSecurityGroups/web-nsg/securityRules/allow-pg",
+      "properties": {
+       "priority": 300,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "Tcp",
+       "sourcePortRange": "*",
+       "destinationPortRange": "",
+       "sourceAddressPrefix": "",
+       "destinationAddressPrefix": "*",
+       "destinationPortRanges": [
+        "5432",
+        "6000-6010"
+       ],
+       "sourceAddressPrefixes": [
+        "0.0.0.0/0"
+       ]
+      }
+     },
+     {
+      "name": "allow-vpn",
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkSecurityGroups/web-nsg/securityRules/allow-vpn",
+      "properties": {
+       "priority": 310,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "Esp",
+       "sourcePortRange": "*",
+       "destinationPortRange": "*",
+       "sourceAddressPrefix": "*",
+       "destinationAddressPrefix": "*"
+      }
+     },
+     {
+      "name": "allow-ping",
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkSecurityGroups/web-nsg/securityRules/allow-ping",
+      "properties": {
+       "priority": 320,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "Icmp",
+       "sourcePortRange": "*",
+       "destinationPortRange": "*",
+       "sourceAddressPrefix": "203.0.113.0/24",
+       "destinationAddressPrefix": "*"
+      }
+     }
+    ],
+    "defaultSecurityRules": [
+     {
+      "name": "AllowVnetInBound",
+      "properties": {
+       "priority": 65000,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "*",
+       "sourcePortRange": "*",
+       "destinationPortRange": "*",
+       "sourceAddressPrefix": "VirtualNetwork",
+       "destinationAddressPrefix": "VirtualNetwork"
+      }
+     },
+     {
+      "name": "AllowAzureLoadBalancerInBound",
+      "properties": {
+       "priority": 65001,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "*",
+       "sourcePortRange": "*",
+       "destinationPortRange": "*",
+       "sourceAddressPrefix": "AzureLoadBalancer",
+       "destinationAddressPrefix": "*"
+      }
+     },
+     {
+      "name": "DenyAllInBound",
+      "properties": {
+       "priority": 65500,
+       "direction": "Inbound",
+       "access": "Deny",
+       "protocol": "*",
+       "sourcePortRange": "*",
+       "destinationPortRange": "*",
+       "sourceAddressPrefix": "*",
+       "destinationAddressPrefix": "*"
+      }
+     },
+     {
+      "name": "AllowInternetOutBound",
+      "properties": {
+       "priority": 65001,
+       "direction": "Outbound",
+       "access": "Allow",
+       "protocol": "*",
+       "sourcePortRange": "*",
+       "destinationPortRange": "*",
+       "sourceAddressPrefix": "*",
+       "destinationAddressPrefix": "Internet"
+      }
+     },
+     {
+      "name": "DenyAllOutBound",
+      "properties": {
+       "priority": 65500,
+       "direction": "Outbound",
+       "access": "Deny",
+       "protocol": "*",
+       "sourcePortRange": "*",
+       "destinationPortRange": "*",
+       "sourceAddressPrefix": "*",
+       "destinationAddressPrefix": "*"
+      }
+     }
+    ],
+    "networkInterfaces": [
+     {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkInterfaces/web01-nic"
+     }
+    ]
+   }
+  }
+ ],
+ "nextLink": "https://management.azure.com/subscriptions/11111111-2222-3333-4444-555555555555/providers/Microsoft.Network/networkSecurityGroups?api-version=2024-05-01&$skiptoken=page2"
+}

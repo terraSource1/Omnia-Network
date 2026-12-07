@@ -1,0 +1,60 @@
+{
+  "id": "printer",
+  "category": "printer",
+  "priority": 30,
+  "match": {
+    "sys_descr_keywords": [
+      "printer",
+      "laserjet",
+      "officejet",
+      "lexmark",
+      "brother",
+      "kyocera",
+      "ricoh",
+      "xerox",
+      "canon",
+      "konica",
+      "epson"
+    ],
+    "probe_oids": [
+      "1.3.6.1.2.1.43.11.1.1"
+    ]
+  },
+  "label_oid": "1.3.6.1.2.1.43.11.1.1.6",
+  "metrics": [
+    {
+      "key": "printer.supply.{i}.percent",
+      "oid": "1.3.6.1.2.1.43.11.1.1.9",
+      "table": true,
+      "kind": "percent_of",
+      "of_oid": "1.3.6.1.2.1.43.11.1.1.8"
+    },
+    {
+      "key": "printer.consumable.{i}.percent",
+      "oid": "1.3.6.1.2.1.43.11.1.1.9",
+      "table": true,
+      "kind": "percent_of",
+      "of_oid": "1.3.6.1.2.1.43.11.1.1.8",
+      "where_oid": "1.3.6.1.2.1.43.11.1.1.4",
+      "where_equals": 3
+    },
+    {
+      "key": "printer.pages.{i}",
+      "oid": "1.3.6.1.2.1.43.10.2.1.4",
+      "table": true,
+      "kind": "gauge"
+    },
+    {
+      "key": "printer.status.{i}",
+      "oid": "1.3.6.1.2.1.25.3.5.1.1",
+      "table": true,
+      "kind": "gauge"
+    },
+    {
+      "key": "printer.device_status.{i}",
+      "oid": "1.3.6.1.2.1.25.3.2.1.5",
+      "table": true,
+      "kind": "gauge"
+    }
+  ]
+}

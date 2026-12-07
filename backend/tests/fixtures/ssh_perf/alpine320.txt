@@ -1,0 +1,27 @@
+#omnia-file loadavg
+0.00 0.01 0.05 1/78 3021
+#omnia-file uptime
+3600.12 7100.40
+#omnia-file meminfo
+MemTotal:         493256 kB
+MemFree:          301220 kB
+MemAvailable:     402100 kB
+Buffers:            8120 kB
+Cached:            90200 kB
+#omnia-file net/dev
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:     420       6    0    0    0     0          0         0      420       6    0    0    0     0       0          0
+  eth0: 5242880    4100    0    0    0     0          0         0  1048576    2100    0    0    0     0       0          0
+#omnia-file diskstats
+ 254       0 vda 4100 10 320000 900 2200 300 160000 4000 0 3000 4900 0 0 0 0
+ 254       1 vda1 300 0 8000 50 2 0 16 0 0 40 50 0 0 0 0
+ 254       3 vda3 3700 10 300000 800 2100 300 150000 3900 0 2900 4700 0 0 0 0
+#omnia-file stat
+cpu  1200 0 800 70000 100 0 20 0 0 0
+#omnia-df
+Filesystem           1024-blocks    Used Available Capacity Mounted on
+/dev/vda3              8191416   1210340   6544300  16% /
+devtmpfs                 10240         0     10240   0% /dev
+shm                     246628         0    246628   0% /dev/shm
+/dev/vda1               523248     24000    499248   5% /boot

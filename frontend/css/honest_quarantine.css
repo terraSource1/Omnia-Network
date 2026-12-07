@@ -1,0 +1,44 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Honest quarantine (js/honest_quarantine.js): the firewall cannot be applied, an isolation is only recorded */
+.omnia-enforcement-banner {
+    background: var(--bg-amber-50);
+    border: 1px solid var(--ln-amber-200);
+    border-left: 5px solid var(--ln-amber-600);
+    border-radius: 6px;
+    color: var(--fg-amber-800);
+    font-size: 0.82rem;
+    margin: 0 0 12px 0;
+    padding: 10px 12px;
+}
+
+.omnia-enforcement-banner-hint {
+    color: var(--fg-amber-900);
+    font-size: 0.76rem;
+    margin-top: 4px;
+}
+
+.omnia-recorded-only-badge {
+    background: var(--bg-amber-600);
+    border-radius: 4px;
+    color: var(--fg-white);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 1px 6px;
+}
+
+ol.omnia-enforcement-banner-hint {
+    margin: 6px 0 0 0;
+    padding-left: 18px;
+}
+
+.omnia-enforcement-recheck {
+    margin-top: 8px;
+    background: var(--bg-white);
+    border: 1px solid var(--ln-amber-600);
+    color: var(--fg-amber-800);
+    cursor: pointer;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 5px 10px;
+}

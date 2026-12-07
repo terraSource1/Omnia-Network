@@ -1,0 +1,218 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Omnia Autopilot: Action log view (frontend/js/views/action_log.js) */
+
+.action-log-view {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: var(--text-primary);
+}
+
+.action-log-header h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.4rem;
+}
+
+.action-log-subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.action-log-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.action-log-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.action-log-filter select {
+    min-width: 200px;
+    padding: 7px 10px;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    font-size: 0.88rem;
+}
+
+.action-log-table-wrap {
+    overflow-x: auto;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+}
+
+.action-log-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+}
+
+.action-log-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--glass-border);
+    white-space: nowrap;
+}
+
+.action-log-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    vertical-align: top;
+}
+
+.action-log-time {
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+}
+
+.action-log-target {
+    max-width: 280px;
+    overflow-wrap: anywhere;
+}
+
+.action-log-toggle {
+    background: none;
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    color: var(--text-secondary);
+}
+
+.action-log-toggle:hover {
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+.action-log-details-row td {
+    background: var(--bg-slate-50);
+}
+
+.action-log-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.action-log-detail-line {
+    display: flex;
+    gap: 10px;
+    font-size: 0.83rem;
+}
+
+.action-log-detail-text {
+    margin: 0 0 6px 0;
+    font-size: 0.83rem;
+    color: var(--fg-slate-700);
+    overflow-wrap: anywhere;
+}
+
+.action-log-detail-key {
+    min-width: 140px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.action-log-detail-value {
+    font-family: var(--font-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.action-log-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.action-log-badge-proposed { background: var(--bg-sky-100); color: var(--fg-sky-700); border-color: var(--ln-sky-200); }
+.action-log-badge-awaiting_confirmation { background: var(--bg-amber-100); color: var(--fg-amber-800); border-color: var(--ln-amber-200); }
+.action-log-badge-confirmed,
+.action-log-badge-done { background: var(--bg-green-100); color: var(--fg-green-800); border-color: var(--ln-green-200); }
+.action-log-badge-rejected,
+.action-log-badge-failed { background: var(--bg-red-100); color: var(--fg-red-800); border-color: var(--ln-red-200); }
+.action-log-badge-undone,
+.action-log-badge-expired,
+.action-log-badge-unknown { background: var(--bg-slate-100); color: var(--fg-slate-600); border-color: var(--ln-slate-300); }
+
+.action-log-buttons {
+    white-space: nowrap;
+    text-align: right;
+}
+
+.action-log-btn {
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    margin-left: 6px;
+}
+
+.action-log-btn-confirm { background: var(--bg-green-600); color: var(--fg-white); border-color: var(--ln-green-700); }
+.action-log-btn-reject { background: var(--bg-white); color: var(--fg-red-700); border-color: var(--ln-red-300); }
+.action-log-btn-undo { background: var(--bg-white); color: var(--fg-amber-700); border-color: var(--ln-amber-300); }
+
+.action-log-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.action-log-state {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--text-secondary);
+    background: var(--glass-bg);
+    border: 1px dashed var(--glass-border);
+    border-radius: 12px;
+}
+
+.action-log-error {
+    color: var(--fg-red-700);
+    border-color: var(--ln-red-200);
+    background: #fff5f5;
+}
+
+.action-log-error p {
+    margin: 0 0 12px 0;
+}
+
+.action-log-more {
+    display: flex;
+    justify-content: center;
+}
+
+/* Risk badge of new_device_triage entries (frontend/js/views/action_log_details.js) */
+.action-log-risk {
+    display: inline-block;
+    padding: 1px 9px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+    overflow-wrap: anywhere;
+}
+
+.action-log-risk-low { background: var(--bg-green-100); color: var(--fg-green-800); border-color: var(--ln-green-200); }
+.action-log-risk-unknown { background: var(--bg-amber-100); color: var(--fg-amber-800); border-color: var(--ln-amber-200); }
+.action-log-risk-suspicious { background: var(--bg-red-100); color: var(--fg-red-800); border-color: var(--ln-red-200); }

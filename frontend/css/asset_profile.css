@@ -1,0 +1,257 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Technical card of an inventory device (frontend/js/views/asset_profile_card.js, session 20y E). */
+
+.inv-dev-card {
+    margin-top: 12px;
+}
+
+.apc {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.apc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 10px 12px;
+    background: var(--bg-slate-50);
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+}
+
+.apc-kind {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+}
+
+.apc-kind-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--fg-slate-600);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.apc-hint {
+    font-size: 0.74rem;
+    color: var(--fg-sky-700);
+    background: var(--bg-sky-100);
+    border-radius: 6px;
+    padding: 1px 7px;
+}
+
+/* lifecycle badges: warranty and end of support */
+.apc-lifecycle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.apc-life {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.apc-life-bad {
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+}
+
+.apc-life-warn {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.apc-life-ok {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+/* compact marker in the inventory list row */
+.apc-mark {
+    margin: 2px 4px 0 0;
+    padding: 0 6px;
+    font-size: 0.66rem;
+    cursor: help;
+}
+
+/* field groups */
+.apc-group {
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+    padding: 8px 12px 12px 12px;
+    margin: 0 0 10px 0;
+}
+
+.apc-group legend,
+.apc-group h4 {
+    padding: 0 4px;
+    margin: 0 0 6px 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--fg-slate-900);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.apc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px 12px;
+}
+
+.apc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    border-radius: 6px;
+    transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.apc-field label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--fg-slate-700);
+}
+
+.apc-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.apc-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 5px 8px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.84rem;
+    background: var(--bg-white);
+    color: var(--fg-slate-900);
+}
+
+.apc-input:focus-visible {
+    outline: 2px solid var(--ln-sky-600);
+    outline-offset: 1px;
+}
+
+.apc-input[data-kind="ip"] {
+    font-family: var(--font-mono);
+}
+
+textarea.apc-input {
+    resize: vertical;
+}
+
+/* the fields a fill from SNMP and scan has just written */
+.apc-filled {
+    background: var(--bg-emerald-50);
+    box-shadow: 0 0 0 2px var(--ln-emerald-400);
+}
+
+/* where a value came from */
+.apc-src {
+    flex: 0 0 auto;
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 5px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: var(--bg-slate-200);
+    color: var(--fg-slate-700);
+}
+
+.apc-src-snmp {
+    background: var(--bg-violet-100);
+    color: var(--fg-violet-800);
+}
+
+.apc-src-scan {
+    background: var(--bg-sky-100);
+    color: var(--fg-sky-800);
+}
+
+.apc-auto {
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: var(--fg-slate-500);
+    border: 1px dashed var(--ln-slate-300);
+    border-radius: 4px;
+    padding: 0 4px;
+}
+
+/* read-only card */
+.apc-dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 14px;
+    margin: 0;
+    font-size: 0.84rem;
+}
+
+.apc-dl dt {
+    color: var(--fg-slate-500);
+    font-weight: 600;
+}
+
+.apc-dl dd {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    word-break: break-word;
+}
+
+.apc-value {
+    white-space: pre-wrap;
+}
+
+.apc-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--ln-amber-300);
+    background: var(--bg-amber-50);
+    border-radius: 8px;
+    font-size: 0.84rem;
+}
+
+.apc-notice p {
+    margin: 0;
+}
+
+.apc-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    border-top: 1px solid var(--ln-slate-200);
+    padding-top: 10px;
+}
+
+.apc-updated {
+    margin: 0;
+    text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .apc-field {
+        transition: none;
+    }
+}

@@ -1,0 +1,21 @@
+{
+ "value": [
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/providers/microsoft.insights/diagnosticSettings/to-law",
+   "name": "to-law",
+   "properties": {
+    "workspaceId": "/subscriptions/x/law",
+    "logs": [
+     {
+      "category": "Administrative",
+      "enabled": true
+     },
+     {
+      "category": "Alert",
+      "enabled": false
+     }
+    ]
+   }
+  }
+ ]
+}

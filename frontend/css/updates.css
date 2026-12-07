@@ -1,0 +1,431 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Settings → "Updates" tab and the topbar "New version" badge (frontend/js/views/updates_*.js, session 19) */
+
+.updates-privacy {
+    margin: 0 0 12px;
+    font-size: 0.82rem;
+    color: var(--fg-slate-600);
+}
+
+.updates-muted,
+.updates-help {
+    margin: 6px 0;
+    font-size: 0.8rem;
+    color: var(--fg-slate-500);
+}
+
+.updates-banner {
+    margin: 10px 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+}
+
+.updates-banner p {
+    margin: 6px 0 10px;
+}
+
+.updates-banner-warn {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+}
+
+.updates-banner-info {
+    background: var(--bg-sky-100);
+    color: var(--fg-sky-800);
+}
+
+.updates-banner-danger {
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+    border: 1px solid var(--ln-red-300);
+}
+
+.updates-overview,
+.updates-latest,
+.updates-panel {
+    background: var(--bg-slate-50);
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 12px 0;
+}
+
+.updates-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 14px;
+    margin: 0 0 10px;
+    font-size: 0.86rem;
+}
+
+.updates-facts dt {
+    color: var(--fg-slate-500);
+}
+
+.updates-facts dd {
+    margin: 0;
+    color: var(--fg-slate-900);
+}
+
+.updates-controls,
+.updates-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin: 8px 0;
+}
+
+.updates-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--fg-slate-700);
+}
+
+.updates-field-inline {
+    flex-direction: row;
+    align-items: center;
+}
+
+.updates-field select,
+.updates-field input {
+    padding: 6px 8px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+    background: var(--bg-white);
+    color: var(--fg-slate-800);
+}
+
+.updates-field input[type="number"] {
+    width: 120px;
+}
+
+.updates-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--fg-slate-800);
+    cursor: pointer;
+}
+
+.updates-latest h4,
+.updates-panel h4 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    color: var(--fg-slate-900);
+}
+
+.updates-latest h5,
+.updates-panel h5 {
+    margin: 12px 0 6px;
+    font-size: 0.86rem;
+    color: var(--fg-slate-700);
+}
+
+.updates-latest-security {
+    border-color: var(--ln-red-400);
+    background: #fff7f7;
+}
+
+.updates-security {
+    margin: 0 0 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+    font-size: 0.86rem;
+}
+
+.updates-security-badge {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--bg-red-600);
+    color: var(--fg-white);
+    font-weight: 800;
+    font-size: 0.78rem;
+}
+
+.updates-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 99px;
+    background: var(--bg-violet-100);
+    color: var(--fg-violet-800);
+    font-size: 0.72rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.updates-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--fg-slate-500);
+}
+
+/* release notes are plain text: keep their line breaks */
+.updates-notes {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 10px;
+    background: var(--bg-white);
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+    font-size: 0.86rem;
+    color: var(--fg-slate-800);
+}
+
+.updates-step {
+    margin-top: 12px;
+}
+
+.updates-progress,
+.updates-ok {
+    margin: 8px 0;
+    font-weight: 600;
+    font-size: 0.88rem;
+}
+
+.updates-ok,
+.updates-good {
+    color: var(--fg-green-700);
+}
+
+.updates-bad {
+    color: var(--fg-red-700);
+}
+
+.updates-plain {
+    color: var(--fg-slate-600);
+}
+
+.updates-manual {
+    padding: 10px 14px;
+    border-left: 4px solid var(--ln-amber-500);
+    background: var(--bg-amber-50);
+    border-radius: 6px;
+    font-size: 0.86rem;
+    color: var(--fg-amber-900);
+}
+
+.updates-manual p {
+    margin: 6px 0;
+}
+
+.updates-confirm-list {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.updates-confirm-list li {
+    margin-bottom: 6px;
+}
+
+.updates-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.updates-table-wrap {
+    overflow-x: auto;
+}
+
+.updates-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+}
+
+.updates-table th,
+.updates-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    text-align: left;
+    vertical-align: top;
+}
+
+.updates-table th {
+    color: var(--fg-slate-600);
+    font-weight: 700;
+}
+
+/* "Import from file" (session 19g): four parts that open on a click */
+.updates-import-part {
+    border-top: 1px solid var(--ln-slate-200);
+}
+
+.updates-import-head {
+    margin: 0;
+}
+
+.updates-import-toggle {
+    width: 100%;
+    padding: 10px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--fg-slate-900);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+
+.updates-import-toggle:focus-visible {
+    outline: 2px solid var(--ln-sky-600);
+    outline-offset: 2px;
+}
+
+.updates-import-body {
+    padding: 0 4px 12px;
+}
+
+.updates-import-body[hidden] {
+    display: none;
+}
+
+.updates-import-body h6 {
+    margin: 12px 0 6px;
+    font-size: 0.84rem;
+    color: var(--fg-slate-700);
+}
+
+.updates-import-pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+}
+
+/* the native file input stays focusable but invisible: its label is the visible button */
+.updates-import-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.updates-import-input:focus-visible + label {
+    outline: 2px solid var(--ln-sky-600);
+    outline-offset: 2px;
+}
+
+.updates-import-input:disabled + label {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.updates-import-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.84rem;
+    color: var(--fg-sky-800);
+}
+
+.updates-import-progress progress {
+    width: 220px;
+}
+
+.updates-import-feed,
+.updates-import-keybox {
+    margin: 10px 0;
+    padding: 10px 12px;
+    background: var(--bg-white);
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+}
+
+.updates-import-feed code,
+.updates-import-contents code {
+    overflow-wrap: anywhere;
+}
+
+.updates-import-contents {
+    margin: 0;
+    padding-left: 16px;
+}
+
+.updates-import-key {
+    width: 100%;
+    font-family: monospace;
+    font-size: 0.8rem;
+    resize: vertical;
+}
+
+/* topbar badge: hidden unless the Updates tab reported a newer version */
+.topbar-update-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 8px;
+    padding: 4px 10px;
+    border: 1px solid var(--ln-sky-600);
+    border-radius: 99px;
+    background: var(--bg-sky-100);
+    color: var(--fg-sky-800);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.topbar-update-badge[hidden] {
+    display: none;
+}
+
+.topbar-update-badge-security {
+    border-color: var(--ln-red-600);
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+}
+
+/* "Omnia has been updated - Reload" bar after a go-live (frontend/js/build_watch.js, session 20a-ssh):
+   at the bottom of the window, so it never covers the top toolbar */
+.build-update-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 72px;
+    transform: translateX(-50%);
+    z-index: 99990;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    max-width: calc(100vw - 32px);
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--bg-slate-900);
+    color: var(--fg-slate-50);
+    font-size: 0.86rem;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.3);
+}
+
+.build-update-bar[hidden] {
+    display: none;
+}
+
+.build-update-text {
+    font-weight: 700;
+}
+
+.build-update-hint {
+    color: var(--fg-slate-300);
+}

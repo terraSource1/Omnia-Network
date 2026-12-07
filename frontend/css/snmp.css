@@ -1,0 +1,39 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Omnia Monitoraggio Avanzato: SNMP view (js/views/snmp_*.js) */
+.snmp-view { display: flex; flex-direction: column; gap: 16px; padding: 8px 4px; }
+.snmp-head h2 { margin: 0; }
+.snmp-muted { color: var(--text-muted, var(--fg-slate-500)); font-size: 0.9rem; margin: 4px 0; }
+.snmp-error { color: var(--fg-red-700); background: var(--bg-red-50); border: 1px solid var(--ln-red-200); border-radius: 8px; padding: 8px 12px; }
+.snmp-mono { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.85rem; }
+.snmp-num { text-align: right; font-variant-numeric: tabular-nums; }
+.snmp-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border-color, var(--ln-slate-200)); }
+.snmp-tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 14px; cursor: pointer; color: inherit; font-weight: 600; }
+.snmp-tab.active { border-bottom-color: var(--accent-color, var(--ln-blue-600)); color: var(--accent-color, var(--fg-blue-600)); }
+.snmp-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.snmp-devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
+.snmp-device { padding: 14px 16px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+.snmp-device-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.snmp-device-head h3 { margin: 0; font-size: 1.05rem; }
+.snmp-status { font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.snmp-status-ok { background: var(--bg-green-100); color: var(--fg-green-800); }
+.snmp-status-never { background: var(--bg-slate-200); color: var(--fg-slate-700); }
+.snmp-status-error { background: var(--bg-red-100); color: var(--fg-red-800); }
+.snmp-facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; font-size: 0.88rem; }
+.snmp-facts dt { font-weight: 600; }
+.snmp-facts dd { margin: 0; overflow-wrap: anywhere; }
+.snmp-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.snmp-table th, .snmp-table td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border-color, var(--ln-slate-200)); vertical-align: top; overflow-wrap: anywhere; }
+.snmp-metrics td:first-child { white-space: nowrap; }
+.snmp-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.snmp-link { background: none; border: none; color: var(--accent-color, var(--fg-blue-600)); padding: 4px 0; cursor: pointer; }
+.snmp-form { padding: 16px; border-radius: 12px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.snmp-form h3 { margin: 6px 0 0; }
+.snmp-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+.snmp-form label.snmp-check, .snmp-checks label { flex-direction: row; align-items: center; gap: 8px; }
+.snmp-form input, .snmp-form select, .snmp-form textarea { padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border-color, var(--ln-slate-300)); font: inherit; }
+.snmp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.snmp-grid[hidden] { display: none; }
+.snmp-checks { display: flex; gap: 18px; flex-wrap: wrap; }
+.snmp-stats { list-style: none; padding: 0; margin: 0; display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.9rem; }
+.snmp-varbinds { margin: 6px 0 0; padding-left: 16px; font-size: 0.82rem; }

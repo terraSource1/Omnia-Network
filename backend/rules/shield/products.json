@@ -1,0 +1,204 @@
+{
+ "entries": [
+  {
+   "product": "cisco:ios_xe",
+   "measures": [
+    "mgmt_web_restrict",
+    "ssh_restrict",
+    "snmp_restrict"
+   ]
+  },
+  {
+   "product": "cisco:ios",
+   "measures": [
+    "mgmt_web_restrict",
+    "ssh_restrict",
+    "snmp_restrict"
+   ]
+  },
+  {
+   "product": "cisco:nx-os",
+   "measures": [
+    "mgmt_web_restrict",
+    "ssh_restrict",
+    "snmp_restrict"
+   ]
+  },
+  {
+   "product": "cisco:adaptive_security_appliance_software",
+   "measures": [
+    "mgmt_web_restrict",
+    "vpn_portal_monitor"
+   ]
+  },
+  {
+   "product": "juniper:junos",
+   "measures": [
+    "mgmt_web_restrict",
+    "ssh_restrict"
+   ]
+  },
+  {
+   "product": "sonicwall:sonicos",
+   "measures": [
+    "mgmt_web_restrict",
+    "vpn_portal_monitor"
+   ]
+  },
+  {
+   "product": "fortinet:fortios",
+   "measures": [
+    "mgmt_web_restrict",
+    "vpn_portal_monitor"
+   ]
+  },
+  {
+   "product": "mikrotik:routeros",
+   "measures": [
+    "mikrotik_mgmt_restrict",
+    "ssh_restrict"
+   ]
+  },
+  {
+   "product": "arubanetworks:arubaos-switch",
+   "measures": [
+    "mgmt_web_restrict",
+    "ssh_restrict"
+   ]
+  },
+  {
+   "product": "hp:arubaos-switch",
+   "measures": [
+    "mgmt_web_restrict",
+    "ssh_restrict"
+   ]
+  },
+  {
+   "product": "hpe:arubaos-switch",
+   "measures": [
+    "mgmt_web_restrict",
+    "ssh_restrict"
+   ]
+  },
+  {
+   "product": "openbsd:openssh",
+   "measures": [
+    "ssh_restrict"
+   ]
+  },
+  {
+   "product": "apache:http_server",
+   "measures": [
+    "web_restrict"
+   ]
+  },
+  {
+   "product": "apache:tomcat",
+   "measures": [
+    "web_restrict"
+   ]
+  },
+  {
+   "product": "nginx:nginx",
+   "measures": [
+    "web_restrict"
+   ]
+  },
+  {
+   "product": "f5:nginx",
+   "measures": [
+    "web_restrict"
+   ]
+  },
+  {
+   "product": "microsoft:exchange_server",
+   "measures": [
+    "web_restrict"
+   ]
+  },
+  {
+   "product": "jenkins:jenkins",
+   "measures": [
+    "mgmt_web_restrict"
+   ]
+  },
+  {
+   "product": "samba:samba",
+   "measures": [
+    "smb_restrict"
+   ]
+  },
+  {
+   "product": "realvnc:vnc_server",
+   "measures": [
+    "vnc_restrict"
+   ]
+  },
+  {
+   "product": "tightvnc:tightvnc",
+   "measures": [
+    "vnc_restrict"
+   ]
+  },
+  {
+   "product": "filezilla-project:filezilla_server",
+   "measures": [
+    "ftp_restrict"
+   ]
+  },
+  {
+   "product": "proftpd:proftpd",
+   "measures": [
+    "ftp_restrict"
+   ]
+  },
+  {
+   "product": "oracle:mysql",
+   "measures": [
+    "db_restrict"
+   ]
+  },
+  {
+   "product": "mysql:mysql",
+   "measures": [
+    "db_restrict"
+   ]
+  },
+  {
+   "product": "postgresql:postgresql",
+   "measures": [
+    "db_restrict"
+   ]
+  },
+  {
+   "product": "microsoft:sql_server",
+   "measures": [
+    "db_restrict"
+   ]
+  },
+  {
+   "product": "teamviewer:teamviewer",
+   "measures": [
+    "remote_tool_restrict"
+   ]
+  },
+  {
+   "product": "anydesk:anydesk",
+   "measures": [
+    "remote_tool_restrict"
+   ]
+  },
+  {
+   "product": "papercut:papercut_mf",
+   "measures": [
+    "papercut_restrict"
+   ]
+  },
+  {
+   "product": "papercut:papercut_ng",
+   "measures": [
+    "papercut_restrict"
+   ]
+  }
+ ]
+}

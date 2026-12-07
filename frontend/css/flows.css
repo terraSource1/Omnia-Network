@@ -1,0 +1,62 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Omnia Monitoraggio Avanzato: traffic view (views/flows_view.js, flows_settings.js)
+   and OT inventory (views/ot_inventory.js) */
+
+.flows-view { display: flex; flex-direction: column; gap: 14px; }
+.flows-header h2 { margin: 0; }
+.flows-subtitle { margin: 4px 0 0; color: var(--text-secondary); font-size: 0.9rem; }
+.flows-note { margin: 6px 0; color: var(--text-secondary); font-size: 0.8rem; }
+.flows-warning { color: var(--fg-amber-700); }
+.flows-empty, .flows-state { padding: 16px; text-align: center; color: var(--text-secondary); }
+
+.flows-listeners { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.flows-listener { padding: 12px 14px; border: 1px solid var(--border-color, var(--ln-slate-200)); border-radius: 10px; }
+.flows-listener-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.flows-listener-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 0.78rem; color: var(--text-secondary); }
+
+.flows-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+.flows-badge-on { background: var(--bg-green-100); color: var(--fg-green-800); border-color: var(--ln-green-200); }
+.flows-badge-off { background: var(--bg-slate-100); color: var(--fg-slate-600); border-color: var(--ln-slate-300); }
+.flows-badge-error { background: var(--bg-red-100); color: var(--fg-red-800); border-color: var(--ln-red-200); }
+.flows-badge-ot { background: var(--bg-amber-100); color: var(--fg-amber-800); border-color: var(--ln-amber-200); }
+.flows-badge-device { background: var(--bg-indigo-100); color: var(--fg-indigo-800); border-color: var(--ln-indigo-200); }
+.flows-badge-client { background: var(--bg-slate-100); color: var(--fg-slate-700); border-color: var(--ln-slate-300); }
+
+.flows-toolbar, .flows-section-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.flows-toolbar label { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+.flows-section-tools { justify-content: flex-end; margin-bottom: 6px; }
+
+.flows-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.flows-total { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-color, var(--ln-slate-200)); display: flex; flex-direction: column; gap: 4px; }
+.flows-total span { font-size: 0.78rem; color: var(--text-secondary); }
+.flows-total strong { font-size: 1.25rem; }
+
+.flows-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
+.flows-section { padding: 14px 16px; }
+.flows-section h3 { margin: 0 0 8px; font-size: 1rem; }
+
+.flows-table-wrap { overflow-x: auto; }
+.flows-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.flows-table th, .flows-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-color, var(--ln-slate-200)); text-align: left; vertical-align: top; }
+.flows-table th { font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); }
+.flows-ip { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.flows-danger { color: var(--fg-red-700); font-weight: 700; }
+
+.flows-settings summary { cursor: pointer; font-weight: 700; }
+.flows-switch { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 0.88rem; }
+.flows-exporters { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
+.flows-exporters textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; max-width: 420px; }
+
+.ot-buttons { white-space: nowrap; }
+.ot-edit { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; padding: 8px 0; }
+.ot-edit-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; }
+.ot-edit-buttons { display: flex; gap: 8px; align-items: flex-end; }

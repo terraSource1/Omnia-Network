@@ -1,0 +1,24 @@
+{
+ "value": [
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/publicIPAddresses/web01-ip",
+   "name": "web01-ip",
+   "location": "westeurope",
+   "sku": {
+    "name": "Standard"
+   },
+   "properties": {
+    "ipAddress": "20.1.2.3",
+    "ipConfiguration": {
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkInterfaces/web01-nic/ipConfigurations/ipconfig1"
+    }
+   }
+  },
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/publicIPAddresses/unused-ip",
+   "name": "unused-ip",
+   "location": "westeurope",
+   "properties": {}
+  }
+ ]
+}

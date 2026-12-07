@@ -1,0 +1,155 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Shared utility classes (session 4n): what style="" attributes used to say, now allowed by the CSP.
+   Colours only through theme tokens (theme_palette.css / style.css), so every class follows the theme.
+   No !important: a value set later from JS (element.style.x = ...) still wins.
+   Already in style.css (do not repeat here): .u-ml-auto, .u-flex-1, .u-mt-1 (8px). */
+
+/* Layout */
+.u-flex { display: flex; }
+.u-inline-flex { display: inline-flex; }
+.u-grid { display: grid; }
+.u-block { display: block; }
+.u-inline-block { display: inline-block; }
+.u-inline { display: inline; }
+.u-hide { display: none; }
+.u-flex-col { flex-direction: column; }
+.u-wrap { flex-wrap: wrap; }
+.u-items-center { align-items: center; }
+.u-items-start { align-items: flex-start; }
+.u-items-end { align-items: flex-end; }
+.u-items-baseline { align-items: baseline; }
+.u-items-stretch { align-items: stretch; }
+.u-justify-between { justify-content: space-between; }
+.u-justify-center { justify-content: center; }
+.u-justify-end { justify-content: flex-end; }
+.u-justify-start { justify-content: flex-start; }
+.u-flex-1-min { flex: 1; min-width: 0; }
+.u-shrink-0 { flex-shrink: 0; }
+.u-min-w-0 { min-width: 0; }
+.u-w-full { width: 100%; }
+.u-h-full { height: 100%; }
+.u-grid-2 { display: grid; grid-template-columns: 1fr 1fr; }
+.u-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+.u-grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.u-relative { position: relative; }
+.u-absolute { position: absolute; }
+.u-overflow-auto { overflow: auto; }
+.u-overflow-x-auto { overflow-x: auto; }
+.u-overflow-hidden { overflow: hidden; }
+.u-pointer { cursor: pointer; }
+.u-gap-2 { gap: 2px; } .u-gap-4 { gap: 4px; } .u-gap-6 { gap: 6px; } .u-gap-8 { gap: 8px; }
+.u-gap-10 { gap: 10px; } .u-gap-12 { gap: 12px; } .u-gap-14 { gap: 14px; } .u-gap-16 { gap: 16px; }
+.u-gap-20 { gap: 20px; } .u-gap-24 { gap: 24px; }
+
+/* Spacing (px) */
+.u-m-0 { margin: 0; }
+.u-mt-0 { margin-top: 0; } .u-mt-2 { margin-top: 2px; } .u-mt-4 { margin-top: 4px; } .u-mt-6 { margin-top: 6px; }
+.u-mt-8 { margin-top: 8px; } .u-mt-10 { margin-top: 10px; } .u-mt-12 { margin-top: 12px; } .u-mt-14 { margin-top: 14px; }
+.u-mt-16 { margin-top: 16px; } .u-mt-20 { margin-top: 20px; } .u-mt-24 { margin-top: 24px; }
+.u-mb-0 { margin-bottom: 0; } .u-mb-2 { margin-bottom: 2px; } .u-mb-4 { margin-bottom: 4px; } .u-mb-6 { margin-bottom: 6px; }
+.u-mb-8 { margin-bottom: 8px; } .u-mb-10 { margin-bottom: 10px; } .u-mb-12 { margin-bottom: 12px; } .u-mb-14 { margin-bottom: 14px; }
+.u-mb-16 { margin-bottom: 16px; } .u-mb-20 { margin-bottom: 20px; } .u-mb-24 { margin-bottom: 24px; }
+.u-ml-4 { margin-left: 4px; } .u-ml-6 { margin-left: 6px; } .u-ml-8 { margin-left: 8px; }
+.u-mr-4 { margin-right: 4px; } .u-mr-6 { margin-right: 6px; } .u-mr-8 { margin-right: 8px; }
+.u-p-0 { padding: 0; } .u-p-4 { padding: 4px; } .u-p-6 { padding: 6px; } .u-p-8 { padding: 8px; }
+.u-p-10 { padding: 10px; } .u-p-12 { padding: 12px; } .u-p-14 { padding: 14px; } .u-p-16 { padding: 16px; }
+.u-p-20 { padding: 20px; } .u-p-24 { padding: 24px; }
+.u-p-4-8 { padding: 4px 8px; } .u-p-6-10 { padding: 6px 10px; } .u-p-8-10 { padding: 8px 10px; }
+.u-p-8-12 { padding: 8px 12px; } .u-p-10-12 { padding: 10px 12px; } .u-p-10-14 { padding: 10px 14px; }
+.u-p-12-16 { padding: 12px 16px; }
+
+/* Text */
+.u-text-2xs { font-size: 0.7rem; }
+.u-text-xs { font-size: 0.75rem; }
+.u-text-sm { font-size: 0.8rem; }
+.u-text-md { font-size: 0.85rem; }
+.u-text-base { font-size: 0.9rem; }
+.u-text-lg { font-size: 1rem; }
+.u-text-xl { font-size: 1.15rem; }
+.u-text-2xl { font-size: 1.25rem; }
+.u-text-3xl { font-size: 1.5rem; }
+.u-fw-400 { font-weight: 400; } .u-fw-500 { font-weight: 500; } .u-fw-600 { font-weight: 600; }
+.u-fw-700 { font-weight: 700; } .u-fw-800 { font-weight: 800; }
+.u-upper { text-transform: uppercase; }
+.u-italic { font-style: italic; }
+.u-mono { font-family: var(--font-mono); }
+.u-center { text-align: center; }
+.u-right { text-align: right; }
+.u-left { text-align: left; }
+.u-nowrap { white-space: nowrap; }
+.u-pre-wrap { white-space: pre-wrap; }
+.u-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.u-break { overflow-wrap: anywhere; }
+.u-lh-tight { line-height: 1.25; }
+.u-lh-relaxed { line-height: 1.55; }
+.u-tracking { letter-spacing: 0.04em; }
+
+/* Text colours (theme tokens) */
+.u-c-primary { color: var(--fg-slate-900); }
+.u-c-strong { color: var(--fg-slate-800); }
+.u-c-body { color: var(--fg-slate-700); }
+.u-c-secondary { color: var(--fg-slate-600); }
+.u-c-muted { color: var(--fg-slate-500); }
+.u-c-faint { color: var(--fg-slate-400); }
+.u-c-white { color: var(--fg-white); }
+.u-c-accent { color: var(--accent-color); }
+.u-c-info { color: var(--fg-sky-600); }
+.u-c-info-strong { color: var(--fg-sky-700); }
+.u-c-link { color: var(--fg-blue-600); }
+.u-c-danger { color: var(--fg-red-600); }
+.u-c-danger-strong { color: var(--fg-red-700); }
+.u-c-warning { color: var(--fg-amber-700); }
+.u-c-warning-strong { color: var(--fg-amber-800); }
+.u-c-success { color: var(--fg-green-700); }
+.u-c-success-strong { color: var(--fg-green-800); }
+
+/* Surfaces, borders */
+.u-bg-surface { background: var(--bg-white); }
+.u-bg-subtle { background: var(--bg-slate-50); }
+.u-bg-muted { background: var(--bg-slate-100); }
+.u-bg-info { background: var(--bg-sky-50); }
+.u-bg-danger { background: var(--bg-red-50); }
+.u-bg-warning { background: var(--bg-amber-50); }
+.u-bg-success { background: var(--bg-green-50); }
+.u-border { border: 1px solid var(--ln-slate-200); }
+.u-border-strong { border: 1px solid var(--ln-slate-300); }
+.u-border-t { border-top: 1px solid var(--ln-slate-200); }
+.u-border-b { border-bottom: 1px solid var(--ln-slate-200); }
+.u-border-0 { border: 0; }
+.u-rounded-4 { border-radius: 4px; } .u-rounded-6 { border-radius: 6px; } .u-rounded-8 { border-radius: 8px; }
+.u-rounded-10 { border-radius: 10px; } .u-rounded-12 { border-radius: 12px; } .u-rounded-full { border-radius: 999px; }
+
+/* Small building blocks */
+.u-card { background: var(--bg-white); border: 1px solid var(--ln-slate-200); border-radius: 8px; padding: 14px; }
+.u-panel { background: var(--bg-slate-50); border: 1px solid var(--ln-slate-200); border-radius: 6px; padding: 10px; }
+.u-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--fg-slate-500); }
+.u-note { font-size: 0.8rem; color: var(--fg-slate-500); line-height: 1.45; }
+.u-empty { padding: 20px; text-align: center; color: var(--fg-slate-500); font-size: 0.85rem; }
+.u-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; border: 1px solid var(--ln-slate-200); background: var(--bg-slate-100); color: var(--fg-slate-700); }
+.u-badge--info { background: var(--bg-sky-50); color: var(--fg-sky-700); border-color: var(--ln-sky-200); }
+.u-badge--danger { background: var(--bg-red-50); color: var(--fg-red-700); border-color: var(--ln-red-200); }
+.u-badge--warning { background: var(--bg-amber-50); color: var(--fg-amber-800); border-color: var(--ln-amber-200); }
+.u-badge--success { background: var(--bg-green-50); color: var(--fg-green-800); border-color: var(--ln-green-200); }
+.u-alert { padding: 10px 12px; border-radius: 6px; border: 1px solid var(--ln-slate-200); background: var(--bg-slate-50); color: var(--fg-slate-700); font-size: 0.85rem; }
+.u-alert--info { background: var(--bg-sky-50); border-color: var(--ln-sky-200); color: var(--fg-sky-800); }
+.u-alert--danger { background: var(--bg-red-50); border-color: var(--ln-red-200); color: var(--fg-red-800); }
+.u-alert--warning { background: var(--bg-amber-50); border-color: var(--ln-amber-200); color: var(--fg-amber-800); }
+.u-alert--success { background: var(--bg-green-50); border-color: var(--ln-green-200); color: var(--fg-green-800); }
+
+/* === Lane C additions (generic utilities only; page classes go in the page's own CSS file) === */
+
+.u-c-ok { color: var(--fg-green-600); }
+.u-c-warn { color: var(--fg-amber-600); }
+
+/* === end of lane C additions === */
+
+/* === Lane D additions (generic utilities only; page classes go in the page's own CSS file) === */
+
+
+/* === end of lane D additions === */
+
+/* === Lane A/B additions === */
+
+
+/* === end of lane A/B additions === */

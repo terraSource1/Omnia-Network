@@ -1,0 +1,15 @@
+ii 	adduser	3.134
+ii 	nginx	1.22.1-9
+ii 	nginx-common	1.22.1-9
+ii 	postgresql-16	16.4-1.pgdg120+1
+ii 	postgresql-client-16	16.4-1.pgdg120+1
+ii 	redis-server	5:7.0.15-1~deb12u1
+ii 	mariadb-server	1:10.11.6-0+deb12u1
+ii 	openssh-server	1:9.2p1-2+deb12u3
+ii 	docker-ce	5:27.3.1-1~debian.12~bookworm
+ii 	docker-compose-plugin	2.29.7-1~debian.12~bookworm
+ii 	wireguard-tools	1.0.20210914-1+b1
+ii 	postfix	3.7.11-0+deb12u1
+ii 	dovecot-imapd	1:2.3.19.1+dfsg1-2.1+deb12u1
+ii 	caddy	2.6.2-5
+rc 	apache2	2.4.62-1~deb12u2

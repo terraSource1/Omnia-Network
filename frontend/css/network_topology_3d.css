@@ -1,0 +1,593 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Omnia Network - 3D Cyber Topology & Infrastructure CSS Stylesheet */
+/* Unified Enterprise Theme: Clean slate/white (#f8fafc, #ffffff), borders (#cbd5e1, #e2e8f0), text (#0f172a), primary accent (#0284c7) */
+
+.infra-dark-container {
+    background: var(--bg-white);
+    color: var(--fg-slate-900);
+    border-radius: 12px;
+    padding: 14px 16px;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    border: 1px solid var(--ln-slate-300);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: calc(100vh - 130px);
+    box-sizing: border-box;
+}
+
+.infra-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ln-slate-300);
+}
+
+.infra-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--fg-slate-900);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: -0.01em;
+}
+
+.infra-subline {
+    font-size: 0.84rem;
+    color: var(--fg-slate-500);
+    margin-top: 3px;
+    font-family: var(--font-sans);
+}
+
+.infra-nav-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--ln-slate-200);
+    padding-bottom: 4px;
+}
+
+.infra-tab-btn {
+    background: var(--bg-slate-100);
+    border: 1px solid var(--ln-slate-300);
+    color: var(--fg-slate-600);
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.infra-tab-btn:hover {
+    background: var(--bg-slate-200);
+    color: var(--fg-sky-600);
+    border-color: var(--ln-sky-600);
+    transform: translateY(-1px);
+}
+
+.infra-tab-btn.active {
+    background: var(--bg-sky-600);
+    border-color: var(--ln-sky-600);
+    color: var(--fg-white);
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+}
+
+.infra-filter-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--bg-slate-50);
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--ln-slate-200);
+}
+
+#infra-global-search {
+    width: 100%;
+    background: var(--bg-white);
+    border: 1px solid var(--ln-slate-300);
+    color: var(--fg-slate-900);
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+#infra-global-search:focus {
+    border-color: var(--ln-sky-600);
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+}
+
+/* 3D Canvas Viewport - Expanded working height */
+.infra-canvas-wrapper {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    height: calc(100vh - 210px);
+    min-height: 820px;
+    background: var(--bg-slate-900);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--ln-slate-300);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* HUD Overlay Elements */
+.infra-hud-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.infra-hud-overlay > * {
+    pointer-events: auto;
+}
+
+.infra-hud-toolbar-top {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: color-mix(in srgb, var(--bg-white) 95%, transparent);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 8px;
+    padding: 6px 10px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.infra-hud-btn {
+    background: var(--bg-white);
+    border: 1px solid var(--ln-slate-300);
+    color: var(--fg-slate-700);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.infra-hud-btn:hover {
+    background: var(--bg-slate-100);
+    border-color: var(--ln-sky-600);
+    color: var(--fg-sky-600);
+}
+
+.infra-hud-btn.active {
+    background: var(--bg-sky-600);
+    border-color: var(--ln-sky-600);
+    color: var(--fg-white);
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+}
+
+.infra-hud-legend {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    max-width: 320px;
+    background: color-mix(in srgb, var(--bg-white) 95%, transparent);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.74rem;
+    color: var(--fg-slate-700);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.infra-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.infra-legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* Status colours of the 3D nodes (fleet_infra_nodes3d.js STATUS_COLORS) */
+.infra-dot-normal { background: #00f5ff; border: 1px solid var(--ln-cyan-600); }
+.infra-dot-warning { background: #ffaa00; border: 1px solid var(--ln-amber-700); }
+.infra-dot-critical { background: #ff0044; border: 1px solid var(--ln-rose-800); }
+
+.infra-legend-hint {
+    max-width: 230px;
+    color: var(--fg-slate-500);
+    font-size: 0.7rem;
+    line-height: 1.35;
+}
+
+.infra-legend-hint[hidden] {
+    display: none;
+}
+
+.infra-hud-style {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--fg-slate-700);
+}
+
+.infra-hud-style select {
+    background: var(--bg-white);
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+    color: var(--fg-slate-900);
+    font-size: 0.76rem;
+    padding: 5px 8px;
+}
+
+.infra-graph-host {
+    width: 100%;
+    height: 100%;
+}
+
+/* Context menu over the 3D canvas, placed at the mouse (viewport coordinates) */
+.infra-context-menu {
+    position: fixed;
+    z-index: 200;
+    background: var(--bg-white);
+    border: 1px solid var(--ln-slate-300);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    border-radius: 8px;
+    padding: 6px;
+    min-width: 220px;
+    display: none;
+    flex-direction: column;
+    gap: 3px;
+    color: var(--fg-slate-900);
+}
+
+.infra-context-menu.open {
+    display: flex;
+}
+
+.infra-context-header {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--fg-sky-600);
+    font-family: var(--font-mono);
+}
+
+.infra-context-item {
+    background: transparent;
+    border: none;
+    color: var(--fg-slate-900);
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 0.77rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.infra-context-item:hover {
+    background: var(--bg-slate-100);
+    color: var(--fg-sky-600);
+}
+
+.infra-context-item.danger:hover {
+    background: var(--bg-red-100);
+    color: var(--fg-red-700);
+}
+
+/* Device panel (fleet_infra_drawer.js): the standard Omnia colours, set here and never
+   inherited, so it reads the same over the dark 3D canvas and in any page theme */
+.infra-node-drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 380px;
+    max-width: 100%;
+    background: var(--bg-white);
+    border-left: 1px solid var(--ln-slate-300);
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.18);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    color: var(--fg-slate-900);
+    color-scheme: light;
+}
+
+.infra-node-drawer.open {
+    transform: translateX(0);
+}
+
+.infra-drawer-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--bg-slate-50);
+}
+
+.infra-drawer-kicker {
+    font-size: 0.72rem;
+    color: var(--fg-sky-600);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.infra-drawer-title {
+    margin: 2px 0 0 0;
+    font-size: 1.1rem;
+    color: var(--fg-slate-900);
+    word-break: break-word;
+}
+
+.infra-drawer-close {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--fg-slate-600);
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 2px 8px;
+}
+
+.infra-drawer-close:hover {
+    border-color: var(--ln-slate-300);
+    color: var(--fg-slate-900);
+}
+
+.infra-drawer-body {
+    padding: 16px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+}
+
+.infra-drawer-card {
+    background: var(--bg-white);
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+}
+
+.infra-drawer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--ln-slate-200);
+}
+
+.infra-drawer-row:last-child {
+    border-bottom: none;
+}
+
+.infra-drawer-label {
+    color: var(--fg-slate-600);
+    font-weight: 600;
+}
+
+.infra-drawer-value {
+    color: var(--fg-slate-900);
+    font-family: var(--font-mono);
+    text-align: right;
+    word-break: break-word;
+}
+
+.infra-drawer-section-title {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--fg-slate-600);
+    text-transform: uppercase;
+}
+
+.infra-drawer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.infra-drawer-note {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--fg-slate-600);
+}
+
+.infra-drawer-action {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    border: 1px solid var(--ln-slate-300);
+    background: var(--bg-white);
+    color: var(--fg-slate-900);
+}
+
+.infra-drawer-action small {
+    display: block;
+    color: var(--fg-slate-600);
+    font-weight: 400;
+}
+
+.infra-drawer-action-title {
+    display: block;
+    font-weight: 700;
+}
+
+.infra-drawer-action:hover {
+    border-color: var(--ln-sky-600);
+    color: var(--fg-sky-600);
+}
+
+.infra-drawer-action.danger {
+    border-color: var(--ln-red-200);
+    color: var(--fg-red-700);
+}
+
+.infra-drawer-action.danger:hover {
+    background: var(--bg-red-50);
+    border-color: var(--ln-red-500);
+}
+
+/* Tab "Threats and metrics" (fleet_infra_metrics.js) */
+.infra-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+}
+
+.infra-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+}
+
+.infra-metric-card {
+    background: var(--bg-white);
+    border: 1px solid var(--ln-slate-200);
+    border-left: 4px solid var(--ln-slate-400);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--fg-slate-900);
+}
+
+.infra-metric-ok { border-left-color: var(--ln-emerald-500); }
+.infra-metric-warning { border-left-color: var(--ln-amber-500); }
+.infra-metric-danger { border-left-color: var(--ln-red-500); }
+
+.infra-metric-title {
+    font-weight: 800;
+    font-size: 0.86rem;
+    color: var(--fg-slate-900);
+}
+
+.infra-metric-value {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--fg-slate-900);
+}
+
+.infra-metric-detail,
+.infra-muted {
+    font-size: 0.76rem;
+    color: var(--fg-slate-500);
+}
+
+.infra-metric-panel {
+    background: var(--bg-white);
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.infra-metric-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.infra-table-wrap {
+    overflow-x: auto;
+}
+
+.infra-metrics-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    color: var(--fg-slate-900);
+}
+
+.infra-metrics-table th {
+    text-align: left;
+    background: var(--bg-slate-50);
+    color: var(--fg-slate-600);
+    font-weight: 700;
+    border-bottom: 1px solid var(--ln-slate-300);
+    padding: 8px 10px;
+}
+
+.infra-metrics-table td {
+    border-bottom: 1px solid var(--ln-slate-200);
+    padding: 8px 10px;
+    vertical-align: top;
+}
+
+.infra-metrics-note {
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--fg-slate-500);
+}
+
+/* Infrastructure view without data from the server: a notice over the empty 3D canvas */
+.infra-empty-state {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    padding: 14px 20px;
+    max-width: 80%;
+    text-align: center;
+    color: var(--fg-slate-300);
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--ln-slate-700);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    pointer-events: none;
+}
+
+.infra-empty-state[hidden] {
+    display: none;
+}

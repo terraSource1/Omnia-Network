@@ -1,0 +1,485 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* ==========================================================================
+   OMNIA NETWORK - DUAL NAVIGATION SYSTEM
+   1. Floating Pill Dock Navigation (Ultra-modern vertical capsule)
+   2. Classic Desktop Expanded Sidebar (Crisp Enterprise Layout)
+   100% harmonized with Omnia's native palette:
+   Canvas #f1f5f9, White #ffffff, Borders #cbd5e1, Primary #0284c7, Slate #0f172a
+   ========================================================================== */
+
+/* MENU BRAND MARK: no Omnia symbol. The dock shows a plain "O" letter, or the customer logo
+   (only installed by a signed pack); the expanded menu shows the written name, or the logo in its place. */
+#sidebar-logo-picture {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    max-height: 34px !important;
+    cursor: pointer !important;
+    font-size: 1.5rem !important;
+    font-weight: 800 !important;
+    color: var(--fg-slate-900) !important;
+    line-height: 1 !important;
+}
+
+#sidebar-logo-img {
+    height: auto !important;
+    max-height: 34px !important;
+    max-width: 34px !important;
+    object-fit: contain !important;
+    flex-shrink: 0 !important;
+    display: block !important;
+}
+
+#sidebar-logo-img[hidden],
+#sidebar-logo-initial[hidden] {
+    display: none !important;
+}
+
+/* a customer logo stands in place of the written name */
+#sidebar-logo-picture.has-custom-logo + #sidebar-company-title {
+    display: none !important;
+}
+
+/* ==========================================================================
+   MODE 1: FLOATING PILL DOCK (.omnia-pill-dock)
+   ========================================================================== */
+.app-container.has-pill-dock {
+    gap: 16px;
+    padding: 12px;
+}
+
+.sidebar.omnia-pill-dock {
+    width: 68px !important;
+    min-width: 68px !important;
+    max-width: 68px !important;
+    height: calc(100vh - 24px) !important;
+    max-height: calc(100vh - 24px) !important;
+    border-radius: 40px !important;
+    padding: 16px 8px !important;
+    margin: auto 0 !important;
+    background: color-mix(in srgb, var(--bg-white) 94%, transparent) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border: 1px solid var(--ln-slate-300) !important;
+    box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+    flex-shrink: 0 !important;
+    z-index: 1000 !important;
+    overflow: visible !important;
+    transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Brand header in Pill Dock */
+.sidebar.omnia-pill-dock .sidebar-brand {
+    border-bottom: none !important;
+    padding: 0 !important;
+    margin-bottom: 6px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+}
+
+.sidebar.omnia-pill-dock .sidebar-brand-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+}
+
+.sidebar.omnia-pill-dock #sidebar-company-title,
+.sidebar.omnia-pill-dock .sidebar-brand-version {
+    display: none !important;
+}
+
+.sidebar.omnia-pill-dock .dock-divider {
+    display: block !important;
+    width: 26px;
+    height: 1px;
+    background: var(--bg-slate-200);
+    margin: 4px auto 10px auto;
+}
+
+/* Scrollable container in Pill Dock */
+.sidebar.omnia-pill-dock .sidebar-scrollable {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto;
+    overflow-x: visible;
+    scrollbar-width: none;
+}
+
+.sidebar.omnia-pill-dock .sidebar-scrollable::-webkit-scrollbar {
+    display: none;
+}
+
+.sidebar.omnia-pill-dock .nav-links {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+}
+
+.sidebar.omnia-pill-dock .nav-links li {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+
+/* Circular Buttons in Pill Dock */
+.sidebar.omnia-pill-dock .nav-link-btn {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    max-width: 48px !important;
+    max-height: 48px !important;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    background: transparent !important;
+    color: var(--fg-slate-600) !important;
+    text-decoration: none !important;
+    border: 1px solid transparent !important;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease !important;
+    cursor: pointer !important;
+}
+
+.sidebar.omnia-pill-dock .nav-link-text {
+    display: none !important;
+}
+
+.sidebar.omnia-pill-dock .nav-link-btn:not(.active):hover {
+    background: var(--bg-slate-100) !important;
+    color: var(--fg-slate-900) !important;
+    border-color: var(--ln-slate-200) !important;
+    transform: scale(1.08) !important;
+}
+
+.sidebar.omnia-pill-dock .nav-link-btn:not(.active):hover svg {
+    stroke: var(--fg-slate-900) !important;
+}
+
+.sidebar.omnia-pill-dock .nav-link-btn.active,
+.sidebar.omnia-pill-dock .nav-links li.active .nav-link-btn {
+    background: var(--bg-sky-600) !important;
+    color: var(--fg-white) !important;
+    border-color: var(--ln-sky-600) !important;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.38) !important;
+    transform: scale(1.04) !important;
+}
+
+.sidebar.omnia-pill-dock .nav-link-btn.active svg,
+.sidebar.omnia-pill-dock .nav-links li.active .nav-link-btn svg {
+    stroke: var(--fg-white) !important;
+}
+
+.sidebar.omnia-pill-dock .nav-icon {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+}
+
+.sidebar.omnia-pill-dock .nav-icon svg {
+    width: 20px !important;
+    height: 20px !important;
+}
+
+/* Footer in Pill Dock */
+.sidebar.omnia-pill-dock .sidebar-footer-settings {
+    border-top: none !important;
+    padding: 6px 0 0 0 !important;
+    margin: 6px 0 0 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+.sidebar.omnia-pill-dock .sidebar-dock-toggle-btn {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    background: var(--bg-slate-50) !important;
+    border: 1px solid var(--ln-slate-300) !important;
+    color: var(--fg-slate-500) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    font-size: 0.85rem !important;
+    font-weight: 800 !important;
+    transition: all 0.2s ease !important;
+    margin-top: 2px !important;
+}
+
+.sidebar.omnia-pill-dock .sidebar-dock-toggle-btn:hover {
+    background: var(--bg-sky-600) !important;
+    color: var(--fg-white) !important;
+    border-color: var(--ln-sky-600) !important;
+    transform: scale(1.1) !important;
+}
+
+.sidebar.omnia-pill-dock .dock-toggle-label {
+    display: none !important;
+}
+
+/* ==========================================================================
+   MODE 2: CLASSIC EXPANDED SIDEBAR (.sidebar:not(.omnia-pill-dock))
+   ========================================================================== */
+.sidebar:not(.omnia-pill-dock) {
+    width: 236px !important;
+    min-width: 236px !important;
+    max-width: 236px !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    padding: 12px 10px !important;
+    background: var(--bg-white) !important;
+    border: 1px solid var(--ln-slate-300) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+    flex-shrink: 0 !important;
+    overflow-y: auto !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .sidebar-brand {
+    padding: 6px 6px 12px 6px !important;
+    border-bottom: 1px solid var(--ln-slate-200) !important;
+    margin-bottom: 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .sidebar-brand-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+}
+
+.sidebar:not(.omnia-pill-dock) #sidebar-logo-picture:not(.has-custom-logo) {
+    display: none !important;
+}
+
+.sidebar:not(.omnia-pill-dock) #sidebar-logo-img {
+    max-width: 170px !important;
+}
+
+.sidebar:not(.omnia-pill-dock) #sidebar-company-title {
+    display: inline-block !important;
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+    color: var(--fg-slate-900) !important;
+    letter-spacing: -0.3px !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .sidebar-brand-version {
+    display: block !important;
+    font-size: 0.72rem !important;
+    color: var(--fg-slate-500) !important;
+    font-weight: 500 !important;
+    padding-left: 2px !important;
+    margin-top: 1px !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .dock-divider {
+    display: none !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .sidebar-scrollable {
+    flex: 1 !important;
+    width: 100% !important;
+    overflow-y: auto !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .nav-links {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    width: 100% !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .nav-link-btn {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 8px 12px !important;
+    border-radius: 6px !important;
+    color: var(--fg-slate-600) !important;
+    text-decoration: none !important;
+    transition: background 0.18s ease, color 0.18s ease !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    height: auto !important;
+    min-height: auto !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .nav-link-btn .nav-link-text {
+    display: inline-block !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    letter-spacing: -0.1px !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .nav-link-btn .nav-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    width: 20px !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .nav-link-btn:not(.active):hover {
+    background: var(--bg-slate-100) !important;
+    color: var(--fg-slate-900) !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .nav-link-btn.active,
+.sidebar:not(.omnia-pill-dock) .nav-links li.active .nav-link-btn {
+    background: var(--bg-sky-600) !important;
+    color: var(--fg-white) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.28) !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .nav-link-btn.active svg,
+.sidebar:not(.omnia-pill-dock) .nav-links li.active .nav-link-btn svg {
+    stroke: var(--fg-white) !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .sidebar-footer-settings {
+    border-top: 1px solid var(--ln-slate-200) !important;
+    padding-top: 8px !important;
+    margin-top: 8px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    width: 100% !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .sidebar-dock-toggle-btn {
+    width: 100% !important;
+    height: 32px !important;
+    border-radius: 6px !important;
+    background: var(--bg-slate-50) !important;
+    border: 1px solid var(--ln-slate-300) !important;
+    color: var(--fg-slate-600) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    cursor: pointer !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    transition: all 0.2s ease !important;
+    padding: 0 10px !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .sidebar-dock-toggle-btn:hover {
+    background: var(--bg-sky-600) !important;
+    color: var(--fg-white) !important;
+    border-color: var(--ln-sky-600) !important;
+}
+
+.sidebar:not(.omnia-pill-dock) .dock-toggle-label {
+    display: inline-block !important;
+}
+
+/* ==========================================================================
+   DYNAMIC BODY-LEVEL FLOATING TOOLTIP
+   ========================================================================== */
+.omnia-floating-pill-tooltip {
+    position: fixed !important;
+    z-index: 9999999 !important;
+    background: var(--bg-white) !important;
+    color: var(--fg-slate-900) !important;
+    padding: 7px 14px !important;
+    border-radius: 9px !important;
+    border: 1px solid var(--ln-slate-300) !important;
+    box-shadow: 0 10px 25px -3px rgba(15, 23, 42, 0.14), 0 4px 8px -2px rgba(15, 23, 42, 0.06) !important;
+    font-weight: 700 !important;
+    font-size: 0.84rem !important;
+    white-space: nowrap !important;
+    pointer-events: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s !important;
+    transform: translateY(-50%) translateX(-6px) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+.omnia-floating-pill-tooltip.visible {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateY(-50%) translateX(0) !important;
+}
+
+.omnia-floating-pill-tooltip .pill-tooltip-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--bg-sky-600);
+    box-shadow: 0 0 6px rgba(2, 132, 199, 0.6);
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.omnia-floating-pill-tooltip::before {
+    content: "";
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-right: 6px solid var(--ln-slate-300);
+}
+
+.omnia-floating-pill-tooltip::after {
+    content: "";
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-right: 5px solid var(--ln-white);
+    margin-right: -1px;
+}

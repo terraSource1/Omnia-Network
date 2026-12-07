@@ -1,0 +1,19 @@
+{
+ "items": [
+  {
+   "id": "4001",
+   "name": "shared-image-snap",
+   "storageLocations": [
+    "eu"
+   ],
+   "sourceDisk": "https://www.googleapis.com/compute/v1/projects/omnia-test-project/zones/europe-west1-b/disks/web-1"
+  },
+  {
+   "id": "4002",
+   "name": "nightly",
+   "storageLocations": [
+    "eu"
+   ]
+  }
+ ]
+}

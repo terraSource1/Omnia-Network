@@ -1,0 +1,27 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Classes that replaced the style="" attributes of these pages (session 4n). Colours: theme tokens only. */
+
+/* Infrastructure: 3D topology tab (hidden with u-hide; the tab switch sets style.display) */
+.infra-tab-topology { display: flex; flex: 1; flex-direction: column; min-height: 0; position: relative; }
+
+/* Inventory and monitor: connection state and round-trip time */
+.fleet-conn-state { font-size: 0.76rem; }
+.fleet-conn-state.is-online { color: var(--fg-green-600); }
+.fleet-conn-state.is-offline { color: var(--fg-red-600); }
+.fleet-conn-state.is-unchecked { color: var(--fg-slate-500); }
+.fleet-conn-rtt { font-size: 0.7rem; font-weight: 700; margin-top: 2px; }
+.fleet-conn-rtt.is-fast { color: var(--fg-green-700); }
+.fleet-conn-rtt.is-slow { color: var(--fg-amber-700); }
+.tech-badge.fleet-drop-badge { font-weight: 800; font-size: 0.84rem; }
+
+/* Monitor: network threat toast severity badge */
+.fleet-threat-sev { font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; border: 1px solid; }
+.fleet-threat-sev.is-critical { background: var(--bg-red-100); color: var(--fg-red-800); border-color: var(--ln-red-800); }
+.fleet-threat-sev.is-high { background: var(--bg-red-100); color: var(--fg-red-600); border-color: var(--ln-red-600); }
+.fleet-threat-sev.is-medium { background: var(--bg-amber-100); color: var(--fg-amber-600); border-color: var(--ln-amber-600); }
+
+/* Monitor: offline devices KPI (red while some device is offline) */
+.fleet-kpi-offline-value { font-size: 1.45rem; font-weight: 800; color: var(--fg-slate-500); margin-top: 4px; }
+.fleet-kpi-offline-note { font-size: 0.75rem; color: var(--fg-slate-500); margin-top: 2px; }
+.fleet-kpi-offline-value.is-alert, .fleet-kpi-offline-note.is-alert { color: var(--fg-red-600); }

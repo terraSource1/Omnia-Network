@@ -1,0 +1,23 @@
+{
+  "servers": [
+    {
+      "id": 42,
+      "name": "web-01",
+      "status": "running",
+      "created": "2025-03-01T10:00:00+00:00",
+      "public_net": {
+        "ipv4": { "id": 501, "ip": "203.0.113.10", "blocked": false, "dns_ptr": "web-01.example.com" },
+        "ipv6": { "id": 502, "ip": "2001:db8:1234::/64", "blocked": false, "dns_ptr": [] },
+        "floating_ips": [701],
+        "firewalls": [ { "id": 38, "status": "applied" } ]
+      },
+      "private_net": [ { "network": 4711, "ip": "10.0.0.2", "alias_ips": ["10.0.0.3"], "mac_address": "86:00:00:2a:7d:e0" } ],
+      "server_type": { "id": 1, "name": "cx22", "cores": 2, "memory": 4, "disk": 40 },
+      "datacenter": { "id": 4, "name": "fsn1-dc14", "location": { "id": 1, "name": "fsn1", "city": "Falkenstein", "country": "DE" } },
+      "image": { "id": 4711, "type": "system", "name": "ubuntu-24.04", "description": "Ubuntu 24.04", "os_flavor": "ubuntu", "os_version": "24.04" },
+      "labels": { "env": "prod" },
+      "volumes": [ 901 ]
+    }
+  ],
+  "meta": { "pagination": { "page": 1, "per_page": 1, "previous_page": null, "next_page": 2, "last_page": 2, "total_entries": 2 } }
+}

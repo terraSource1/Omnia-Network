@@ -1,0 +1,81 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Scheduled backup restore test panel (frontend/js/views/restore_test_panel.js), Settings → System */
+
+.restoretest-panel {
+    margin-top: 14px;
+    border: 1px solid var(--ln-slate-200);
+    border-radius: 8px;
+    padding: 12px 16px;
+    background: var(--bg-slate-50);
+}
+
+.restoretest-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--fg-slate-700);
+}
+
+.restoretest-muted {
+    color: var(--fg-slate-500);
+    font-size: 0.8rem;
+    margin: 4px 0;
+}
+
+.restoretest-banner {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-800);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+.restoretest-latest,
+.restoretest-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 0.82rem;
+}
+
+.restoretest-pill {
+    padding: 1px 8px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.restoretest-ok {
+    background: var(--bg-green-100);
+    color: var(--fg-green-700);
+}
+
+.restoretest-failed {
+    background: var(--bg-red-100);
+    color: var(--fg-red-700);
+}
+
+.restoretest-warn {
+    background: var(--bg-amber-100);
+    color: var(--fg-amber-700);
+}
+
+.restoretest-history {
+    margin-top: 8px;
+    font-size: 0.8rem;
+}
+
+.restoretest-history ul {
+    list-style: none;
+    padding: 0;
+    margin: 6px 0 0 0;
+}
+
+.restoretest-history li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 3px 0;
+}

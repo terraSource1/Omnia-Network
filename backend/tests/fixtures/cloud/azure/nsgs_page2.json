@@ -1,0 +1,98 @@
+{
+ "value": [
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/networkSecurityGroups/subnet-nsg",
+   "name": "subnet-nsg",
+   "location": "westeurope",
+   "properties": {
+    "securityRules": [
+     {
+      "name": "allow-https",
+      "properties": {
+       "priority": 100,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "Tcp",
+       "sourcePortRange": "*",
+       "destinationPortRange": "443",
+       "sourceAddressPrefix": "*",
+       "destinationAddressPrefix": "*"
+      }
+     }
+    ],
+    "defaultSecurityRules": [
+     {
+      "name": "AllowVnetInBound",
+      "properties": {
+       "priority": 65000,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "*",
+       "sourcePortRange": "*",
+       "destinationPortRange": "*",
+       "sourceAddressPrefix": "VirtualNetwork",
+       "destinationAddressPrefix": "VirtualNetwork"
+      }
+     },
+     {
+      "name": "AllowAzureLoadBalancerInBound",
+      "properties": {
+       "priority": 65001,
+       "direction": "Inbound",
+       "access": "Allow",
+       "protocol": "*",
+       "sourcePortRange": "*",
+       "destinationPortRange": "*",
+       "sourceAddressPrefix": "AzureLoadBalancer",
+       "destinationAddressPrefix": "*"
+      }
+     },
+     {
+      "name": "DenyAllInBound",
+      "properties": {
+       "priority": 65500,
+       "direction": "Inbound",
+       "access": "Deny",
+       "protocol": "*",
+       "sourcePortRange": "*",
+       "destinationPortRange": "*",
+       "sourceAddressPrefix": "*",
+       "destinationAddressPrefix": "*"
+      }
+     },
+     {
+      "name": "AllowInternetOutBound",
+      "properties": {
+       "priority": 65001,
+       "direction": "Outbound",
+       "access": "Allow",
+       "protocol": "*",
+       "sourcePortRange": "*",
+       "destinationPortRange": "*",
+       "sourceAddressPrefix": "*",
+       "destinationAddressPrefix": "Internet"
+      }
+     },
+     {
+      "name": "DenyAllOutBound",
+      "properties": {
+       "priority": 65500,
+       "direction": "Outbound",
+       "access": "Deny",
+       "protocol": "*",
+       "sourcePortRange": "*",
+       "destinationPortRange": "*",
+       "sourceAddressPrefix": "*",
+       "destinationAddressPrefix": "*"
+      }
+     }
+    ],
+    "subnets": [
+     {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Network/virtualNetworks/vnet1/subnets/web"
+     }
+    ]
+   }
+  }
+ ]
+}

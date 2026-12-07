@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: AGPL-3.0-only
+   Copyright (C) 2026 Salvatore Lombardo (TerraSource)
+   After the first run (js/views/setup_home.js, session 4j): the company's "First steps" on the
+   home view and the private "Your home network". Buttons are the kit's (.btn, .btn-primary,
+   .btn-ghost, .btn-sm of style.css): only the layout is here. */
+
+.setup-first-steps, .setup-home-step, .setup-home-switch {
+    background: var(--card-bg, var(--bg-white)); border: 1px solid var(--border-color, var(--ln-slate-300)); border-radius: var(--radius-ctl, 3px);
+}
+.setup-first-steps { padding: 14px 16px; }
+.setup-first-steps-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.setup-first-steps-head h2, .setup-home-head h1 { margin: 0; font-size: 1.15em; color: var(--text-primary, var(--fg-slate-900)); }
+.setup-first-steps-head p, .setup-home-head p { margin: 2px 0 0; color: var(--text-secondary, var(--fg-slate-500)); font-size: 0.9em; }
+.setup-first-steps-progress { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 0.85em; color: var(--text-secondary, var(--fg-slate-500)); }
+.setup-first-steps-progress progress { flex: 1; max-width: 280px; height: 0.6em; accent-color: var(--accent, #2b5f91); }
+.setup-first-steps-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.setup-first-step { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border-color, var(--ln-slate-200)); }
+.setup-first-step-num {
+    flex: 0 0 auto; width: 1.9em; height: 1.9em; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%; font-weight: 700; font-size: 0.85em; color: var(--accent, #2b5f91); background: var(--accent-soft, #e7eef6);
+}
+.setup-first-step.is-done .setup-first-step-num { color: var(--fg-white); background: var(--bg-green-700); }
+.setup-first-step-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.setup-first-step-text small, .setup-home-step small { color: var(--text-secondary, var(--fg-slate-500)); }
+.setup-home-done { color: var(--fg-green-700); font-weight: 600; font-size: 0.85em; }
+
+.setup-home { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.setup-home-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.setup-home-step { display: flex; flex-direction: column; gap: 6px; padding: 14px; min-height: 10em; }
+.setup-home-step-n { font-size: 0.75em; font-weight: 700; letter-spacing: 0.06em; color: var(--accent, #2b5f91); }
+.setup-home-step-action { margin-top: auto; }
+.setup-home-switch { padding: 12px 14px; }
+.setup-home-switch p { margin: 0; }
+.setup-home-switch-form { display: flex; flex-direction: column; gap: 6px; max-width: 420px; margin-top: 10px; }
+.setup-home-switch-form small { color: var(--text-secondary, var(--fg-slate-500)); }
+.setup-home-switch-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.setup-home-error { color: var(--fg-red-600); font-weight: 600; margin: 0; }
+/* the kit's .btn and the form's display:flex would beat the hidden attribute (V3-2) */
+.setup-home [hidden], .setup-first-steps [hidden] { display: none !important; }
+.setup-home-ask { color: var(--text-secondary, var(--fg-slate-500)); font-size: 0.85em; font-style: italic; }

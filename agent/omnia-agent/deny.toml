@@ -1,0 +1,88 @@
+# cargo-deny configuration for the Omnia endpoint agent (its own Cargo.lock).
+# Run from agent/omnia-agent/:  cargo deny check
+# Same rules as backend/deny.toml; only the exceptions differ. Keep the two in step.
+# Omnia is AGPL-3.0-only. Every dependency must carry a licence that can be combined with it
+# and that does not stop a later relicensing under the CLA: only permissive licences and the
+# file-level copyleft MPL-2.0 are allowed. Anything not listed below is refused, including an
+# unknown or missing licence and the strong copyleft family (GPL, LGPL, AGPL, SSPL, EUPL).
+
+[graph]
+# Empty: check the dependencies of every target (Linux, Windows, macOS), as the release
+# ships for all of them.
+targets = []
+all-features = false
+no-default-features = false
+
+[output]
+feature-depth = 1
+
+[advisories]
+# RustSec advisory database. A vulnerable crate fails the check; an exception goes in
+# `ignore` with its id and the reason it does not affect Omnia. Review this list at every
+# dependency update: drop an entry as soon as the patched version is in Cargo.lock.
+ignore = [
+    # rsa (Marvin attack) is a timing leak of private-key operations. It comes in through yara-x,
+    # which only verifies Authenticode signatures with public keys. No stable fixed release
+    # (0.10.0 final) exists yet.
+    { id = "RUSTSEC-2023-0071", reason = "only public-key verification in yara-x; no private key" },
+]
+unmaintained = "workspace"
+yanked = "deny"
+
+[licenses]
+# Permissive licences (and MPL-2.0) compatible with AGPL-3.0-only.
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-1-Clause",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    # Data licence of the Mozilla CA root list in webpki-roots: permissive, attribution only.
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    # File-level copyleft: compatible with the GNU licences (MPL-2.0 section 3.3); the
+    # modified files, if any, stay under MPL-2.0. Omnia does not modify them.
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.8
+# The same allow-list serves the backend and the agent crate; an entry one of them does not need
+# is not an error.
+unused-allowed-license = "allow"
+# Omnia's own crates carry Omnia's licence. They are the only AGPL code allowed.
+exceptions = [
+    { crate = "omnia-agent", allow = ["AGPL-3.0-only"] },
+]
+
+[licenses.private]
+ignore = false
+registries = []
+
+[bans]
+# Duplicate versions are common in a dependency tree this size: reported, not fatal.
+multiple-versions = "warn"
+# A `*` version requirement would make the build depend on whatever is newest.
+wildcards = "deny"
+allow-wildcard-paths = true
+highlight = "all"
+workspace-default-features = "allow"
+external-default-features = "allow"
+allow = []
+deny = [
+    # OpenSSL is not used: TLS goes through rustls. Keep it out of the tree.
+    { crate = "openssl-sys", reason = "TLS uses rustls; no system OpenSSL" },
+]
+skip = []
+skip-tree = []
+
+[sources]
+# Only crates.io; no git or private registry dependency.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

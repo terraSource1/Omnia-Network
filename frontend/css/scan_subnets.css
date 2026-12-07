@@ -1,0 +1,93 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Scanner LAN: the Admin's list of subnets (scan_subnets.js) */
+.scan-subnets-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px;
+}
+
+.scan-subnets-title {
+    color: var(--fg-slate-900);
+    font-size: 0.92rem;
+}
+
+.scan-subnets-hint {
+    color: var(--fg-slate-500);
+    font-size: 0.78rem;
+}
+
+.scan-subnets-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.scan-subnets-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--fg-slate-800);
+}
+
+.scan-subnets-field textarea {
+    min-width: 240px;
+    font-family: monospace;
+    font-size: 0.82rem;
+    padding: 6px 8px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+    resize: vertical;
+}
+
+.scan-subnets-field input {
+    width: 120px;
+    padding: 5px 8px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+}
+
+.scan-subnets-side {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.scan-subnets-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.scan-subnets-errors {
+    margin: 0;
+    padding: 6px 10px 6px 26px;
+    border: 1px solid var(--ln-red-300);
+    border-radius: 6px;
+    background: var(--bg-red-50);
+    color: var(--fg-red-800);
+    font-size: 0.8rem;
+}
+
+.scan-subnets-progress {
+    font-size: 0.8rem;
+    color: var(--fg-slate-700);
+    border-top: 1px dashed var(--ln-slate-200);
+    padding-top: 8px;
+}
+
+.scan-subnets-done {
+    margin: 4px 0 0 0;
+    padding-left: 18px;
+    max-height: 160px;
+    overflow-y: auto;
+}
+
+.scan-subnets-warning {
+    color: var(--fg-amber-700);
+    font-weight: 600;
+}

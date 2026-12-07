@@ -1,0 +1,7 @@
+{
+ "error": {
+  "code": 403,
+  "message": "secret-looking provider text that must never be echoed",
+  "status": "PERMISSION_DENIED"
+ }
+}

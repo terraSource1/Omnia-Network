@@ -1,0 +1,8 @@
+<ErrorResponse xmlns="https://sts.amazonaws.com/doc/2011-06-15/">
+  <Error>
+    <Type>Sender</Type>
+    <Code>InvalidClientTokenId</Code>
+    <Message>The security token included in the request is invalid. AKIAIOSFODNN7EXAMPLE</Message>
+  </Error>
+  <RequestId>4d4a6b1c-0000-4000-8000-000000000001</RequestId>
+</ErrorResponse>

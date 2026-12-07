@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DescribeSnapshotAttributeResponse xmlns="http://ec2.amazonaws.com/doc/2016-11-15/">
+    <requestId>59dbff89-35bd-4eac-99ed-be587EXAMPLE</requestId>
+    <snapshotId>snap-0public000000001</snapshotId>
+    <createVolumePermission>
+        <item><group>all</group></item>
+    </createVolumePermission>
+</DescribeSnapshotAttributeResponse>

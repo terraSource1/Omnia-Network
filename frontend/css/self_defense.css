@@ -1,0 +1,266 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Settings → Autodifesa (session 19k): the defence cards (js/views/settings_self_defense.js), bans,
+   locked accounts and integrity (settings_self_defense_lists.js), the audit log
+   (settings_self_defense_audit.js) */
+.sd-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.sd-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sd-card h4 {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--fg-slate-900);
+}
+
+.sd-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px 20px;
+}
+
+.sd-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sd-field-switch {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+}
+
+.sd-field-switch .sd-help {
+    flex-basis: 100%;
+}
+
+.sd-field-list {
+    grid-column: 1 / -1;
+}
+
+.sd-field label {
+    font-size: 0.85rem;
+    color: var(--fg-slate-700);
+    font-weight: 600;
+}
+
+.sd-field input[type="number"] {
+    max-width: 160px;
+    padding: 6px 8px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.sd-field textarea {
+    max-width: 420px;
+    padding: 6px 8px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 0.85rem;
+}
+
+.sd-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.sd-switch input {
+    width: 18px;
+    height: 18px;
+}
+
+.sd-state {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.sd-on {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.sd-off {
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+}
+
+.sd-help,
+.sd-hint {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--fg-slate-500);
+}
+
+.sd-missing {
+    font-style: italic;
+}
+
+.sd-error {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--bg-red-50);
+    border: 1px solid var(--ln-red-200);
+    color: var(--fg-red-700);
+    font-size: 0.85rem;
+}
+
+.sd-actions,
+.sd-audit-bar,
+.sd-pager {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.sd-integrity {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--ln-slate-200);
+    background: var(--bg-slate-50);
+}
+
+.sd-integrity p {
+    margin: 0;
+}
+
+.sd-integrity-changed {
+    border-color: var(--ln-red-300);
+    background: var(--bg-red-50);
+}
+
+.sd-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.sd-badge-ok {
+    background: var(--bg-green-100);
+    color: var(--fg-green-800);
+}
+
+.sd-badge-changed {
+    background: var(--bg-red-100);
+    color: var(--fg-red-800);
+}
+
+.sd-badge-unknown {
+    background: var(--bg-slate-200);
+    color: var(--fg-slate-700);
+}
+
+.sd-paths {
+    margin: 0;
+    padding-left: 18px;
+    max-height: 180px;
+    overflow-y: auto;
+    font-size: 0.8rem;
+}
+
+.sd-table-wrap {
+    overflow-x: auto;
+}
+
+.sd-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+.sd-table th,
+.sd-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ln-slate-200);
+    text-align: left;
+    vertical-align: top;
+}
+
+.sd-table th {
+    color: var(--fg-slate-600);
+    font-weight: 700;
+}
+
+.sd-num {
+    text-align: right;
+}
+
+.sd-details {
+    word-break: break-word;
+    max-width: 420px;
+}
+
+.sd-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+}
+
+.sd-filter select {
+    padding: 5px 8px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+}
+
+.sd-verify {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+}
+
+.sd-verify-ok {
+    background: var(--bg-green-50);
+    border: 1px solid var(--ln-green-200);
+    color: var(--fg-green-800);
+}
+
+.sd-verify-broken {
+    background: var(--bg-red-50);
+    border: 1px solid var(--ln-red-200);
+    color: var(--fg-red-700);
+}
+
+/* lock an account by hand (session 20b-sec-fix, I6) */
+.sd-lock-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.sd-lock-form input[type="text"] {
+    min-width: 180px;
+    padding: 6px 8px;
+    border: 1px solid var(--ln-slate-300);
+    border-radius: 6px;
+}
+
+.sd-lock-form .sd-hint {
+    flex-basis: 100%;
+}

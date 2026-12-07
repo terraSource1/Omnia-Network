@@ -1,0 +1,15 @@
+<ListUsersResponse xmlns="https://iam.amazonaws.com/doc/2010-05-08/">
+   <ListUsersResult>
+      <Users>
+         <member>
+            <UserId>AIDACKCEVSQ6C3EXAMPLE</UserId>
+            <Path>/ci/</Path>
+            <UserName>bob</UserName>
+            <Arn>arn:aws:iam::123456789012:user/ci/bob</Arn>
+            <CreateDate>2024-05-10T10:00:00Z</CreateDate>
+         </member>
+      </Users>
+      <IsTruncated>false</IsTruncated>
+   </ListUsersResult>
+   <ResponseMetadata><RequestId>7a62c49f-347e-4fc4-9331-6e8eEXAMPLF</RequestId></ResponseMetadata>
+</ListUsersResponse>

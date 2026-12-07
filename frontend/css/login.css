@@ -1,0 +1,262 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Login page styles (moved out of login.html for the CSP: no inline <style>) */
+body {
+    background-color: #0b1120;
+    background-image: 
+        radial-gradient(ellipse at top right, rgba(29, 78, 216, 0.15), transparent 50%),
+        radial-gradient(ellipse at bottom left, rgba(126, 34, 206, 0.15), transparent 50%);
+    margin: 0;
+    overflow: hidden;
+}
+
+/* Dark Theme Overrides for Login - Completely removes white borders */
+.login-card,
+.login-card.glass-panel,
+#login-form-container,
+#loading-container {
+    background: rgba(15, 23, 42, 0.85) !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
+    color: var(--fg-slate-50);
+}
+
+.login-logo p, .options-row label {
+    color: var(--fg-slate-400) !important;
+}
+
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100vw;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 32px 36px;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.login-logo {
+    margin-bottom: 24px;
+}
+
+.login-logo h2 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.login-logo span {
+    color: var(--accent-color);
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px 16px 10px 40px;
+    background: rgba(30, 41, 59, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    color: var(--fg-slate-50);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.input-group input:focus {
+    border-color: var(--accent-color);
+    background: rgba(30, 41, 59, 0.9);
+    box-shadow: none;
+}
+
+.input-icon, .eye-icon {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--fg-slate-500);
+}
+
+.input-icon { left: 14px; }
+.eye-icon { right: 14px; cursor: pointer; }
+
+.options-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    font-size: 0.85rem;
+}
+
+.options-row label {
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.options-row a {
+    color: var(--accent-color);
+    text-decoration: none;
+}
+
+.options-row a:hover {
+    text-decoration: underline;
+}
+
+.btn-block {
+    width: 100%;
+    padding: 10px;
+    font-size: 0.95rem;
+    border-radius: 4px;
+}
+
+#error-msg {
+    color: var(--fg-red-500);
+    font-size: 0.9rem;
+    margin-top: 15px;
+    font-weight: 600;
+    display: none;
+}
+
+.animation-container {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    border-top-color: var(--accent-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Language picker of the login page (js/login_i18n.js) */
+.login-language {
+    display: flex;
+    justify-content: flex-end;
+    margin: -12px -16px 8px 0;
+}
+
+.login-language-select {
+    background: rgba(15, 23, 42, 0.6);
+    color: var(--fg-slate-300);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.login-language-select:focus-visible {
+    outline: 2px solid var(--ln-sky-600);
+    outline-offset: 2px;
+}
+
+/* Second factor step (js/login_two_factor.js) */
+.two-factor-panel { text-align: left; }
+.two-factor-title { color: var(--fg-slate-50); font-size: 1.15rem; margin: 0 0 8px; }
+.two-factor-text { color: var(--fg-slate-400); font-size: 0.88rem; line-height: 1.45; margin: 0 0 14px; }
+.two-factor-error { color: var(--fg-red-500); font-size: 0.9rem; font-weight: 600; margin-top: 12px; }
+.two-factor-link { background: none; border: none; color: var(--accent-color); cursor: pointer; font-size: 0.85rem; margin-top: 14px; padding: 0; }
+.two-factor-link:hover { text-decoration: underline; }
+.two-factor-qr { display: block; width: 200px; height: 200px; margin: 0 auto 14px; background: var(--bg-white); border-radius: 8px; }
+.two-factor-key { display: block; word-break: break-all; font-family: monospace; font-size: 0.85rem; color: var(--fg-slate-200); background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 4px; padding: 8px 10px; margin-bottom: 16px; }
+.two-factor-codes { columns: 2; font-family: monospace; font-size: 0.85rem; color: var(--fg-slate-200); margin: 0 0 18px; padding-left: 22px; }
+.two-factor-codes li { margin-bottom: 6px; }
+
+/* First-run setup (js/setup_and_recovery.js): kind of installation, names, username, password */
+.setup-wizard {
+    max-width: 520px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    text-align: left;
+    padding: 28px 32px;
+}
+.setup-wizard-head { text-align: center; margin-bottom: 20px; }
+.setup-wizard-head h2 { color: var(--fg-sky-400); font-size: 1.5rem; margin: 6px 0 4px; font-weight: 800; }
+.setup-wizard-head p, .setup-hint { color: var(--fg-slate-400); font-size: 0.82rem; line-height: 1.4; margin: 0; }
+.setup-wizard label.setup-label { font-size: 0.8rem; color: var(--fg-slate-400); margin-bottom: 4px; display: block; }
+.setup-wizard .input-group input { padding-left: 12px; }
+.setup-names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.setup-error { color: var(--fg-red-500); font-size: 0.85rem; margin-bottom: 14px; font-weight: 600; }
+.rescue-installation { color: var(--fg-slate-200); font-size: 0.9rem; margin: 0 0 14px; }
+@media (max-width: 480px) {
+    .setup-wizard { padding: 20px 16px; }
+    .setup-names { grid-template-columns: 1fr; }
+}
+.setup-wizard-icon { font-size: 2.6rem; }
+.setup-code-input { text-transform: uppercase; }
+.two-factor-steps { color: var(--fg-slate-300); font-size: 0.85rem; line-height: 1.45; margin: 0 0 12px; padding-left: 20px; text-align: left; }
+.two-factor-steps li { margin-bottom: 4px; }
+.two-factor-privacy { font-size: 0.8rem; }
+/* Session 4j: "Forgot your password?" explained and "No account? Ask the administrator" (js/login_page.js) */
+.login-help {
+    margin: -10px 0 20px; padding: 14px 16px; text-align: left; border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(30, 41, 59, 0.6);
+}
+.login-help[hidden] { display: none; }
+.login-help-title { color: var(--fg-slate-50); font-size: 1rem; margin: 0 0 10px; }
+.login-help-who { margin-bottom: 12px; }
+.login-help-who:last-of-type { margin-bottom: 8px; }
+.login-help-who strong { display: block; color: var(--fg-slate-200); font-size: 0.88rem; }
+.login-help-who p { color: var(--fg-slate-400); font-size: 0.82rem; line-height: 1.45; margin: 2px 0 6px; }
+.login-help-close { display: block; margin-left: auto; }
+.login-no-account { color: var(--fg-slate-400); font-size: 0.82rem; text-align: center; margin: 16px 0 0; }
+.setup-privacy { margin: 0 0 12px; padding: 8px 10px; border-left: 3px solid var(--ln-sky-400); background: rgba(56, 189, 248, 0.06); }
+/* First-run setup, step 1: the language (js/setup_language_step.js) */
+.setup-lang-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 14px; }
+.setup-lang-option {
+    padding: 12px 14px; border-radius: 6px; cursor: pointer; text-align: left; font-size: 0.95rem; font-weight: 600;
+    color: var(--fg-slate-50); background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.setup-lang-option:hover, .setup-lang-option:focus-visible { border-color: var(--ln-sky-400); outline: none; }
+.setup-lang-option.is-selected { border-color: var(--ln-sky-400); background: rgba(56, 189, 248, 0.15); box-shadow: 0 0 0 1px var(--ln-sky-400); }
+.setup-lang-later { text-align: center; }
+
+/* login.html carries German placeholder texts: hidden until js/login_i18n.js applied the language */
+html:not(.login-i18n-ready) [data-i18n],
+html:not(.login-i18n-ready) .login-logo p {
+    visibility: hidden;
+}
+html:not(.login-i18n-ready) [data-i18n-placeholder]::placeholder {
+    color: transparent;
+}
+
+/* Markup moved out of style="" attributes (session 4n) */
+.login-logo-centered { text-align: center; }
+.login-brand-logo { max-width: 220px; max-height: 96px; width: auto; height: auto; margin: 0 auto 16px auto; object-fit: contain; }
+.login-company-title { color: var(--fg-white); font-size: 2.3rem; letter-spacing: -0.5px; margin-bottom: 6px; }
+.login-brand-name { font-weight: 800; color: var(--fg-white); }
+.login-brand-accent { font-weight: 800; color: var(--fg-sky-600); }
+.login-tagline { color: var(--fg-slate-400); font-size: 0.9rem; margin-top: 4px; letter-spacing: 0.5px; }
+.login-options-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+.login-protection-note { font-size: 0.82rem; color: var(--fg-slate-400); display: flex; align-items: center; gap: 6px; }
+.login-connecting { color: var(--accent-color); }
+/* login_page.js shows the overlay with display:flex and fades it with opacity */
+.login-alert-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); z-index: 9999; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s; }
+.login-alert-box { background: rgba(30, 41, 59, 0.95); border: 1px solid rgba(255, 255, 255, 0.1); padding: 30px; border-radius: 16px; width: 350px; text-align: center; color: var(--fg-white); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5); transform: translateY(-20px); transition: transform 0.3s; pointer-events: auto; }
+.login-alert-icon { font-size: 3rem; margin-bottom: 10px; }
+.login-alert-title { margin-bottom: 15px; color: var(--fg-blue-500); }
+.login-alert-text { color: var(--fg-slate-400); font-size: 0.95rem; line-height: 1.5; margin-bottom: 25px; }
+.login-alert-button { background: var(--bg-blue-500); color: var(--fg-white); width: 100%; padding: 12px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; transition: background 0.3s; }

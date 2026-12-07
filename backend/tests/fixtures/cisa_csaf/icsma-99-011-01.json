@@ -1,0 +1,31 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "distribution": { "tlp": { "label": "CLEAR" } },
+    "publisher": { "category": "coordinator", "name": "Test coordinator", "namespace": "https://example.invalid/" },
+    "title": "Example Medical Infusion Gateway",
+    "tracking": {
+      "current_release_date": "2099-01-11T07:00:00.000000Z",
+      "id": "ICSMA-99-011-01",
+      "initial_release_date": "2099-01-11T07:00:00.000000Z",
+      "revision_history": [ { "date": "2099-01-11T07:00:00.000000Z", "number": "1", "summary": "Initial Publication" } ],
+      "status": "final",
+      "version": "1"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "Example Medical",
+        "branches": [
+          { "category": "product_name", "name": "Infusion Gateway", "product": { "name": "Example Medical Infusion Gateway", "product_id": "CSAFPID-0001" } }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    { "cve": "CVE-2099-6001", "product_status": { "known_affected": [ "CSAFPID-0001" ] } }
+  ]
+}

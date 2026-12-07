@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Example alerts and advisories</title>
+  <id>https://www.example.ca/feed</id>
+  <updated>2026-11-05T10:00:00Z</updated>
+  <entry>
+    <title>AV26-700 - Vendor Z security advisory</title>
+    <id>https://www.example.ca/en/alerts-advisories/av26-700</id>
+    <link rel="self" href="https://www.example.ca/self/av26-700"/>
+    <link rel="alternate" href="https://www.example.ca/en/alerts-advisories/av26-700"/>
+    <updated>2026-11-05T10:00:00Z</updated>
+    <summary></summary>
+    <content type="html">&lt;p&gt;Vendor Z published updates for CVE-2026-9999.&lt;/p&gt;</content>
+  </entry>
+</feed>

@@ -1,0 +1,15 @@
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Calculating upgrade...
+The following packages will be upgraded:
+  libssl3 openssl snapd vim-common
+4 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+Inst libssl3 [3.0.2-0ubuntu1.15] (3.0.2-0ubuntu1.18 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst openssl [3.0.2-0ubuntu1.15] (3.0.2-0ubuntu1.18 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst snapd [2.63+22.04ubuntu0.1] (2.65.3+22.04 Ubuntu:22.04/jammy-updates [amd64])
+Inst vim-common [2:8.2.3995-1ubuntu2.17] (2:8.2.3995-1ubuntu2.19 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [all]) [vim-tiny:amd64 ]
+Conf libssl3 (3.0.2-0ubuntu1.18 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf openssl (3.0.2-0ubuntu1.18 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf snapd (2.65.3+22.04 Ubuntu:22.04/jammy-updates [amd64])
+Conf vim-common (2:8.2.3995-1ubuntu2.19 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [all])

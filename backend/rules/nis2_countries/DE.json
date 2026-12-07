@@ -1,0 +1,78 @@
+{
+  "country": "DE",
+  "name": { "it": "Germania", "de": "Deutschland", "en": "Germany", "fr": "Allemagne", "es": "Alemania" },
+  "law": "BSI-Gesetz (BSIG) in der Fassung des NIS-2-Umsetzungs- und Cybersicherheitsstärkungsgesetzes (NIS2UmsuCG), § 32 (Umsetzung von Art. 23 der Richtlinie (EU) 2022/2555)",
+  "authority": {
+    "name": "Bundesamt für Sicherheit in der Informationstechnik (BSI), gemeinsame Meldestelle von BSI und BBK",
+    "portal_url": "https://portal.bsi.bund.de",
+    "verified": true
+  },
+  "awareness": {
+    "rule": "Deadlines run from becoming aware (Kenntniserlangung) of the significant incident; the BSI states that every deadline is a maximum and the report is due without undue delay.",
+    "verified": true
+  },
+  "stages": [
+    {
+      "id": "early_warning",
+      "local_name": "Frühe Erstmeldung",
+      "deadline_hours": 24,
+      "from": "awareness",
+      "law_ref": "§ 32 Abs. 1 Nr. 1 BSIG",
+      "contents": ["suspected_malicious", "cross_border"],
+      "verified": true
+    },
+    {
+      "id": "notification",
+      "local_name": "Meldung (Folgemeldung)",
+      "deadline_hours": 72,
+      "from": "awareness",
+      "law_ref": "§ 32 Abs. 1 Nr. 2 BSIG",
+      "contents": ["update_early_warning", "initial_assessment", "severity_impact", "indicators_of_compromise"],
+      "verified": true
+    },
+    {
+      "id": "final_report",
+      "local_name": "Abschlussmeldung",
+      "deadline_months": 1,
+      "from": "notification_sent",
+      "law_ref": "§ 32 Abs. 1 Nr. 4 BSIG",
+      "contents": ["detailed_description", "threat_or_root_cause", "mitigation_measures", "cross_border_impact"],
+      "verified": true
+    }
+  ],
+  "other_reports": [
+    {
+      "id": "intermediate_report",
+      "local_name": "Zwischenmeldung",
+      "when": "on_request",
+      "law_ref": "§ 32 Abs. 1 Nr. 3 BSIG",
+      "verified": true
+    },
+    {
+      "id": "progress_report",
+      "local_name": "Fortschrittsmeldung",
+      "when": "monthly_while_ongoing",
+      "note": "If the incident is still ongoing when the final report is due: a progress report instead, and the final report once the incident has been fully handled. The monthly cadence of further progress reports is not stated in § 32 Abs. 2 as checked.",
+      "law_ref": "§ 32 Abs. 2 BSIG",
+      "verified": false
+    }
+  ],
+  "significant_incident_cases": [
+    { "code": "§ 2 Nr. 11 BSIG", "applies_to": ["important", "essential"], "summary": "An incident that has caused or can cause serious operational disruption of the services or financial losses for the entity, or that has affected or can affect other persons through considerable material or immaterial damage.", "verified": true },
+    { "code": "EU 2024/2690", "applies_to": ["digital_infrastructure"], "summary": "For DNS, TLD, cloud, data centre, CDN, managed (security) service providers, online marketplaces, search engines, social networks and trust services: the criteria of Implementing Regulation (EU) 2024/2690 apply; the BSI presumes other sectors' incidents significant when at least one of its Art. 3(1) criteria is met.", "verified": true }
+  ],
+  "applies_from": {
+    "text": "The NIS2UmsuCG and its registration and reporting obligations are in force since 6 December 2025. Entities not yet registered in the BSI-Portal report through the BSI's interim online form; operators of critical facilities and federal bodies keep their existing channels for now.",
+    "verified": true
+  },
+  "notes": "Omnia never sends anything to the BSI: the company submits each report itself in the BSI-Portal (ELSTER organisation certificate required). Mark each stage as sent after submitting it.",
+  "sources": [
+    { "title": "§ 32 BSIG (gesetze-im-internet.de)", "url": "https://www.gesetze-im-internet.de/bsig_2025/__32.html" },
+    { "title": "Directive (EU) 2022/2555, art. 23 (EUR-Lex)", "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555" },
+    { "title": "BSI - NIS-2-Meldepflicht", "url": "https://www.bsi.bund.de/DE/Themen/Regulierte-Wirtschaft/NIS-2-regulierte-Unternehmen/NIS-2-Infopakete/NIS-2-Meldepflicht/NIS-2-Meldepflicht_node.html" },
+    { "title": "BSI - Anleitung zur Meldung im BSI-Portal", "url": "https://www.bsi.bund.de/DE/Themen/Regulierte-Wirtschaft/NIS-2-regulierte-Unternehmen/BSI-Portal/NIS-2-Anleitung-Meldung/Anleitung-Meldung.html" },
+    { "title": "BSI - Presse: NIS-2-Umsetzungsgesetz ab morgen in Kraft (5.12.2025)", "url": "https://www.bsi.bund.de/DE/Service-Navi/Presse/Pressemitteilungen/Presse2025/251205_NIS-2-Umsetzungsgesetz_in_Kraft.html" },
+    { "title": "Durchführungsverordnung (EU) 2024/2690", "url": "https://data.europa.eu/eli/reg_impl/2024/2690/oj" }
+  ],
+  "checked_at": "2026-11-05"
+}

@@ -1,0 +1,1 @@
+[{"ghsa_id":"GHSA-abcd-efgh-ijkl","cve_id":"CVE-2026-2222","html_url":"https://github.com/advisories/GHSA-abcd-efgh-ijkl","summary":"Prototype pollution in example-lib","description":"Long text","severity":"moderate","published_at":"2026-11-04T18:00:00Z","vulnerabilities":[{"package":{"ecosystem":"npm","name":"example-lib"}}]}]

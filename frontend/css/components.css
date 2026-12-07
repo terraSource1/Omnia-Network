@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Salvatore Lombardo (TerraSource) */
+/* Classes that replaced the style="" attributes of these pages (session 4n). Colours: theme tokens only. */
+
+/* Agent hub: integrity bar (width from data-dyn-style) */
+.agent-hub-health-fill { width: 0; height: 100%; background: var(--bg-green-600); }
+
+/* Cable diagnostics: interface status badge */
+.cable-status-badge { color: var(--fg-white); padding: 1px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; }
+.cable-status-badge.is-fault { background: var(--bg-red-600); }
+.cable-status-badge.is-degraded { background: var(--bg-orange-600); }
+.cable-status-badge.is-ok { background: var(--bg-green-600); }
+
+/* Command palette: result badge and asset quick-detail state */
+.omnia-palette-item-badge--solid { background: var(--bg-sky-600); color: var(--fg-white); }
+.omnia-palette-item-badge--solid.is-offline { background: var(--bg-red-600); }
+.omnia-palette-item-badge--solid.is-online { background: var(--bg-green-600); }
+.palette-asset-state { font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+.palette-asset-state.is-offline { background: var(--bg-red-100); color: var(--fg-red-600); }
+.palette-asset-state.is-online { background: var(--bg-green-100); color: var(--fg-green-600); }

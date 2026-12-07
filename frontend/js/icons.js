@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Salvatore Lombardo (TerraSource)
+// Omnia Web Enterprise - Monochromatic Outline SVG Icon System
+// Stile: Lucide / Heroicons (tratto sottile 1.75px, monocromatico, geometrico, enterprise B2B SaaS)
+
+(function(window) {
+    'use strict';
+
+    const ICONS = {
+        'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+        'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+        'refresh': '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/>',
+        'home': '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+        'tools': '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+        'reports': '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+        'fleet': '<rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+        'wrench': '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+        'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        'user': '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+        'calendar': '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+        'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+        'award': '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>',
+        'network': '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+        'monitor': '<rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+        'settings': '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+        'printer': '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+        'clipboard': '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>',
+        'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+        'alert': '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+        'check': '<polyline points="20 6 9 17 4 12"/>',
+        'chevron-down': '<polyline points="6 9 12 15 18 9"/>',
+        'chevron-right': '<polyline points="9 18 15 12 9 6"/>',
+        'fullscreen': '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
+        'layers': '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+        'window-split': '<rect x="2" y="3" width="20" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/>',
+        'book': '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+        'file-text': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>',
+        'search': '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+        'zap': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+        'plus': '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+        'trash': '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+        'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+        'building': '<rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="9" y1="22" x2="9" y2="18"/><line x1="15" y1="22" x2="15" y2="18"/><line x1="18" y1="6" x2="18" y2="6.01"/><line x1="18" y1="10" x2="18" y2="10.01"/><line x1="18" y1="14" x2="18" y2="14.01"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="10" x2="6.01" y2="10"/><line x1="6" y1="14" x2="6.01" y2="14"/><line x1="12" y1="6" x2="12.01" y2="6"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="12" y1="14" x2="12.01" y2="14"/>',
+        'factory': '<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4H2z"/><line x1="17" y1="18" x2="17" y2="18.01"/><line x1="12" y1="18" x2="12" y2="18.01"/><line x1="7" y1="18" x2="7" y2="18.01"/>',
+        'inbox': '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+        'package': '<line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+        'activity': '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+        'edit': '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+        'message-square': '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+        'close': '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+        'phone': '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+        'tag': '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+        'shield': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        'radio': '<circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>',
+        'panel-left': '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/>',
+        'menu': '<line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="18" x2="20" y2="18"/>',
+        'chevron-left': '<polyline points="15 18 9 12 15 6"/>',
+        'forklift': '<path d="M19 5v14m0 0h4M5 19H3a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h4l4 4h5v4h-2M7 11V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v5"/><circle cx="6" cy="19" r="2"/><circle cx="16" cy="19" r="2"/>',
+        'folder': '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z"/>',
+        'save': '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+        'cpu': '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>',
+        'link': '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+        'zoom-in': '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>',
+        'zoom-out': '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>',
+        'sliders': '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+        'database': '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+        'bot': '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+        'terminal': '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
+        'keyboard': '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/>',
+        'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+        'file-plus': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 12v6"/>',
+        'folder-open': '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
+        'wifi': '<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/>',
+        'book-open': '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+        'crosshair': '<circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y1="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/>',
+        'layout': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>',
+        // Dedicated Cybersecurity Suite (Adobe Stock / SOC Vector Line Standards)
+        'cyber-soc': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="2.5"/><path d="M12 8.5V6M12 16v-2.5M8.5 11H6M18 11h-2.5"/>',
+        'cyber-radar': '<circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10"/><path d="M12 6a6 6 0 0 1 6 6"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="12" x2="19.07" y2="4.93"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/>',
+        'cyber-network': '<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><circle cx="7" cy="7" r="1" fill="currentColor"/><circle cx="12" cy="7" r="1" fill="currentColor"/><circle cx="17" cy="7" r="1" fill="currentColor"/><path d="M7 10v4M12 10v4M17 10v4"/>',
+        'cyber-hardware': '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3"/>',
+        'cyber-breach': '<path d="m14 8 2.5-2.5a3.5 3.5 0 0 1 5 5L19 13"/><path d="m10 16-2.5 2.5a3.5 3.5 0 0 1-5-5L5 11"/><line x1="8" y1="8" x2="16" y2="16"/><line x1="13" y1="3" x2="11" y2="7"/><line x1="13" y1="17" x2="11" y2="21"/>',
+        'cyber-malware': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><circle cx="12" cy="16" r="1" fill="currentColor"/><path d="m9.5 10.5 5 5M14.5 10.5l-5 5"/>',
+        'cyber-health': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="8 12 10 12 11 9 13 15 14 12 16 12"/>',
+        'cyber-config': '<rect x="5" y="11" width="14" height="10" rx="2"/><circle cx="12" cy="16" r="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        'cyber-server': '<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>',
+        'server': '<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>',
+        'cloud': '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+        // Side menu (session 4k, style A: one drawing per entry, drawn for stroke 1.5 with round ends)
+        'floor-plan': '<rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 11h5.5M11.5 11H21M11 3v4.5M11 14v7"/><circle cx="16" cy="6.8" r="1.5"/>',
+        'plug-off': '<path d="M2 12h2.5"/><path d="M4.5 7.5h5A1.5 1.5 0 0 1 11 9v6a1.5 1.5 0 0 1-1.5 1.5h-5z"/><path d="M11 10h2.5M11 14h2.5"/><path d="M19.5 7.5h-3v9h3z"/><path d="M19.5 12H22"/><path d="M15.2 3.5 14.4 5.5M15.2 20.5l-.8-2"/>',
+        'radar-sweep': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 6.4-6.4"/><circle cx="16.2" cy="16.4" r="1"/>',
+        'network-tree': '<rect x="9" y="3" width="6" height="5" rx="1"/><path d="M12 8v3.5M5 11.5h14M5 11.5V15M12 11.5V15M19 11.5V15"/><circle cx="5" cy="17.5" r="2.5"/><circle cx="12" cy="17.5" r="2.5"/><circle cx="19" cy="17.5" r="2.5"/>',
+        'hardware-list': '<rect x="3" y="3" width="8" height="18" rx="1.5"/><path d="M5.8 7h2.4M5.8 10.5h2.4"/><circle cx="7" cy="17" r="1"/><path d="M14.5 6.5H21M14.5 11H21M14.5 15.5H21M14.5 20h4"/>',
+        'stethoscope': '<path d="M4 3h2M11 3h2"/><path d="M5 3v6a3.5 3.5 0 0 0 7 0V3"/><path d="M8.5 12.5V15a4.5 4.5 0 0 0 9 0v-2"/><circle cx="17.5" cy="10.5" r="2.5"/>',
+        'cloud-account': '<path d="M6.5 19a4 4 0 0 1-.4-7.98A6 6 0 0 1 17.5 10.5a4.25 4.25 0 0 1 0 8.5z"/><circle cx="12" cy="13" r="1.75"/><path d="M9 19a3 3 0 0 1 6 0"/>',
+        'file-scan': '<path d="M10 21H6.5A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3H13l6 6v1.5"/><path d="M13 3v6h6"/><circle cx="14.5" cy="15.5" r="3.5"/><path d="m17 18 3.5 3.5"/><circle cx="14.5" cy="15.5" r=".9"/>',
+        'service-wrench': '<path d="M20.6 7.6a4.6 4.6 0 0 1-6.4 4.2L6.7 19.3a1.9 1.9 0 0 1-2.7-2.7l7.5-7.5a4.6 4.6 0 0 1 4.2-6.4l-2.6 2.6.6 2.5 2.5.6z"/>',
+        'calendar-plan': '<rect x="3" y="5" width="18" height="16" rx="1.5"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M7 14h2M11 14h2M15 14h2M7 17.5h2M11 17.5h2"/>',
+        'server-rack': '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 9h16M4 15h16"/><path d="M7.5 6h.01M7.5 12h.01M7.5 18h.01"/><path d="M11 6h5.5M11 12h5.5M11 18h5.5"/>',
+        'snmp-device': '<rect x="3" y="12" width="18" height="7" rx="1.5"/><path d="M6.5 15.5h1M9.5 15.5h1M12.5 15.5h1M17 15.5h.01"/><path d="M9.2 8.6a4 4 0 0 1 5.6 0"/><path d="M6.4 5.8a8 8 0 0 1 11.2 0"/>',
+        'config-file': '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="m10 12.5-2 2 2 2M14 12.5l2 2-2 2"/>',
+        'traffic-flow': '<path d="M4 8h15M15.5 4.5 19 8l-3.5 3.5"/><path d="M20 16H5M8.5 12.5 5 16l3.5 3.5"/>',
+        'factory-ot': '<path d="M2.5 20.5h19"/><path d="M3.5 20.5V11l5 3v-3l5 3v-3l5 3V4h2v16.5"/><path d="M7 17.5h1.5M11 17.5h1.5M15 17.5h1.5"/>',
+        'chip-iot': '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3"/><circle cx="12" cy="12" r="1.5"/>',
+        'list-clock': '<path d="M3 6h12M3 11h8M3 16h5"/><circle cx="17" cy="16" r="4.5"/><path d="M17 13.8V16l1.6 1"/>',
+        'report-stack': '<path d="M8 3h10.5A1.5 1.5 0 0 1 20 4.5V17"/><rect x="4" y="6.5" width="13" height="14.5" rx="1.5"/><path d="M8 17v-3M10.5 17v-5M13 17v-2"/>',
+        'chart-line': '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5.5-6"/>',
+        'device-ban': '<rect x="2" y="4" width="13" height="10" rx="1.5"/><path d="M6 18h5M8.5 14v4"/><circle cx="18" cy="16.5" r="3.5"/><path d="m15.5 19 5-5"/>',
+        'file-hash': '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="m10.5 11.5-1 7M14.5 11.5l-1 7M8.5 13.5h7M8 16.5h7"/>',
+        'bug': '<path d="M8 11a4 4 0 0 1 8 0v3.5a4 4 0 0 1-8 0z"/><path d="M9.5 7a2.5 2.5 0 0 1 5 0"/><path d="M12 11v7.5"/><path d="M8 12.5H4.5M19.5 12.5H16M8 16.5l-3 1.8M16 16.5l3 1.8M8.4 9 5.8 7M15.6 9l2.6-2"/><path d="M10.6 4.8 9.3 3.3M13.4 4.8l1.3-1.5"/>',
+        'threat-alert': '<path d="M10.7 4.2a1.5 1.5 0 0 1 2.6 0l7.6 13.3a1.5 1.5 0 0 1-1.3 2.5H4.4a1.5 1.5 0 0 1-1.3-2.5z"/><path d="M12 9.5V14"/><path d="M12 17h.01"/>',
+        'shield-clock': '<path d="M12 21s-7-3.2-7-9V5.5L12 3l7 2.5V12c0 5.8-7 9-7 9z"/><circle cx="12" cy="11.5" r="3.2"/><path d="M12 9.8v1.8l1.2.8"/>',
+        'clipboard-check': '<rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 2.5h6V6H9z"/><path d="m9 13.5 2 2 4-4"/>',
+        'laptop-shield': '<rect x="4" y="4.5" width="16" height="11" rx="1.2"/><path d="M4 15.5 2.5 19.5h19L20 15.5"/><path d="M12 7.2l2.8 1v2.1c0 1.9-2.8 3.1-2.8 3.1s-2.8-1.2-2.8-3.1V8.2z"/>',
+        'bot-shield': '<rect x="2.5" y="8" width="11.5" height="10" rx="2"/><path d="M8.25 8V5"/><circle cx="8.25" cy="4" r="1"/><path d="M6 12.5V14M10.5 12.5V14"/><path d="M18.5 11l3 1.1v2.6c0 2.2-3 3.8-3 3.8s-3-1.6-3-3.8v-2.6z"/>',
+        'siren': '<path d="M7 18v-5.5a5 5 0 0 1 10 0V18"/><rect x="4.5" y="18" width="15" height="3" rx="1"/><path d="M10 12.5a2 2 0 0 1 2-2"/><path d="M12 2.5V5M4.2 5.7l1.7 1.7M19.8 5.7l-1.7 1.7M2.5 12.5h2M19.5 12.5h2"/>',
+        'cog': '<path d="M10.3 5.2l.1-2.6h3.2l.1 2.6a7 7 0 0 1 2 .8l1.8-1.8 2.3 2.3L18 8.4a7 7 0 0 1 .8 2l2.6.1v3.2l-2.6.1a7 7 0 0 1-.8 2l1.8 1.8-2.3 2.3-1.8-1.8a7 7 0 0 1-2 .8l-.1 2.6h-3.2l-.1-2.6a7 7 0 0 1-2-.8l-1.8 1.8-2.3-2.3L6 15.6a7 7 0 0 1-.8-2l-2.6-.1v-3.2l2.6-.1a7 7 0 0 1 .8-2L4.2 6.5l2.3-2.3L8.4 6a7 7 0 0 1 1.9-.8z"/><circle cx="12" cy="12" r="2.8"/>'
+    };
+
+    const OmniaIcons = {
+        get(name, size = 16, strokeWidth = 1.75, extraClass = '') {
+            const inner = ICONS[name] || ICONS['file-text'];
+            const cls = extraClass ? `class="omnia-icon ${extraClass} us-d-inline-block us-va-middle us-flex-shrink-0"` : 'class="omnia-icon us-d-inline-block us-va-middle us-flex-shrink-0"';
+            return `<svg ${cls} width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+        }
+    };
+
+    Omnia.icons = OmniaIcons;
+
+})(window);

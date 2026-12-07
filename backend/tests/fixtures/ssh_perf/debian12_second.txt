@@ -1,0 +1,30 @@
+#omnia-file loadavg
+1.20 0.80 0.45 2/315 48990
+#omnia-file uptime
+86700.50 692000.10
+#omnia-file meminfo
+MemTotal:        4028232 kB
+MemFree:          412344 kB
+MemAvailable:    2014116 kB
+Buffers:          120332 kB
+Cached:          2100120 kB
+#omnia-file net/dev
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo: 9077914    4659    0    0    0     0          0         0  9077914    4659    0    0    0     0       0          0
+  ens18: 1030000000  995987    0    0    0     0          0     18468 506000000  398082    0    0    0     0       0          0
+docker0: 8000000    1200    0    0    0     0          0         0  10000000    1300    0    0    0     0       0          0
+veth1a2b3c: 8000000    1200    0    0    0     0          0         0  10000000    1300    0    0    0     0       0          0
+#omnia-file diskstats
+   7       0 loop0 120 0 2400 10 0 0 0 0 0 20 10 0 0 0 0 0 0
+   8       0 sda 641621 288906 24976294 128577 227258 1053031 35099098 9668720 0 161238 9820354 0 0 0 0 7313 23056
+   8       1 sda1 225 21 13350 46 2 0 2 7 0 44 53 0 0 0 0 0 0
+   8       2 sda2 641301 288885 24959208 128490 227256 1053031 35099096 9668712 0 176179 9797203 0 0 0 0 0 0
+ 253       0 dm-0 600000 0 25000000 120000 1200000 0 36000000 9000000 0 170000 9100000 0 0 0 0 0 0
+#omnia-file stat
+cpu  250279 269179 77863 1318976 38264 0 3602 0 0 0
+#omnia-df
+Filesystem     1024-blocks      Used Available Capacity Mounted on
+/dev/sda2         30832548  12100000  17141000      42% /
+/dev/sda1           523248      6288    516960       2% /boot/efi
+/dev/sdb1        103081248  92000000   5839000      95% /var/lib/backup data

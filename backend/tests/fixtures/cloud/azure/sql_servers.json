@@ -1,0 +1,21 @@
+{
+ "value": [
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Sql/servers/sql-open",
+   "name": "sql-open",
+   "location": "westeurope",
+   "properties": {
+    "publicNetworkAccess": "Enabled",
+    "fullyQualifiedDomainName": "sql-open.database.windows.net"
+   }
+  },
+  {
+   "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-Prod/providers/Microsoft.Sql/servers/sql-closed",
+   "name": "sql-closed",
+   "location": "westeurope",
+   "properties": {
+    "publicNetworkAccess": "Disabled"
+   }
+  }
+ ]
+}
