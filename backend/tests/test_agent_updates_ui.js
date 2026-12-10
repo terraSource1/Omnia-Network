@@ -4,7 +4,8 @@
 // /api/endpoint/agents/updates mocked. Checks: Admin only; releases, switch and agents drawn with
 // every server value escaped and codes only through the key tables; the switch saves {auto};
 // "update now" asks first and posts to the agent's route; server refusals map to their texts;
-// the history of one agent opens and closes; every key exists in the five languages.
+// the history of one agent opens and closes; every key exists in the five languages; each package
+// says whether it is release-signed and an update done without it shows as a warning (T-014).
 //
 //   node backend/tests/test_agent_updates_ui.js
 const assert = require('assert');
@@ -44,15 +45,17 @@ const EVIL = '"><img src=x onerror=alert(1)>';
 const DATA = {
     status: 'success', auto: false,
     releases: [
-        { platform: 'linux-x86_64', os: 'linux', package: true, signed: true, version: '0.3.0' },
-        { platform: 'windows-x86_64', os: 'windows', package: true, signed: false, version: null }
+        { platform: 'linux-x86_64', os: 'linux', package: true, signed: true, release_signature: 'valid', version: '0.3.0' },
+        { platform: 'windows-x86_64', os: 'windows', package: true, signed: false, release_signature: 'invalid', version: null },
+        { platform: 'linux-arm64', os: 'other', package: true, signed: true, release_signature: EVIL, version: '0.3.0' }
     ],
     agents: [
         { id: 7, hostname: EVIL, os: 'linux', version: '0.2.0' + EVIL, latest: '0.3.0', update_available: true, requested: null,
           last_event: { at: 1700000000, event: 'rolled_back', from: '0.2.0', to: '0.3.0', detail: 'new_binary_did_not_report' } },
         { id: 8, hostname: 'pc-2', os: 'windows', version: '0.3.0', latest: null, update_available: false, requested: null,
           last_event: { at: 1700000000, event: 'failed', from: '0.2.0', to: '0.3.0', detail: '<b>bogus</b>' } },
-        { id: 9, hostname: 'srv-3', os: 'linux', version: '0.2.0', latest: '0.3.0', update_available: true, requested: { at: 1700000100, by: 'admin' }, last_event: null }
+        { id: 9, hostname: 'srv-3', os: 'linux', version: '0.2.0', latest: '0.3.0', update_available: true, requested: { at: 1700000100, by: 'admin' },
+          last_event: { at: 1700000000, event: 'done', from: '0.1.0', to: '0.2.0', detail: 'not_release_signed' } }
     ]
 };
 
@@ -104,6 +107,11 @@ const updates = Omnia.endpoint.updates;
     assert.deepStrictEqual(calls[0].slice(0, 2), ['GET', '/api/endpoint/agents/updates']);
     assert.ok(html.includes(E('agent_update.release.signed', { os: 'Linux', version: '0.3.0' })));
     assert.ok(html.includes(E('agent_update.release.unsigned', { os: 'Windows' })));
+    assert.ok(html.includes(`<small class="endpoint-ok">${E('agent_update.release.release_signed')}</small>`));
+    assert.ok(html.includes(`<small class="endpoint-bad">${E('agent_update.release.release_sig_invalid')}</small>`));
+    assert.ok(html.includes(`<small class="endpoint-warn">${E('agent_update.release.not_release_signed')}</small>`), 'an unknown status counts as missing');
+    assert.ok(html.includes(`<td class="endpoint-warn">${E('agent_update.event.done', { from: '0.1.0', to: '0.2.0' })} (${E('agent_update.detail.not_release_signed')})`),
+        'an update without a release signature is a warning');
     assert.ok(html.includes('id="agent-update-auto"') && !/id="agent-update-auto" checked/.test(html), 'off by default');
     assert.ok(!html.includes(EVIL) && html.includes(escapeHTML(EVIL)), 'hostnames and versions escaped');
     assert.ok(html.includes(E('agent_update.detail.new_binary_did_not_report')));

@@ -41,5 +41,29 @@ MemoryMax=384M
 StandardOutput=append:%h/Omnia-Network/logs/gateway.log
 StandardError=append:%h/Omnia-Network/logs/gateway.log
 
+# Hardening (threat T-012). Every line below is supported by a user unit, and the packaged system
+# unit (linux/omnia.service) runs with the same options. They are OFF here on purpose: in a user unit
+# each one implies NoNewPrivileges, and then the system `ping` (the network monitor and the scans
+# run it) can no longer use its file capability cap_net_raw. Check first that ping keeps working
+# without it:  cat /proc/sys/net/ipv4/ping_group_range  must list your group id (default on many
+# distributions: "0 2147483647"; "1 0" means ping needs its file capability and these lines would
+# switch the network monitor off). If it does, remove the "#" of the lines you want, then
+# `systemctl --user daemon-reload && systemctl --user restart omnia-gateway`. The checkout and its
+# data/ and logs/ stay writable: ProtectHome is not used because the checkout is in your home.
+#NoNewPrivileges=yes
+#ProtectSystem=full
+#PrivateTmp=yes
+#ProtectKernelTunables=yes
+#ProtectKernelModules=yes
+#ProtectKernelLogs=yes
+#ProtectControlGroups=yes
+#ProtectClock=yes
+#ProtectHostname=yes
+#RestrictRealtime=yes
+#RestrictSUIDSGID=yes
+#LockPersonality=yes
+#SystemCallArchitectures=native
+#RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
 [Install]
 WantedBy=default.target

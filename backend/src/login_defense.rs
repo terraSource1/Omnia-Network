@@ -3,10 +3,11 @@
 //! Login defence (session 19k, part A), on top of the in-memory per-IP lockout of `brute_force`
 //! (5 failures in 10 minutes lock an address for 15 minutes, unchanged):
 //! - **Ban**: `ban_after_failures` failed logins from one address within `ban_window_minutes`
-//!   ban it for `ban_minutes`. The ban is a drop rule in this host's firewall (`host_firewall`,
-//!   IPv4 only) and, always, a refusal by Omnia itself (403 `ip_banned` on every request, see
-//!   [`ban_guard`]), so it holds without iptables too. Bans live in the lazy table `login_bans`:
-//!   they survive a restart (the firewall rules are put back) and are lifted when they expire.
+//!   ban it for `ban_minutes`. The ban is always a refusal by Omnia itself (403 `ip_banned` on
+//!   every request, see [`ban_guard`]) and goes through `host_firewall::block`, which by mode adds
+//!   a proposal for the host's own tool or a rule in Omnia's chain `OMNIA-INPUT`. Bans live in
+//!   the lazy table `login_bans`: they survive a restart (the block is put back) and are lifted
+//!   when they expire.
 //!   Loopback, unparseable addresses and `trusted_networks` are never banned.
 //! - **Account lock, by hand only** (decision of 2026-11-16, security test I6): wrong passwords
 //!   never lock an account, or anyone could lock out the administrator by typing wrong passwords
@@ -54,7 +55,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use sqlx::SqlitePool;
 use std::collections::HashMap;
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::net::{IpAddr, SocketAddr};
 use std::ops::RangeInclusive;
 use std::sync::{Mutex, RwLock};
 use std::time::Duration;
@@ -403,7 +404,9 @@ impl LoginDefense {
 /// Refuses every request of a banned address with 403 `ip_banned` (the outermost layer, so the
 /// static pages and the WebSocket too).
 pub async fn ban_guard(State(ctx): State<AppContext>, ConnectInfo(peer): ConnectInfo<SocketAddr>, req: Request, next: Next) -> Response {
-    if ctx.login_defense.is_banned(&client_ip(peer.ip(), req.headers())) {
+    let client = client_ip(peer.ip(), req.headers());
+    // a failed-login ban, or a block of the host firewall module (canary, quarantine): Omnia's own refusal
+    if ctx.login_defense.is_banned(&client) || crate::host_firewall::is_blocked(&client) {
         return refusal(StatusCode::FORBIDDEN, "ip_banned");
     }
     next.run(req).await
@@ -445,7 +448,7 @@ async fn ban(ctx: &AppContext, ip: &str, settings: &LoginSettings, failures: usi
     // behind a trusted proxy the address may come from X-Forwarded-For: remembered, so that a
     // restart without the proxy never puts it into the host firewall (B10)
     let from_header = !crate::firewall::host_firewall_bans_allowed();
-    let firewall = firewall_drop(ip).await;
+    let firewall = firewall_drop(&ctx.pool, ip, until).await;
     // a restored backup from before 19k has no table: create it again before writing
     let _ = ensure_tables(&ctx.pool).await;
     let stored = sqlx::query("INSERT OR REPLACE INTO login_bans (ip, reason, since, until, firewall, from_header) VALUES (?, ?, ?, ?, ?, ?)")
@@ -467,31 +470,24 @@ async fn ban(ctx: &AppContext, ip: &str, settings: &LoginSettings, failures: usi
     true
 }
 
-/// Puts the drop rule of `ip` in this host's firewall (IPv4 only); whether it is in place.
-async fn firewall_drop(ip: &str) -> bool {
-    // behind a trusted proxy the address may come from X-Forwarded-For: Omnia's own ban only (security test B1)
-    if !crate::firewall::host_firewall_bans_allowed() {
-        return false;
-    }
-    let Ok(addr) = ip.parse::<Ipv4Addr>() else { return false };
-    let ip = addr.to_string();
-    let (ok, log) = tokio::task::spawn_blocking(move || crate::host_firewall::apply_drop(&ip)).await.unwrap_or((false, "firewall task failed".into()));
-    if !ok {
-        tracing::warn!("login defence: firewall rule for {addr} not applied, the ban is enforced by Omnia only: {log}");
-    }
-    ok
+/// The ban through the one block path of `host_firewall` (refusal, then proposal or chain rule by
+/// mode) until `until`; whether a rule is in Omnia's chain.
+async fn firewall_drop(pool: &SqlitePool, ip: &str, until: f64) -> bool {
+    // behind a trusted proxy the address may come from X-Forwarded-For: never into the host firewall (security test B1)
+    let firewall_allowed = crate::firewall::host_firewall_bans_allowed();
+    let req = crate::host_firewall::BlockRequest { ip, reason: REASON_FAILED_LOGINS, source: crate::host_firewall::Source::Login, expires_at: Some(until), firewall_allowed };
+    crate::host_firewall::block(pool, req).await.in_chain
 }
 
-/// Takes the drop rule out, unless a quarantine of the same address still needs it.
+/// Ends the block of `ip`, unless a quarantine of the same address still needs it.
 async fn firewall_release(pool: &SqlitePool, ip: &str) {
-    let Ok(addr) = ip.parse::<Ipv4Addr>() else { return };
+    let Ok(addr) = ip.parse::<IpAddr>().map(|a| a.to_canonical()) else { return };
     let quarantined: Option<i64> =
         sqlx::query_scalar("SELECT 1 FROM Quarantined_Devices WHERE TRIM(ip_address) = ? LIMIT 1").bind(addr.to_string()).fetch_optional(pool).await.unwrap_or(None);
     if quarantined.is_some() {
         return;
     }
-    let ip = addr.to_string();
-    let _ = tokio::task::spawn_blocking(move || crate::host_firewall::remove_drop(&ip)).await;
+    crate::host_firewall::unblock(pool, &addr.to_string()).await;
 }
 
 /// What [`lock_account_by_admin`] did.
@@ -697,10 +693,10 @@ pub async fn restore_firewall(ctx: &AppContext, now: f64) {
         tracing::warn!("login defence: bans not restored: {e}");
         return;
     }
-    let rows: Vec<String> =
-        sqlx::query_scalar("SELECT ip FROM login_bans WHERE until > ? AND from_header = 0").bind(now).fetch_all(&ctx.pool).await.unwrap_or_default();
-    for ip in rows.into_iter().filter(|ip| ip.parse::<Ipv4Addr>().is_ok()) {
-        let firewall = firewall_drop(&ip).await;
+    let rows: Vec<(String, f64)> =
+        sqlx::query_as("SELECT ip, until FROM login_bans WHERE until > ? AND from_header = 0").bind(now).fetch_all(&ctx.pool).await.unwrap_or_default();
+    for (ip, until) in rows {
+        let firewall = firewall_drop(&ctx.pool, &ip, until).await;
         if let Err(e) = sqlx::query("UPDATE login_bans SET firewall = ? WHERE ip = ?").bind(firewall).bind(&ip).execute(&ctx.pool).await {
             tracing::warn!("login defence: firewall state of the ban of {ip} not stored: {e}");
         }

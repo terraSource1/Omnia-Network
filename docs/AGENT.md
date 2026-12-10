@@ -232,8 +232,15 @@ sends `X-Omnia-Agent-Token` on its telemetry push: the Server area then links th
 ports and software it reports and opens them in its "Ports & software" tab. Its telemetry carries
 only what it reads (CPU, RAM, disk use, network counters and rate, processes, services found in the
 process list); disk throughput, IOPS, SMART, database, TLS and backups of the server are not sent.
-The push needs the server token (`AGENT_TOKEN` of the Omnia server, at least 32 characters, sent as
-`X-Server-Token`; a shorter one switches the shared token off with a warning at startup). The
+The push needs a server token, sent as `X-Server-Token`: a token of this server's own, created by
+an Admin under "Server agent tokens" on the All servers page for one `server_id` (the agent's
+`--server-id`, by default its host name; shown once; a token writes no other server, 403). A token
+made by an earlier build of 0.3.0 without a server writes nothing: revoke it and create a new one. The legacy shared `AGENT_TOKEN`
+of the Omnia server (at least 32 characters; a shorter one switches it off with a warning at
+startup) still writes, during the transition, the servers Omnia already knows and that have no
+token of their own; each logs one warning and its card shows "legacy token". A new server, or one
+bound to its own token, is refused with the shared token (403). `--omnia-url` defaults to
+`https://`; an explicit `http://` still works, and a private CA is given with `SSL_CERT_FILE`. The
 agent has no built-in token: it reads it from `--token-file <file>`, else `OMNIA_SERVER_TOKEN`,
 else `--token` (with a warning, a command line is visible to every local user), and without one it
 stops with exit code 2. Its id and name default to the machine hostname and its site is empty.

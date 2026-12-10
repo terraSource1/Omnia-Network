@@ -27,6 +27,8 @@ async fn app(name: &str) -> TestApp {
     let app = TestApp::new(name).await;
     sqlx::query("DROP TABLE Asset_Hardware").execute(&app.pool).await.unwrap();
     omnia_backend_rust::schema::init_db(&app.pool).await.unwrap();
+    // a host where the administrator let Omnia write its own chain (0.3.0 `own_chain`)
+    sqlx::query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('host_firewall_mode', 'own_chain')").execute(&app.pool).await.unwrap();
     app
 }
 
@@ -202,6 +204,8 @@ fn the_firewall_is_claimed_only_when_it_was_applied_and_is_still_there() {
     assert_eq!(shown_enforcement(Some("other"), true), "unknown");
 }
 
+// drives the Linux iptables backend through a fake script (macOS uses pf, Windows netsh)
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn quarantined_devices_show_the_enforcement_and_unblock_is_audited() {
     let app = app("19l-devices").await;
@@ -260,6 +264,9 @@ async fn quarantined_file(name: &str) -> (TestApp, String, Fixture, PathBuf, Vec
     let dir = std::env::temp_dir().join(format!("omnia-19l-files-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
+    // macOS reports the temp folder through the /private symlink; the app returns the real path
+    #[cfg(target_os = "macos")]
+    let dir = dir.canonicalize().unwrap();
     let fixture = Fixture(dir.clone());
     let file = dir.join("invoice.bin");
     let content = format!("header {} trailer", marker()).into_bytes();

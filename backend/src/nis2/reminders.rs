@@ -12,7 +12,7 @@ use super::store::{self, Incident};
 use crate::alert_channels::{self, ChannelMessage};
 use crate::context::AppContext;
 use crate::iot::advice::Lang;
-use crate::util_parse::switch_is_on;
+use crate::util_parse::switch_env;
 use sqlx::SqlitePool;
 use std::time::Duration;
 
@@ -29,7 +29,7 @@ pub fn lead_secs(stage: &str) -> f64 {
 }
 
 pub fn env_enabled() -> bool {
-    switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    switch_env(ENABLE_ENV, true)
 }
 
 /// The reminder a stage needs now: `soon`, `overdue` or none. A provisional due time (the final

@@ -1,0 +1,184 @@
+name: Windows install test
+
+# Installs Omnia on a real Windows machine the way a user does, then removes it:
+# server service (NT SERVICE\Omnia), first-run setup with the setup code and two-factor,
+# login, the agent installed with the script the server serves, the agent seen by the server,
+# a service restart, the uninstall. Runs on test/** branches and by hand.
+on:
+  push:
+    branches: ['test/**']
+  workflow_dispatch:
+
+concurrency:
+  group: windows-install-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: Install, use and remove on Windows
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      OMNIA_ROOT: C:\ProgramData\Omnia
+      BASE: http://127.0.0.1:8000
+    steps:
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+          workspaces: |
+            backend
+            agent/omnia-agent
+
+      - name: Build the server (release)
+        working-directory: backend
+        run: cargo build --release --locked
+
+      - name: Build the agent (release)
+        working-directory: agent/omnia-agent
+        run: cargo build --release --locked
+
+      - name: Copy the files where the MSI puts them
+        run: |
+          $r = $env:OMNIA_ROOT
+          foreach ($d in 'bin', 'backend\tools', 'backend\deploy\windows', 'backend\deploy\config') { New-Item -ItemType Directory -Force -Path (Join-Path $r $d) | Out-Null }
+          Copy-Item backend\target\release\omnia_backend_rust.exe (Join-Path $r 'bin')
+          Copy-Item -Recurse frontend (Join-Path $r 'frontend')
+          Copy-Item -Recurse backend\rules (Join-Path $r 'backend\rules')
+          Copy-Item -Recurse backend\deploy\config\guardrails (Join-Path $r 'backend\deploy\config\guardrails')
+          Copy-Item backend\tools\omnia_server_agent.py (Join-Path $r 'backend\tools')
+          Copy-Item backend\deploy\windows\install_service.ps1, backend\deploy\windows\uninstall_service.ps1 (Join-Path $r 'backend\deploy\windows')
+          Copy-Item backend\deploy\README-platforms.md (Join-Path $r 'backend\deploy')
+
+      - name: Install the service (install_service.ps1)
+        run: powershell -ExecutionPolicy Bypass -File "$env:OMNIA_ROOT\backend\deploy\windows\install_service.ps1"
+
+      - name: The service answers, runs as NT SERVICE\Omnia, listens only on 127.0.0.1:8000
+        run: |
+          $ok = $false
+          foreach ($i in 1..60) { try { $s = Invoke-RestMethod "$env:BASE/api/setup/status"; $ok = $true; break } catch { Start-Sleep 2 } }
+          if (-not $ok) { Get-Content "$env:OMNIA_ROOT\logs\*" -Tail 80 -ErrorAction SilentlyContinue; throw 'Omnia did not answer within 120 s' }
+          "setup status: $($s | ConvertTo-Json -Compress)"
+          if ($s.initialized) { throw 'a fresh install must not be initialized' }
+          $page = Invoke-WebRequest "$env:BASE/" -UseBasicParsing
+          if ($page.StatusCode -ne 200) { throw "home page: $($page.StatusCode)" }
+          $qc = & sc.exe qc Omnia | Out-String
+          $qc
+          if ($qc -notmatch 'NT SERVICE\\Omnia') { throw 'the service does not run as NT SERVICE\Omnia' }
+          $proc = Get-CimInstance Win32_Process -Filter "Name='omnia_backend_rust.exe'"
+          $owner = Invoke-CimMethod -InputObject $proc -MethodName GetOwner
+          "process owner: $($owner.Domain)\$($owner.User)"
+          $listen = Get-NetTCPConnection -State Listen -OwningProcess $proc.ProcessId | Select-Object LocalAddress, LocalPort
+          $listen | Format-Table | Out-String
+          $other = $listen | Where-Object { -not ($_.LocalAddress -eq '127.0.0.1' -and $_.LocalPort -eq 8000) }
+          if ($other) { throw "Omnia listens on more than 127.0.0.1:8000 (a fresh install must be passive)" }
+          icacls "$env:OMNIA_ROOT\data"
+          icacls "$env:OMNIA_ROOT\bin"
+          if (-not (Test-Path "$env:OMNIA_ROOT\data\omnia_database.db")) { Get-ChildItem "$env:OMNIA_ROOT\data"; throw 'no database in data\' }
+
+      - name: First run (setup code, two-factor), then the Admin enables agents
+        run: |
+          function Base32([string]$s) {
+            $alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; $bits = 0; $val = 0; $out = New-Object System.Collections.Generic.List[byte]
+            foreach ($c in $s.ToUpper().TrimEnd('=').ToCharArray()) { $val = (($val -shl 5) -bor $alpha.IndexOf($c)) -band 0xFFFF; $bits += 5; if ($bits -ge 8) { $bits -= 8; $out.Add([byte](($val -shr $bits) -band 0xFF)) } }
+            return ,$out.ToArray()
+          }
+          function Totp([byte[]]$key) {
+            $step = [long][Math]::Floor([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() / 30)
+            $msg = [BitConverter]::GetBytes($step); [Array]::Reverse($msg)
+            $h = (New-Object System.Security.Cryptography.HMACSHA1 (,$key)).ComputeHash($msg)
+            $o = $h[19] -band 0x0F
+            $n = ([long]($h[$o] -band 0x7F) -shl 24) -bor ([long]$h[$o + 1] -shl 16) -bor ([long]$h[$o + 2] -shl 8) -bor [long]$h[$o + 3]
+            return ($n % 1000000).ToString('000000')
+          }
+          $hdr = @{ Origin = $env:BASE }
+          $code = (Get-Content "$env:OMNIA_ROOT\data\setup_code.txt" -Raw).Trim()
+          "::add-mask::$code"
+          $user = 'admin.test'
+          $pw = 'Ci-' + [guid]::NewGuid().ToString('N').Substring(0, 12) + '-Lago-42'
+          $tf = Invoke-RestMethod -Method Post "$env:BASE/api/setup/two-factor" -Headers $hdr -ContentType 'application/json' -Body (@{ username = $user; setup_code = $code } | ConvertTo-Json)
+          # a fresh code right at the start of a 30 s step
+          while (([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() % 30) -gt 25) { Start-Sleep 1 }
+          $body = @{ language = 'en'; install_kind = 'private'; first_name = 'Test'; last_name = 'Admin'; username = $user; password = $pw;
+                     setup_code = $code; totp_enrolment = $tf.enrolment; totp_code = (Totp (Base32 $tf.secret)) } | ConvertTo-Json
+          $init = Invoke-WebRequest -Method Post "$env:BASE/api/setup/initialize" -Headers $hdr -ContentType 'application/json' -Body $body -SessionVariable web -UseBasicParsing
+          "initialize: $($init.StatusCode)"
+          # -SessionVariable keeps the headers of the first request (Origin): drop them, keep the cookie
+          $web.Headers.Clear()
+          $session = Invoke-RestMethod "$env:BASE/api/auth/session" -WebSession $web
+          "session: $($session | ConvertTo-Json -Compress)"
+          # CSRF: a cookie write without Origin is refused
+          $refused = $false
+          $status = 0
+          try { $r = Invoke-WebRequest -Method Put "$env:BASE/api/endpoint/settings" -WebSession $web -ContentType 'application/json' -Body '{"enabled":true}' -UseBasicParsing; $status = $r.StatusCode } catch { $status = [int]$_.Exception.Response.StatusCode }
+          "cookie write without Origin: HTTP $status"
+          if ($status -ne 403) { throw 'a cookie write without Origin was not refused' }
+          Invoke-RestMethod -Method Put "$env:BASE/api/endpoint/settings" -WebSession $web -Headers $hdr -ContentType 'application/json' -Body '{"enabled":true}' | Out-Null
+          $enrol = Invoke-RestMethod -Method Post "$env:BASE/api/endpoint/agents/enrolment-codes" -WebSession $web -Headers $hdr -ContentType 'application/json' -Body '{"os":"windows"}'
+          if (-not $enrol.code) { throw 'no enrolment code' }
+          # throwaway values of a throwaway machine, still kept out of the public log
+          "::add-mask::$($enrol.code)"
+          "ENROL_CODE=$($enrol.code)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          $web.Cookies.GetCookies($env:BASE) | ForEach-Object { "::add-mask::$($_.Value)"; "COOKIE_$($_.Name)=$($_.Value)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
+
+      - name: Give the server the agent package (agent_dist\windows-x86_64)
+        run: |
+          $dist = Join-Path $env:OMNIA_ROOT 'agent_dist\windows-x86_64'
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          Copy-Item agent\omnia-agent\target\release\omnia-agent.exe (Join-Path $dist 'omnia-agent.exe')
+          (Invoke-WebRequest "$env:BASE/api/endpoint/install/package/windows-x86_64/sha256" -UseBasicParsing).Content
+
+      - name: Install the agent with the script the server serves
+        run: |
+          Invoke-WebRequest "$env:BASE/api/endpoint/install/windows.ps1" -OutFile omnia-install.ps1 -UseBasicParsing
+          Copy-Item agent\omnia-agent\target\release\omnia-agent.exe .\omnia-agent.exe
+          powershell -ExecutionPolicy Bypass -File .\omnia-install.ps1 -Code $env:ENROL_CODE -Package .\omnia-agent.exe
+          if ($LASTEXITCODE -ne 0) { throw "agent install exited $LASTEXITCODE" }
+          Get-Service OmniaAgent | Format-List Name, Status, StartType
+
+      - name: The server sees the agent
+        run: |
+          $web = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+          Get-ChildItem env: | Where-Object Name -like 'COOKIE_*' | ForEach-Object { $web.Cookies.Add((New-Object System.Net.Cookie($_.Name.Substring(7), $_.Value, '/', '127.0.0.1'))) }
+          $seen = $null
+          foreach ($i in 1..30) {
+            $agents = Invoke-RestMethod "$env:BASE/api/endpoint/agents" -WebSession $web
+            $list = @($agents.agents) + @($agents.items) + @($agents) | Where-Object { $_.hostname }
+            if ($list) { $seen = $list; break }
+            Start-Sleep 5
+          }
+          if (-not $seen) { Get-Content "C:\ProgramData\Omnia Agent\*.log" -Tail 60 -ErrorAction SilentlyContinue; throw 'the server never listed the agent' }
+          $seen | Select-Object hostname, os, version, last_seen | Format-Table | Out-String
+
+      - name: The service comes back after a restart
+        run: |
+          Restart-Service Omnia
+          $ok = $false
+          foreach ($i in 1..60) { try { Invoke-RestMethod "$env:BASE/api/setup/status" | Out-Null; $ok = $true; break } catch { Start-Sleep 2 } }
+          if (-not $ok) { throw 'Omnia did not come back after a restart' }
+
+      - name: Omnia log (no panic, no error at start)
+        if: always()
+        run: |
+          Get-ChildItem "$env:OMNIA_ROOT\logs" -ErrorAction SilentlyContinue
+          $log = Get-Content "$env:OMNIA_ROOT\logs\*" -ErrorAction SilentlyContinue
+          $log | Select-Object -Last 150
+          if ($log -match 'panicked') { throw 'Omnia panicked' }
+
+      - name: Uninstall the agent and the server
+        if: always()
+        run: |
+          if (Test-Path 'C:\Program Files\Omnia Agent\uninstall.ps1') { powershell -ExecutionPolicy Bypass -File 'C:\Program Files\Omnia Agent\uninstall.ps1' }
+          powershell -ExecutionPolicy Bypass -File "$env:OMNIA_ROOT\backend\deploy\windows\uninstall_service.ps1"
+          if (Get-Service Omnia -ErrorAction SilentlyContinue) { throw 'the Omnia service is still registered' }
+          if (Get-Service OmniaAgent -ErrorAction SilentlyContinue) { throw 'the agent service is still registered' }
+          "removed"

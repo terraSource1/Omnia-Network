@@ -155,6 +155,8 @@ const ROUTE_AREAS: &[(&str, &str)] = &[
     ("/api/system/about", COMMON),
     ("/api/system/scan-terms", COMMON),
     ("/api/system/", SETTINGS),
+    // the outbound-traffic consent (ADR 0001, Admin only in access_control): configuration, in Settings
+    ("/api/egress/", SETTINGS),
     // vulnerabilities per PC and device are network data (the download switch is configuration);
     // compliance evidence, reports and the incident response plan are configuration
     ("/api/vuln/settings", SETTINGS),

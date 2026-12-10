@@ -45,9 +45,7 @@ pub struct Downloaded {
 }
 
 fn build(https_only: bool) -> reqwest::Client {
-    reqwest::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .no_proxy()
+    crate::http_client::internet()
         .https_only(https_only)
         .connect_timeout(CONNECT_TIMEOUT)
         .pool_max_idle_per_host(0)

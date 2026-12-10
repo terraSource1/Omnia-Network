@@ -178,7 +178,7 @@ impl Plan {
 
 /// Whether the environment allows the probes (`OMNIA_IOT_PROBES=off` forbids them).
 pub fn env_enabled() -> bool {
-    crate::util_parse::switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    crate::util_parse::switch_env(ENABLE_ENV, true)
 }
 
 /// The environment switch and the Admin setting `iot_probes` (missing = on).

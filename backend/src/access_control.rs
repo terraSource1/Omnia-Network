@@ -53,7 +53,9 @@ pub const KNOWN_ROLES: [&str; 5] = ["Administrator", "IT Manager", "Manager", "W
 pub const KNOWN_SCOPES: [&str; 2] = ["Local", "Global"];
 
 /// Paths that need their level whatever the method, reads included (prefix match).
-const ANY_METHOD: [(&str, Level); 32] = [
+const ANY_METHOD: [(&str, Level); 36] = [
+    // outbound consent and its groups (release 0.3.0): Admin only, reads included
+    ("/api/egress/", Level::Admin),
     // maintenance plans (session 20a-man B): Admin, reads included; the due items: Operator+
     ("/api/maintenance/plans", Level::Admin),
     ("/api/maintenance/due", Level::Operational),
@@ -62,6 +64,9 @@ const ANY_METHOD: [(&str, Level); 32] = [
     ("/api/user-invites", Level::Admin),
     // self-defence settings, bans and locked accounts (session 19k): Admin only, reads included
     ("/api/security/self-defense/", Level::Admin),
+    // the host firewall mode, its blocks and proposals, and the host's security tools (0.3.0): Admin only
+    ("/api/security/firewall", Level::Admin),
+    ("/api/security/stack", Level::Admin),
     // tokens of external AI agents and their call log (session 19c): Admin only, reads included
     ("/api/mcp/", Level::Admin),
     // Agent Shield runs the company's AI agents on this host: Admin only, reads included
@@ -91,6 +96,8 @@ const ANY_METHOD: [(&str, Level); 32] = [
     ("/api/system/https", Level::Admin),
     ("/api/system/database", Level::Admin),
     ("/api/server/actions", Level::Admin),
+    // per-server tokens of the Python server agent (T-013): Admin only, reads included
+    ("/api/server/agent-tokens", Level::Admin),
     ("/api/notifications", Level::Admin),
     // the Wazuh connector names its indexer URL and account, like the other connector settings
     // (security test 2026-11-17): Admin, reads included
@@ -213,8 +220,8 @@ pub enum Access {
     TwoFactorRequired,
 }
 
-/// A request made directly on this machine (trusted without a session only with
-/// `OMNIA_LOCAL_CONSOLE=trusted`, see `Settings::local_console_trusted`). Anything carrying X-Forwarded-For or Forwarded
+/// A request made directly on this machine. It is only a label (the audit actor): it grants no
+/// access, loopback needs a login like every client (ADR 0001, section 8). Anything carrying X-Forwarded-For or Forwarded
 /// came through a proxy on behalf of someone else and is never the local console. The Host
 /// must name the loopback too: a web page the operator opens on this machine can point its
 /// own domain at 127.0.0.1 (DNS rebinding), and its requests then arrive from loopback
@@ -354,7 +361,9 @@ fn agent_token_allowed(settings: &Settings, peer: IpAddr, headers: &HeaderMap) -
     false
 }
 
-fn supplied_agent_token(headers: &HeaderMap) -> String {
+/// The token a server agent sent (`X-Server-Token`, else `Authorization: Bearer`): the shared
+/// `AGENT_TOKEN` or a per-server token (`server_agent_tokens`).
+pub fn supplied_agent_token(headers: &HeaderMap) -> String {
     headers
         .get("x-server-token")
         .and_then(|v| v.to_str().ok())
@@ -369,7 +378,8 @@ fn supplied_agent_token(headers: &HeaderMap) -> String {
         .unwrap_or_default()
 }
 
-fn has_agent_token(settings: &Settings, headers: &HeaderMap) -> bool {
+/// Whether the request carries the shared `AGENT_TOKEN` (configured and equal).
+pub fn has_agent_token(settings: &Settings, headers: &HeaderMap) -> bool {
     if settings.agent_token.is_empty() {
         return false;
     }
@@ -392,6 +402,10 @@ pub async fn check(pool: &SqlitePool, settings: &Settings, method: &Method, path
     if !requires_session(path) {
         return Access::Allowed(None);
     }
+    // a per-server token of the Python server agent (T-013): the handler checks which server it writes
+    if path == AGENT_PATHS[0] && crate::server_agent_tokens::find(pool, &supplied_agent_token(headers)).await.is_some() {
+        return Access::Allowed(None);
+    }
     if AGENT_PATHS.contains(&path) && agent_token_allowed(settings, peer, headers) {
         return Access::Allowed(None);
     }
@@ -404,7 +418,6 @@ pub async fn check(pool: &SqlitePool, settings: &Settings, method: &Method, path
     if crate::agent_install::is_public(method, path) && crate::endpoint_agents::enabled(pool).await {
         return Access::Allowed(None);
     }
-    let local = settings.local_console_trusted && is_local_console(peer, headers);
     let refresh = counts_as_activity(path, headers);
     let validation = match session_token(headers) {
         Some(token) => sessions::validate(pool, &token, refresh).await.unwrap_or_else(|e| {
@@ -415,13 +428,9 @@ pub async fn check(pool: &SqlitePool, settings: &Settings, method: &Method, path
     };
     let session = match validation {
         Validation::Active(session) => session,
-        _ if local => return Access::Allowed(None),
         Validation::Expired => return Access::Expired,
         Validation::Unknown => return Access::Unauthenticated,
     };
-    if local {
-        return Access::Allowed(Some(session));
-    }
     if role_level(&session.role) < required_level(method, path) {
         return Access::Forbidden;
     }
@@ -631,7 +640,6 @@ mod tests {
             web_dir: ".".into(),
             lite: false,
             wol_broadcast: String::new(),
-            local_console_trusted: false,
         };
         let right = "k".repeat(40);
         let attacker: IpAddr = "192.0.2.77".parse().unwrap();
@@ -658,7 +666,6 @@ mod tests {
                 web_dir: ".".into(),
                 lite: false,
                 wol_broadcast: String::new(),
-                local_console_trusted: true,
             };
         assert!(has_agent_token(&settings, &headers(&[("x-server-token", "s3cret")])));
         assert!(has_agent_token(&settings, &headers(&[("authorization", "Bearer s3cret")])));
@@ -668,9 +675,9 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_local_console_needs_a_login_unless_trusted() {
+    async fn the_local_console_needs_a_login() {
         let pool = sqlx::SqlitePool::connect_lazy("sqlite::memory:").unwrap();
-        let trusted = Settings {
+        let strict = Settings {
             project_root: ".".into(),
             db_path: ":memory:".into(),
             agent_token: String::new(),
@@ -678,12 +685,9 @@ mod tests {
             web_dir: ".".into(),
             lite: false,
             wol_broadcast: String::new(),
-            local_console_trusted: true,
         };
-        let strict = Settings { local_console_trusted: false, ..trusted.clone() };
         let local: IpAddr = "127.0.0.1".parse().unwrap();
         let host = headers(&[("host", "127.0.0.1:8000")]);
-        assert!(matches!(check(&pool, &trusted, &Method::GET, "/api/users", local, &host).await, Access::Allowed(None)));
         assert!(matches!(check(&pool, &strict, &Method::GET, "/api/users", local, &host).await, Access::Unauthenticated));
         // public paths stay open either way
         assert!(matches!(check(&pool, &strict, &Method::GET, "/api/setup/status", local, &host).await, Access::Allowed(None)));

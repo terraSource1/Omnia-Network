@@ -11,7 +11,7 @@ use crate::scope_events::EventFilter;
 use crate::sessions::{self, Validation};
 use axum::extract::ws::{close_code, CloseFrame, Message, WebSocket, WebSocketUpgrade};
 use axum::extract::{ConnectInfo, State};
-use axum::http::{header, HeaderMap, StatusCode};
+use axum::http::{HeaderMap, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use sqlx::SqlitePool;
 use std::net::SocketAddr;
@@ -56,9 +56,11 @@ pub async fn ws_it_assets(
     State(ctx): State<AppContext>,
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
     headers: HeaderMap,
+    uri: Uri,
     ws: WebSocketUpgrade,
 ) -> Response {
-    if !same_origin(&headers) {
+    // the page must be this server, also behind a trusted proxy; none named: refused (T-015)
+    if !crate::csrf::websocket_page_allowed(&crate::csrf::Served::of(peer.ip(), &headers, &uri), &headers) {
         return StatusCode::FORBIDDEN.into_response();
     }
     match access_control::check(&ctx.pool, &ctx.settings, &axum::http::Method::GET, WS_PATH, peer.ip(), &headers).await {
@@ -80,16 +82,6 @@ pub async fn ws_it_assets(
             ws.on_upgrade(move |socket| serve_socket(socket, events, filter, recheck))
         }
     }
-}
-
-/// A browser's handshake names the page's origin; another site's page (which would carry
-/// the session cookie on a top-level navigation) is refused. Clients that send no Origin,
-/// such as scripts, are left to the session check.
-fn same_origin(headers: &HeaderMap) -> bool {
-    let Some(origin) = headers.get(header::ORIGIN) else { return true };
-    let host = headers.get(header::HOST).and_then(|h| h.to_str().ok()).unwrap_or_default();
-    let origin_host = origin.to_str().ok().and_then(|o| o.split_once("://")).map(|(_, rest)| rest).unwrap_or_default();
-    !host.is_empty() && origin_host.eq_ignore_ascii_case(host)
 }
 
 fn welcome_message() -> String {
@@ -167,19 +159,22 @@ mod tests {
 
     #[test]
     fn only_the_same_origin_may_open_the_socket() {
-        let headers = |pairs: &[(&'static str, &'static str)]| {
+        use crate::csrf::{websocket_page_allowed, Served};
+        let allowed = |pairs: &[(&'static str, &'static str)]| {
             let mut map = HeaderMap::new();
             for (k, v) in pairs {
                 map.insert(*k, v.parse().unwrap());
             }
-            map
+            // a direct peer (not a trusted proxy): the Host names this server
+            websocket_page_allowed(&Served::of("192.0.2.9".parse().unwrap(), &map, &Uri::from_static(WS_PATH)), &map)
         };
-        assert!(same_origin(&headers(&[("host", "omnia.lan:8000")])));
-        assert!(same_origin(&headers(&[("host", "omnia.lan:8000"), ("origin", "http://omnia.lan:8000")])));
-        assert!(same_origin(&headers(&[("host", "omnia.lan"), ("origin", "https://OMNIA.lan")])));
-        assert!(!same_origin(&headers(&[("host", "omnia.lan:8000"), ("origin", "https://evil.example")])));
-        assert!(!same_origin(&headers(&[("host", "omnia.lan:8000"), ("origin", "http://omnia.lan:9000")])));
-        assert!(!same_origin(&headers(&[("host", "omnia.lan:8000"), ("origin", "null")])));
+        // T-015: a handshake that names no page is refused
+        assert!(!allowed(&[("host", "omnia.lan:8000")]));
+        assert!(allowed(&[("host", "omnia.lan:8000"), ("origin", "http://omnia.lan:8000")]));
+        assert!(allowed(&[("host", "omnia.lan"), ("origin", "https://OMNIA.lan")]));
+        assert!(!allowed(&[("host", "omnia.lan:8000"), ("origin", "https://evil.example")]));
+        assert!(!allowed(&[("host", "omnia.lan:8000"), ("origin", "http://omnia.lan:9000")]));
+        assert!(!allowed(&[("host", "omnia.lan:8000"), ("origin", "null")]));
     }
 
     #[test]

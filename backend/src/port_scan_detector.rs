@@ -32,9 +32,10 @@ pub const UFW_LOG: &str = "/var/log/ufw.log";
 /// Tests only: the firewall log to follow instead of /var/log/ufw.log.
 pub const UFW_LOG_ENV: &str = "OMNIA_UFW_LOG";
 const CANARY_BACKLOG: u32 = 16;
-const UFW_POLL: Duration = Duration::from_millis(200);
-/// Idle polls between checks that the log was not rotated (5 s).
-const UFW_ROTATION_CHECK_POLLS: u32 = 25;
+/// Idle poll of the firewall log (was 200 ms: release 0.3.0 keeps the CPU quiet).
+const UFW_POLL: Duration = Duration::from_secs(2);
+/// Idle polls between checks that the log was not rotated (6 s).
+const UFW_ROTATION_CHECK_POLLS: u32 = 3;
 
 /// `ThreatDetector.SENSITIVE_PROBE_PORTS`
 const SENSITIVE_PROBE_PORTS: [u16; 29] = [
@@ -314,23 +315,23 @@ pub fn canary_ports(ctx: &AppContext) -> Vec<u16> {
     ports
 }
 
-fn bind_decoy(port: u16) -> std::io::Result<tokio::net::TcpListener> {
-    let socket = tokio::net::TcpSocket::new_v4()?;
+fn bind_decoy(addr: std::net::IpAddr, port: u16) -> std::io::Result<tokio::net::TcpListener> {
+    let socket = if addr.is_ipv6() { tokio::net::TcpSocket::new_v6()? } else { tokio::net::TcpSocket::new_v4()? };
     socket.set_reuseaddr(true)?;
-    socket.bind(std::net::SocketAddr::from(([0, 0, 0, 0], port)))?;
+    socket.bind(std::net::SocketAddr::new(addr, port))?;
     socket.listen(CANARY_BACKLOG)
 }
 
 /// Opens the decoy ports that are free and watches them until their task is aborted (the traps'
 /// switch, `self_defense_traps.rs`) or the process ends. Aborting a task drops its listener, which
 /// closes the port.
-pub fn start_canary_listeners(ctx: AppContext, detector: Arc<PortScanDetector>, ports: &[u16]) -> Vec<tokio::task::JoinHandle<()>> {
+pub fn start_canary_listeners(ctx: AppContext, detector: Arc<PortScanDetector>, ports: &[u16], addrs: &[std::net::IpAddr]) -> Vec<tokio::task::JoinHandle<()>> {
     let mut tasks = Vec::new();
-    for &port in ports {
-        let listener = match bind_decoy(port) {
+    for (&port, &addr) in ports.iter().flat_map(|p| addrs.iter().map(move |a| (p, a))) {
+        let listener = match bind_decoy(addr, port) {
             Ok(listener) => listener,
             Err(e) => {
-                tracing::debug!("Canary port {port} could not be bound: {e}");
+                tracing::debug!("Canary port {addr}:{port} could not be bound: {e}");
                 continue;
             }
         };
@@ -555,7 +556,7 @@ pub fn start_ufw_log_monitor(ctx: AppContext, detector: Arc<PortScanDetector>, p
                 match reader.read_line(&mut chunk).await {
                     Ok(0) | Err(_) => {
                         idle += 1;
-                        if idle % UFW_ROTATION_CHECK_POLLS == 0 {
+                        if idle.is_multiple_of(UFW_ROTATION_CHECK_POLLS) {
                             let size = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
                             if inode(&path) != opened_inode || size < position {
                                 break;

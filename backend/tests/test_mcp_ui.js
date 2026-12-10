@@ -181,6 +181,15 @@ const noPassword = html => assert.ok(!/type\s*=\s*["']password/.test(html), 'nev
     await M.settings.reload();
     assert.ok(!root.innerHTML.includes(escapeHTML(t('mcp.https_warning'))), 'no warning on HTTPS');
 
+    // a listener on the network (not loopback) is said so; on loopback nothing is said
+    assert.ok(!root.innerHTML.includes(escapeHTML(t('mcp.listener_warning_title'))), 'no warning without the flag');
+    settings.listener_loopback = false;
+    await M.settings.reload();
+    assert.ok(root.innerHTML.includes(escapeHTML(t('mcp.listener_warning_title'))), 'a listener that is not on loopback is warned about');
+    settings.listener_loopback = true;
+    await M.settings.reload();
+    assert.ok(!root.innerHTML.includes(escapeHTML(t('mcp.listener_warning_title'))), 'a loopback listener needs no warning');
+
     await M.settings.setEnabled(true);
     assert.deepStrictEqual(requests.filter(r => r.method === 'PUT').pop(), { method: 'PUT', url: '/api/mcp/settings', body: { enabled: true } });
     assert.ok(/role="switch" checked/.test(root.innerHTML), 'the switch follows the answer');
@@ -257,6 +266,14 @@ const noPassword = html => assert.ok(!/type\s*=\s*["']password/.test(html), 'nev
     // closed with its button
     M.form.openNew();
     M.form.setField('name', 'Second');
+    // ADR 0001 section 10: a new token needs addresses or an explicit "any address", and expires in 90 days
+    const opened = M.form.current();
+    const days = (new Date(opened.expires + 'T00:00:00').getTime() - Date.now()) / 86400000;
+    assert.ok(days > 88 && days < 91, 'the date field starts 90 days ahead');
+    await M.form.submit();
+    assert.ok(content.innerHTML.includes(escapeHTML(t('mcp.error.addresses_required'))), 'no address and no "any": refused before sending');
+    M.form.setAnyAddress(true);
+    assert.deepStrictEqual([M.form.payload().allowed_ips, M.form.payload().any_address], [[], true], 'the explicit "any" choice is sent as such');
     await M.form.submit();
     assert.ok(content.innerHTML.includes(SECRET));
     M.form.close();
@@ -270,6 +287,13 @@ const noPassword = html => assert.ok(!/type\s*=\s*["']password/.test(html), 'nev
     assert.strictEqual(form.allowedIps, '192.168.1.50');
     M.form.setField('rate', '120');
     await M.form.submit();
+    // a token made before addresses were required keeps its empty list: edits do not send one
+    tokens = tokens.concat({ id: 7, name: 'Old agent', role: 'Viewer', tools: ['omnia_overview'], allowed_ips: [], legacy_open: true, rate_per_minute: 60, expires_at: null, created_at: iso(Date.now()), revoked_at: null, calls_24h: 0 });
+    await M.settings.refreshTokens();
+    assert.ok(root.innerHTML.includes(escapeHTML(t('mcp.legacy_open'))), 'the old token is marked in the list');
+    M.form.openEdit(7);
+    assert.ok(!('allowed_ips' in M.form.payload()) && !('any_address' in M.form.payload()), 'an unchanged legacy token sends no address list');
+    M.form.close();
     const edited = requests.filter(r => r.method === 'PUT' && r.url === '/api/mcp/tokens/1').pop();
     assert.strictEqual(edited.body.rate_per_minute, 120);
     assert.ok(!('token' in edited.body), 'no secret on edit');

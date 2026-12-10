@@ -73,14 +73,15 @@ impl Decision {
 
 /// On or off for this listening address and `OMNIA_HTTPS` value.
 pub fn decide(listen: SocketAddr, setting: Option<&str>) -> Decision {
-    match setting.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
-        Some("on") => Decision::OnForced,
-        Some("off") => Decision::OffForced,
-        Some(other) if !other.is_empty() => {
-            tracing::warn!("{ENV}={other} is neither 'on' nor 'off': decided by the listening address");
+    use crate::util_parse::{parse_switch, SwitchValue};
+    match parse_switch(setting) {
+        SwitchValue::On | SwitchValue::Legacy => Decision::OnForced,
+        SwitchValue::Off => Decision::OffForced,
+        SwitchValue::Invalid => {
+            tracing::warn!("{ENV}={} is not a switch value: decided by the listening address", setting.unwrap_or_default().trim());
             by_address(listen)
         }
-        _ => by_address(listen),
+        SwitchValue::Unset => by_address(listen),
     }
 }
 

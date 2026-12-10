@@ -37,6 +37,8 @@ async fn setup(name: &str, level: &str) -> (TestApp, String) {
     let app = TestApp::new(name).await;
     sqlx::query("DROP TABLE Asset_Hardware").execute(&app.pool).await.unwrap();
     omnia_backend_rust::schema::init_db(&app.pool).await.unwrap();
+    // a host where the administrator let Omnia write its own chain (0.3.0 `own_chain`)
+    sqlx::query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('host_firewall_mode', 'own_chain')").execute(&app.pool).await.unwrap();
     let admin = sessions::create(&app.pool, "boss", "Administrator", "10.99.0.7").await.unwrap();
     if level != "off" {
         let response = send(&app, &admin, "PUT", "/api/automations/device_quarantine", Some(json!({ "level": level }))).await;
@@ -189,6 +191,8 @@ async fn protected_safe_listed_quarantined_or_invalid_targets_get_no_entry() {
     assert!(entries(&app).await.is_empty());
 }
 
+// drives the Linux iptables backend through a fake script (macOS uses pf, Windows netsh)
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn confirm_isolates_and_undo_restores() {
     let (app, admin) = setup("quar-confirm", "confirm").await;
@@ -209,6 +213,8 @@ async fn confirm_isolates_and_undo_restores() {
     assert_eq!(threat_status(&app, threat).await, "active", "back to active, not resolved");
 }
 
+// drives the Linux iptables backend through a fake script (macOS uses pf, Windows netsh)
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn isolation_keys_by_the_registered_mac() {
     let (app, admin) = setup("quar-mac", "confirm").await;
@@ -228,6 +234,8 @@ async fn isolation_keys_by_the_registered_mac() {
     assert_eq!(threat_status(&app, threat).await, "active");
 }
 
+// drives the Linux iptables backend through a fake script (macOS uses pf, Windows netsh)
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn undo_refuses_after_a_manual_change() {
     let (app, admin) = setup("quar-undo-changed", "confirm").await;
@@ -257,6 +265,8 @@ async fn confirm_fails_when_the_threat_was_handled_meanwhile() {
     assert!(quarantined(&app).await.is_empty());
 }
 
+// drives the Linux iptables backend through a fake script (macOS uses pf, Windows netsh)
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn hostile_hostname_is_stored_cleaned_and_never_the_target() {
     let (app, admin) = setup("quar-hostile", "confirm").await;

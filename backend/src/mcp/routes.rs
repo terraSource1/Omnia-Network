@@ -88,6 +88,9 @@ pub async fn get_settings(State(ctx): State<AppContext>, ConnectInfo(peer): Conn
         "enabled": db::enabled(&ctx.pool).await,
         "endpoint": "/mcp",
         "https": served_over_https(peer, &headers),
+        // the UI warns when the listener can be reached from other machines
+        "listener_loopback": crate::config::listen_addr().is_ok_and(|a| a.ip().is_loopback()),
+        "default_expiry_days": tokens::DEFAULT_EXPIRY_DAYS,
         "protocol_versions": protocol::PROTOCOL_VERSIONS,
         "limits": {
             "tokens_max": tokens::MAX_LIVE_TOKENS,

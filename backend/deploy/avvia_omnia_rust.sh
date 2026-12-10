@@ -27,6 +27,7 @@ if [ -n "$OLD_PID" ]; then
 fi
 
 # 3. Start: it serves the API, web/ and the background jobs (calendar, network monitor, anomalies, startup tasks)
-echo "[🚀] Avvio server Rust su http://0.0.0.0:8000 ..."
-MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}" OMNIA_GATEWAY_ADDR=0.0.0.0:8000 OMNIA_CALENDAR_SCHEDULER=rust OMNIA_ANOMALY_DETECTOR=rust OMNIA_STARTUP_TASKS=rust \
-    ./backend/target/release/omnia_backend_rust
+# Address and switches come from one place: the environment or /etc/omnia/omnia.toml (docs/CONFIGURATION.md).
+# Unset, Omnia listens on 127.0.0.1:8000 only.
+echo "[🚀] Avvio server Rust su ${OMNIA_GATEWAY_ADDR:-127.0.0.1:8000} ..."
+MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}" ./backend/target/release/omnia_backend_rust

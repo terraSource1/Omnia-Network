@@ -27,7 +27,7 @@ pub async fn attempts(State(ctx): State<AppContext>, scope: Scope, Query(params)
                 "dropped": if scope.is_restricted() { None } else { Some(watch.dropped.load(Ordering::Relaxed)) },
                 "max_alerts_per_hour": super::MAX_ALERTS_PER_HOUR,
                 "realert_after_hours": super::REALERT_AFTER_SECS / 3600.0,
-                "enabled": crate::util_parse::switch_is_on(std::env::var(super::ENV).ok().as_deref()),
+                "enabled": crate::util_parse::switch_env(super::ENV, true),
             }))
             .into_response()
         }

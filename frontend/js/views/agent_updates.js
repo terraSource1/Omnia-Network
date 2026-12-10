@@ -11,6 +11,9 @@
 // "To update" at the top of the page sets it; the rule is Omnia.endpoint.summary.needsUpdate: macOS
 // left out). Omnia does not update Macs: one older than the newest signed version says "update by
 // hand" and has no "Update now". After each load the page counters are told.
+// Threat T-014: each package also shows whether it carries a valid offline release signature
+// (`release_signature`: valid / invalid / missing); an update installed without one is "done" with
+// the warning code not_release_signed.
 // Architecture: Modular Javascript Architecture (<= 500 lines per module)
 
 (function(window) {
@@ -23,6 +26,12 @@
         failed: 'agent_update.event.failed', rolled_back: 'agent_update.event.rolled_back'
     };
     const EVENT_CLASS = { done: 'endpoint-ok', failed: 'endpoint-bad', rolled_back: 'endpoint-bad' };
+    const NOT_RELEASE_SIGNED = 'not_release_signed';
+    const RELEASE_SIG_KEYS = {
+        valid: 'agent_update.release.release_signed', invalid: 'agent_update.release.release_sig_invalid',
+        missing: 'agent_update.release.not_release_signed'
+    };
+    const RELEASE_SIG_CLASS = { valid: 'endpoint-ok', invalid: 'endpoint-bad', missing: 'endpoint-warn' };
     const DETAIL_KEYS = {
         manifest_signature_invalid: 'agent_update.detail.manifest_signature_invalid', manifest_invalid: 'agent_update.detail.manifest_invalid',
         wrong_platform: 'agent_update.detail.wrong_platform', not_newer: 'agent_update.detail.not_newer',
@@ -31,7 +40,9 @@
         binary_folder_not_writable: 'agent_update.detail.binary_folder_not_writable', new_binary_does_not_start: 'agent_update.detail.new_binary_does_not_start',
         swap_failed: 'agent_update.detail.swap_failed', new_binary_did_not_report: 'agent_update.detail.new_binary_did_not_report',
         new_binary_keeps_stopping: 'agent_update.detail.new_binary_keeps_stopping', new_binary_not_started: 'agent_update.detail.new_binary_not_started',
-        rollback_failed: 'agent_update.detail.rollback_failed', other: 'agent_update.detail.other'
+        rollback_failed: 'agent_update.detail.rollback_failed', other: 'agent_update.detail.other',
+        release_signature_invalid: 'agent_update.detail.release_signature_invalid',
+        release_signature_required: 'agent_update.detail.release_signature_required', not_release_signed: 'agent_update.detail.not_release_signed'
     };
     const ERROR_KEYS = { agent_update_not_available: 'agent_update.error.not_available', agent_up_to_date: 'agent_update.error.up_to_date' };
     const OS_LABELS = { windows: 'Windows', macos: 'macOS', linux: 'Linux' };
@@ -102,11 +113,22 @@
         return `${t(EVENT_KEYS[e.event], { from: e.from || '—', to: e.to || '—' })}${detail}`;
     }
 
+    /// A done update without a release signature is a warning, not a plain success.
+    function eventClass(e) {
+        if (e && e.event === 'done' && e.detail === NOT_RELEASE_SIGNED) return 'endpoint-warn';
+        return (e && EVENT_CLASS[e.event]) || '';
+    }
+
+    function releaseSigNote(r) {
+        const status = RELEASE_SIG_KEYS[r.release_signature] ? r.release_signature : 'missing';
+        return `<br><small class="${RELEASE_SIG_CLASS[status]}">${esc(t(RELEASE_SIG_KEYS[status]))}</small>`;
+    }
+
     function renderReleases(releases) {
         const items = (releases || []).map(r => {
             const os = osLabel(r.os);
-            if (r.signed) return `<li>${esc(t('agent_update.release.signed', { os, version: r.version }))}</li>`;
-            if (r.package) return `<li class="endpoint-warn">${esc(t('agent_update.release.unsigned', { os }))}</li>`;
+            if (r.signed) return `<li>${esc(t('agent_update.release.signed', { os, version: r.version }))}${releaseSigNote(r)}</li>`;
+            if (r.package) return `<li class="endpoint-warn">${esc(t('agent_update.release.unsigned', { os }))}${releaseSigNote(r)}</li>`;
             return `<li class="endpoint-muted">${esc(t('agent_update.release.missing', { os }))}</li>`;
         }).join('');
         return `<ul class="agent-update-releases">${items}</ul>`;
@@ -129,7 +151,7 @@
     function renderRow(a) {
         const last = a.last_event;
         const lastCell = last
-            ? `<td class="${EVENT_CLASS[last.event] || ''}">${esc(eventText(last))}<br><small>${esc(when(last.at))}</small></td>`
+            ? `<td class="${eventClass(last)}">${esc(eventText(last))}<br><small>${esc(when(last.at))}</small></td>`
             : '<td class="endpoint-muted">—</td>';
         const update = a.update_available && !a.requested && a.os !== MAC
             ? `<button type="button" class="btn" ${state.busy ? 'disabled' : ''} data-on-click="Omnia.endpoint.updates.updateNow" data-args="${args([a.id])}">${esc(t('agent_update.update_now'))}</button>`
@@ -159,7 +181,7 @@
         const h = state.history;
         if (!h) return '';
         const rows = h.events.length
-            ? `<ul class="agent-update-history">${h.events.map(e => `<li class="${EVENT_CLASS[e.event] || ''}">${esc(when(e.at))} · ${esc(eventText(e))}${e.actor && e.event === 'requested' ? ' · ' + esc(e.actor) : ''}</li>`).join('')}</ul>`
+            ? `<ul class="agent-update-history">${h.events.map(e => `<li class="${eventClass(e)}">${esc(when(e.at))} · ${esc(eventText(e))}${e.actor && e.event === 'requested' ? ' · ' + esc(e.actor) : ''}</li>`).join('')}</ul>`
             : `<p class="endpoint-muted">${esc(t('agent_update.history_empty'))}</p>`;
         return `<div class="agent-update-history-box" role="region" aria-label="${esc(t('agent_update.history_title', { host: h.hostname }))}">
             <h5>${esc(t('agent_update.history_title', { host: h.hostname }))}</h5>${rows}

@@ -13,12 +13,15 @@ const USER_AGENT: &str = "Omnia-Network threat news updater";
 
 /// Downloads `url`, which must be the source's fixed URL or lie under it (CSAF files).
 pub async fn fetch_https(source: &'static Source, url: String) -> Result<Vec<u8>, String> {
+    // the KEV catalogue comes with the vulnerability lists, everything else with the news
+    let group = if source.format == Format::Kev { crate::egress::Group::VulnLists } else { crate::egress::Group::ThreatNews };
+    if !crate::egress::allowed(group) {
+        return Err("outbound traffic for this group is not allowed".into());
+    }
     if !url.starts_with(source.url) || !url.starts_with("https://") {
         return Err("URL outside the source".into());
     }
-    let client = reqwest::Client::builder()
-        .https_only(true)
-        .redirect(reqwest::redirect::Policy::none())
+    let client = crate::http_client::internet()
         .timeout(TIMEOUT)
         .connect_timeout(CONNECT_TIMEOUT)
         .user_agent(USER_AGENT)

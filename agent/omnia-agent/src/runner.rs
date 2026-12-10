@@ -118,6 +118,12 @@ impl Agent {
         crate::win::acl::check_private_dir(dir)?;
         #[cfg(unix)]
         crate::unix::check_private_dir(dir)?;
+        Self::open(dir, config, token)
+    }
+
+    /// `new` after the folder check. Tests build agents in temp folders whose access list the
+    /// check rightly refuses on Windows (the user's temp folder grants that user access).
+    fn open(dir: &Path, config: Config, token: &str) -> Result<Agent, String> {
         let queue = Queue::open(dir, config.queue_max_files, config.queue_max_bytes)?;
         // the server's last signed settings apply from the start (session 20b-conn B)
         let (remote, config) = crate::remote::State::load(dir, &config, token);
@@ -498,6 +504,12 @@ impl Agent {
         }
         self.remote.serial = Some(doc.serial);
         self.config = self.remote.local.with_remote(&doc.settings);
+        // threat T-014: a signed configuration may require release-signed updates, never stop requiring them
+        match crate::release::ratchet(&self.dir, &doc.settings) {
+            Ok(true) => crate::log::line(&self.dir, "agent updates now require a release signature (cannot be turned off)"),
+            Ok(false) => {}
+            Err(e) => crate::log::line(&self.dir, &format!("release signature requirement not stored: {e}")),
+        }
         if let Some(token) = doc.new_token.as_deref().filter(|t| *t != self.remote.token) {
             // saved first: a token that is not on disk is never used (the old one keeps working)
             match crate::config::save_token(&self.remote.config_dir, token) {
@@ -602,7 +614,7 @@ mod tests {
         // owner-only, as the agent creates it (a group-writable folder is refused on Unix)
         crate::config::create_private_dir(&dir).unwrap();
         let config = Config { server_url: "http://127.0.0.1:9".into(), public_key: hex::encode(key.verifying_key().to_bytes()), ..Config::default() };
-        (Agent::new(&dir, config, "oat_test").unwrap(), dir)
+        (Agent::open(&dir, config, "oat_test").unwrap(), dir)
     }
 
     #[test]
@@ -628,7 +640,7 @@ mod tests {
         let h = a.health();
         assert_eq!((h.bundle_version.as_str(), h.bundle_status.as_str(), h.last_error.as_str()), ("v1", "signature_invalid", "bundle_signature_invalid"));
         // a restart loads the stored (good) bundle again
-        let (again, _) = (Agent::new(&dir, a.config.clone(), "oat_test").unwrap(), ());
+        let (again, _) = (Agent::open(&dir, a.config.clone(), "oat_test").unwrap(), ());
         assert_eq!(again.health().bundle_version, "v1");
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -685,7 +697,7 @@ mod tests {
         assert!(!a.accept_config(&crate::remote::tests::signed(&SigningKey::from_bytes(&[22u8; 32]), &crate::remote::tests::doc("oat_ab12", 12.0))));
         assert!(!a.config.modules.fim);
         // a restart keeps the server's settings
-        let again = Agent::new(&dir, a.remote.local.clone(), "oat_ab12").unwrap();
+        let again = Agent::open(&dir, a.remote.local.clone(), "oat_ab12").unwrap();
         assert!(!again.config.modules.fim && again.remote.serial == Some(10.0) && !again.remote.uninstall);
         let _ = std::fs::remove_dir_all(&dir);
     }

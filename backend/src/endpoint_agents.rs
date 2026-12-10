@@ -102,7 +102,7 @@ const ENROL_IPS_CAP: usize = 4096;
 const HOSTNAME_MAX: usize = 64;
 const VERSION_MAX: usize = 32;
 const TOKEN_MAX: usize = 128;
-const TOKEN_PREFIX: &str = "oat_";
+pub(crate) const TOKEN_PREFIX: &str = "oat_";
 /// Rate limiter entries at most (agents x routes); halved under Lite.
 const RATE_KEYS_CAP: usize = 16_384;
 
@@ -145,7 +145,7 @@ pub async fn ensure_tables(pool: &SqlitePool) -> Result<(), sqlx::Error> {
 }
 
 pub fn env_enabled() -> bool {
-    crate::util_parse::switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    crate::util_parse::switch_env(ENABLE_ENV, true)
 }
 
 async fn setting_enabled(pool: &SqlitePool) -> bool {

@@ -75,7 +75,8 @@ Run the tests of the area you changed, and always the frontend checks before you
 # Rust (in backend/): the library tests of your module and your integration test file
 cargo check --lib
 cargo test --lib -- <module filter>
-cargo test --test <test file>
+cargo test --test it <test file>::   # most test files are modules of tests/it/main.rs
+cargo test --test <test file>        # the ones left in tests/ (they change process-wide state)
 
 # frontend checks (from the repository root)
 node backend/tests/test_no_password_inputs.js

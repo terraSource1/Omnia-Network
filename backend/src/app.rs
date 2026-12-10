@@ -94,6 +94,7 @@ pub fn router(ctx: AppContext) -> Router {
         .route("/api/setup/two-factor", post(crate::setup_totp::enrolment))
         .route("/api/system/first-steps", get(crate::install_experience::get_first_steps).put(crate::install_experience::put_first_steps))
         .route("/api/system/install-kind", put(crate::install_experience::put_install_kind))
+        .route("/api/security/stack-ack", get(crate::security_stack_ack::get_ack).put(crate::security_stack_ack::put_ack))
         .route("/api/users", get(s::list_users).post(s::add_user))
         .route("/api/users/:username", put(s::update_user).delete(s::delete_user))
         // invitations (session 4j): Admin creates, lists, renews and revokes; the invited colleague
@@ -209,6 +210,7 @@ pub fn router(ctx: AppContext) -> Router {
         .route("/api/calendar/items/:item_id/run-now", post(crate::calendar_runner::run_now))
         .route("/api/security/canary/stats", get(crate::canary::stats))
         // switches of the WAF, the canary block and the decoy ports (session 19k), Admin only
+        .route("/api/egress/consent", get(crate::egress::get_consent).put(crate::egress::put_consent))
         .route("/api/security/self-defense/traps", get(crate::self_defense_traps::get_traps).put(crate::self_defense_traps::put_traps))
         .merge(crate::canary::decoy_routes())
         // Agent Shield (session 14): the company's AI agents, Admin only
@@ -280,6 +282,8 @@ pub fn router(ctx: AppContext) -> Router {
         .route("/api/security/threats/dismiss-all", post(sec::dismiss_all))
         .route("/api/security/quarantined", get(sec::get_quarantined))
         .route("/api/security/enforcement", get(crate::host_firewall::enforcement))
+        .route("/api/security/firewall", get(crate::host_firewall::routes::get_firewall).put(crate::host_firewall::routes::put_firewall))
+        .route("/api/security/stack", get(crate::security_stack::stack))
         .route("/api/security/arp/accept-gateway", post(crate::arp_guard::accept_gateway))
         .route("/api/security/simulate-threat", post(sec::simulate_threat))
         .route("/api/security/threat-intel/check", post(sec::check_threat_intel))
@@ -531,6 +535,9 @@ pub fn router(ctx: AppContext) -> Router {
         .route("/api/winrm/prepare/undo_winrm_https.ps1", get(crate::winrm::routes::undo_script))
         // session 20b-srv B: forget a remote server node, the overview of every server
         .route("/api/server/nodes/:id", delete(monitor::delete_node))
+        // per-server tokens of the Python server agent (T-013): Admin
+        .route("/api/server/agent-tokens", get(crate::server_agent_tokens::list).post(crate::server_agent_tokens::create))
+        .route("/api/server/agent-tokens/:id", delete(crate::server_agent_tokens::revoke))
         .route("/api/servers/overview", get(crate::servers_overview::overview))
         // server details of an Omnia agent: load, throughput, partitions, disk-full forecast (session 20b-srv C)
         .route("/api/endpoint/agents/:id/details", get(crate::endpoint_server_details::get_details))

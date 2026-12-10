@@ -95,10 +95,24 @@ pub fn write(root: &Path, state: &InstallState) -> std::io::Result<()> {
     let target = path(root);
     if let Some(parent) = target.parent() {
         std::fs::create_dir_all(parent)?;
+        // The shell guard trusts this state only when it is owned by root or the service user
+        // and nobody else can write it (omnia-update-guard.sh), whatever the service's umask.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(parent, std::fs::Permissions::from_mode(0o700))?;
+        }
     }
     let tmp = target.with_file_name(format!("{STATE_FILE}.tmp"));
     {
-        let mut file = std::fs::File::create(&tmp)?;
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        let mut file = options.open(&tmp)?;
         file.write_all(text.as_bytes())?;
         file.sync_all()?;
     }
@@ -154,6 +168,12 @@ mod tests {
         write(&root, &s).unwrap();
         assert_eq!(read(&root).unwrap(), s);
         assert!(!path(&root).with_file_name("state.tmp").exists());
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = |p: &Path| std::fs::metadata(p).unwrap().permissions().mode() & 0o777;
+            assert_eq!((mode(&path(&root)), mode(path(&root).parent().unwrap())), (0o600, 0o700), "only the owner reaches the guard's state");
+        }
         remove(&root).unwrap();
         remove(&root).unwrap();
         assert!(read(&root).is_none());

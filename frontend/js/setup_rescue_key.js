@@ -65,6 +65,8 @@
             localStorage.setItem('omnia_login_time', new Date().toLocaleString());
             localStorage.setItem('omnia_login_timestamp', Date.now().toString());
             localStorage.setItem('omnia_active_sede', kept.assigned_location || '');
+            // the first-run questions come next, in the app (js/views/neighbour_wizard.js)
+            localStorage.setItem('omnia_first_run_wizard', '1');
             window.location.href = 'index.html';
             return Promise.resolve();
         }

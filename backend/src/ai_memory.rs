@@ -155,7 +155,7 @@ pub async fn resolve_contextual(ctx: &AppContext, query: &str, lang: Option<&str
                 "status": "success",
                 "intent": "contextual_quarantine",
                 "title": format!("🛡️ Quarantena IP {ip}"),
-                "answer": format!("### 🛡️ Quarantena Applicata\n\n• **Host Isolato:** `{ip}`\n• **Stato:** Regole firewall attive su questo server (INPUT e FORWARD). I dispositivi sullo stesso switch non sono bloccati da Omnia."),
+                "answer": format!("### 🛡️ Quarantena Applicata\n\n• **Host Isolato:** `{ip}`\n• **Stato:** Regola firewall attiva su questo server (catena OMNIA-INPUT). I dispositivi sullo stesso switch non sono bloccati da Omnia."),
                 "spoken_response": format!("Ordine eseguito. Ho applicato le regole firewall per l'indirizzo IP {ip} su questo server."),
                 "enforcement": "firewall",
                 "suggested_action": "view_security",

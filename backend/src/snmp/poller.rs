@@ -47,7 +47,7 @@ static BUSY: LazyLock<Mutex<HashSet<i64>>> = LazyLock::new(|| Mutex::new(HashSet
 static RATES: LazyLock<Mutex<HashMap<(i64, String), (f64, f64)>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
 
 pub fn env_enabled() -> bool {
-    crate::util_parse::switch_is_on(std::env::var(ENV).ok().as_deref())
+    crate::util_parse::switch_env(ENV, true)
 }
 
 fn table_rows(lite: bool) -> usize {

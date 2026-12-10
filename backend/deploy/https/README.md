@@ -78,7 +78,7 @@ Con questa configurazione:
 - **`X-Forwarded-For` va sostituito, non aggiunto.**
   - Con Caddy (`header_up X-Forwarded-For {remote_host}`) l'intestazione contiene solo l'indirizzo visto da Caddy.
   - Un proxy che aggiunge in coda (`$proxy_add_x_forwarded_for` in nginx) va bene solo se è l'unico proxy: Omnia prende comunque l'ultima voce, ma sostituire resta più chiaro.
-  - Se il proxy togliesse l'intestazione, ogni richiesta sembrerebbe arrivare dalla console locale. Di base la console locale deve comunque fare il login; solo con `OMNIA_LOCAL_CONSOLE=trusted` entrerebbe senza login con i poteri di amministratore: non usarlo mai insieme a un proxy.
+  - Se il proxy togliesse l'intestazione, ogni richiesta sembrerebbe arrivare dalla console locale. Anche la console locale deve fare il login (dalla 0.3.0 `OMNIA_LOCAL_CONSOLE=trusted` non esiste più e viene ignorato con un avviso; se si perde la password: `omnia_backend_rust reset-admin`).
 - **L'intestazione `Host` deve passare invariata.** Caddy lo fa da solo. Una richiesta con un nome diverso da `localhost` o `127.0.0.1` non viene mai trattata come console locale.
 - **Con nginx** usa `proxy_set_header X-Forwarded-For $remote_addr;` e `proxy_set_header Host $host;`. Per il WebSocket `/ws/` servono anche `proxy_http_version 1.1` e le intestazioni `Upgrade`/`Connection`.
 

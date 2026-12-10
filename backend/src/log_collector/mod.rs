@@ -44,7 +44,7 @@ pub const MAX_FIELD_CHARS: usize = 128;
 const RETENTION_EVERY: Duration = Duration::from_secs(3600);
 
 fn env_on(name: &str) -> bool {
-    crate::util_parse::switch_is_on(std::env::var(name).ok().as_deref())
+    crate::util_parse::switch_env(name, true)
 }
 
 /// The whole module (ingest routes, receiver, connector, retention job).

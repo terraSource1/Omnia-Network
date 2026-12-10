@@ -282,12 +282,46 @@ version, SHA-256 of the package) and signs the package and the manifest (`omnia-
 `data/keys/` and is never printed). A package copied without `--sign` is still served for new
 installs but never offered as an update.
 
+**Release signature (threat T-014).** The endpoint key above lives on the server, so a compromised
+server could sign code. Each agent binary is therefore also signed offline by the maintainer with the
+Omnia release key, the same key as server updates and rules bundles (docs/RELEASING.md, "Agent
+binaries"), and placed next to the package with `--release-sig` right after the binary it signs:
+
+```sh
+backend/deploy/agent_dist.sh --linux F --release-sig F.release-sig --windows F.exe --release-sig F.exe.release-sig --sign --version V
+```
+
+The signature covers the binary, its version and its platform (`sign --agent F --version V
+--platform linux-x86_64`), so `--release-sig` needs `--sign` with the same `--version`. It becomes
+`agent_dist/<platform>/<file>.release-sig`. Endpoint > Updates shows per package whether the release
+signature is valid for the version and platform of its manifest, NOT valid or missing; Omnia passes a
+valid one along in the offer (`release_sig`) and the agent checks it again with the release keys
+compiled into it (the same public keys as `backend/src/updates/signing.rs`), against the version of
+the signed manifest and its own platform. The setting `require_release_signature` (central
+configuration, `{"updates": {"require_release_signature": true}}`, global or per agent) decides
+what an agent does without one:
+
+- **false (default in 0.3.0):** a release-signed binary is installed; a binary signed by the server
+  key only is installed with the warning `not_release_signed` in the update history ("not
+  release-signed"). A release signature that is present but not valid is always refused.
+  Trust on first release signature: once an agent has installed one release-signed binary it writes
+  `release_signature_required` in its data folder by itself and behaves as with `true` from then on,
+  so a server that turns hostile later cannot go back to binaries signed with its own key only.
+- **true:** only release-signed binaries are installed (`release_signature_required` otherwise).
+  It is a ratchet: once an agent has received `true` in a signed configuration it writes
+  `release_signature_required` in its data folder and keeps requiring release signatures; a later
+  `false` from the server never turns it off (only removing that file on the machine does).
+
+Omnia 0.4.0 makes `true` the default: from then on publish every agent binary with `--release-sig`.
+
 What the agent does with an offer (`agent/omnia-agent/src/update.rs`):
 
 1. checks the manifest signature with the public key of its own configuration, the platform and
    that the version is strictly newer (an older signed release replayed is refused);
 2. downloads the package from `/api/endpoint/install/package/<platform>` only, checks its SHA-256
-   against the signed manifest and the package signature;
+   against the signed manifest, then the release signature (above): a valid one is enough, an
+   invalid one is refused; without one the package signature by the server key is accepted with a
+   warning unless release signatures are required;
 3. writes it next to itself (`omnia-agent.new`), runs `omnia-agent.new version`, which must print the
    new version (a binary that does not start on this machine is never swapped in);
 4. renames itself to `omnia-agent.previous` and the new binary into place (rename, never overwrite:
@@ -311,7 +345,7 @@ install command again (it moves the binary) or update the package with the packa
 | Route | Level | Notes |
 |---|---|---|
 | `POST /api/endpoint/update` | agent token | `{"version", "platform", "report"?}` → `{"update": null}` or the offer; 6 checks a minute per agent |
-| `GET /api/endpoint/agents/updates` | Admin | switch, releases (signed or not) and each agent's version, newest version, pending request, last event |
+| `GET /api/endpoint/agents/updates` | Admin | switch, releases (signed or not, `release_signature`: valid / invalid / missing) and each agent's version, newest version, pending request, last event |
 | `PUT /api/endpoint/agents/updates/settings` | Admin | `{"auto": bool}`, audited |
 | `POST /api/endpoint/agents/:id/update` | Admin | "update now", audited; 409 `agent_update_not_available` / `agent_up_to_date` |
 | `GET /api/endpoint/agents/:id/update-history` | Admin | the last 50 events (requested, offered, done, failed, rolled_back) |

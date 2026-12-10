@@ -48,7 +48,7 @@ fn firewall_log() -> PathBuf {
         std::fs::create_dir_all(&dir).unwrap();
         let log = dir.join("calls.log");
         let script = dir.join("iptables");
-        let body = format!("#!/bin/sh\necho \"$*\" >> '{}'\n[ \"$1\" = \"-C\" ] && exit 1\nexit 0\n", log.display());
+        let body = format!("#!/bin/sh\n[ \"$1\" = -w ] && shift\necho \"$*\" >> '{}'\n[ \"$1\" = \"-C\" ] && exit 1\nexit 0\n", log.display());
         std::fs::write(&script, body).unwrap();
         #[cfg(unix)]
         {
@@ -97,11 +97,12 @@ impl Env {
             web_dir: root.join("frontend"),
             lite: false,
             wol_broadcast: wol.local_addr().unwrap().to_string(),
-            local_console_trusted: true,
         };
         let ctx = app::context(settings).await.unwrap();
         schema::init_db(&ctx.pool).await.unwrap();
         sqlx::query("INSERT INTO system_settings (key, value) VALUES ('admin_2fa_required', 'false')").execute(&ctx.pool).await.unwrap();
+        // the person's confirm may change the firewall: Omnia's own chain (0.3.0 `own_chain`)
+        sqlx::query("INSERT INTO system_settings (key, value) VALUES ('host_firewall_mode', 'own_chain')").execute(&ctx.pool).await.unwrap();
         omnia_backend_rust::mcp::db::ensure_schema(&ctx.pool).await.unwrap();
         // a request can be confirmed only while MCP is switched on
         omnia_backend_rust::mcp::db::set_enabled(&ctx.pool, true).await.unwrap();
@@ -189,6 +190,8 @@ impl Env {
             .uri(uri)
             .header("cookie", format!("omnia_session={}", self.admin))
             .header("host", LAN_CLIENT)
+            // the admin's browser names its page on a write (T-015)
+            .header("origin", format!("http://{LAN_CLIENT}"))
             .body(Body::empty())
             .unwrap();
         let response = self.router.clone().layer(MockConnectInfo(peer)).oneshot(request).await.unwrap();
@@ -359,6 +362,8 @@ async fn the_entry_holds_only_validated_fields_and_the_agents_words() {
     assert_eq!(page["entries"][1]["details"]["mcp"]["reason"], words);
 }
 
+// drives the Linux iptables backend through a fake script (macOS uses pf, Windows netsh)
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn a_confirmed_quarantine_isolates_and_undo_releases() {
     let _serial = SERIAL.lock().await;

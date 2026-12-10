@@ -81,6 +81,11 @@ fn get(path: &str) -> String {
     format!("GET {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
 }
 
+/// [`get`] with the session cookie of `token`.
+fn get_as(path: &str, token: &str) -> String {
+    format!("GET {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nCookie: omnia_session={token}\r\nConnection: close\r\n\r\n")
+}
+
 fn status_line(reply: &str) -> &str {
     reply.lines().next().unwrap_or_default()
 }
@@ -127,8 +132,9 @@ async fn a_login_over_omnias_own_tls_gets_the_secure_host_cookie() {
 #[tokio::test]
 async fn the_admin_card_shows_the_ca_and_offers_it_for_download() {
     let server = start("tls-card").await;
-    // TestApp trusts the local console: an Admin on 127.0.0.1
-    let state = body_json(&over_tls(&server, &get("/api/system/https")).await);
+    // the loopback is not trusted on its own: an Admin's session
+    let admin = common::session_with_user(&server.app.pool, "boss", "Administrator").await;
+    let state = body_json(&over_tls(&server, &get_as("/api/system/https", &admin)).await);
     assert_eq!(state["state"], "native");
     assert_eq!(state["decision"], "on_forced");
     assert_eq!(state["request_https"], true);
@@ -136,9 +142,9 @@ async fn the_admin_card_shows_the_ca_and_offers_it_for_download() {
     let fingerprint = state["ca"]["sha256"].as_str().unwrap();
     assert_eq!(fingerprint.len(), 32 * 3 - 1, "{fingerprint}");
     assert!(state["certificate"]["names"].as_array().unwrap().iter().any(|n| n == "127.0.0.1"));
-    let plain_state = body_json(&over_plain(&server, &get("/api/system/https")).await);
+    let plain_state = body_json(&over_plain(&server, &get_as("/api/system/https", &admin)).await);
     assert_eq!(plain_state["request_https"], false);
-    let ca = over_tls(&server, &get("/api/system/https/ca.crt")).await;
+    let ca = over_tls(&server, &get_as("/api/system/https/ca.crt", &admin)).await;
     assert!(status_line(&ca).contains("200") && ca.contains("-----BEGIN CERTIFICATE-----"), "{ca}");
     assert!(ca.to_ascii_lowercase().contains("filename=\"omnia-ca.crt\""));
     // the public hint for the login page notice

@@ -135,7 +135,7 @@ pub async fn probes_setting(pool: &SqlitePool) -> bool {
 
 /// Whether probes may run: the setting and `OMNIA_IOT_PROBES` (on unless `off`).
 pub async fn probes_enabled(pool: &SqlitePool) -> bool {
-    crate::util_parse::switch_is_on(std::env::var(PROBES_ENV).ok().as_deref()) && probes_setting(pool).await
+    crate::util_parse::switch_env(PROBES_ENV, true) && probes_setting(pool).await
 }
 
 /// The devices of `iot_devices` with their open ports (`only_iot`: the IoT ones).

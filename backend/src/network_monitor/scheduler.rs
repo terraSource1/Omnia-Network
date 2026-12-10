@@ -13,6 +13,8 @@ use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 const INTERVAL: Duration = Duration::from_secs(3);
+/// The wait while there is nothing to monitor: no ping cycle and no lease write (release 0.3.0).
+const IDLE_INTERVAL: Duration = Duration::from_secs(30);
 /// Disconnection history rows older than this are deleted (`prune`); the page says so.
 pub const RETENTION_DAYS: i64 = 60;
 const MAX_SCAN_INTERVAL_MINUTES: i64 = 366 * 24 * 60;
@@ -49,6 +51,22 @@ async fn auto_scan_config(ctx: &AppContext) -> (bool, u64, String) {
     let subnet = settings.get("scan_subnet_filter").map(|s| s.trim().to_string()).unwrap_or_default();
     // Python's integers do not overflow: a year is longer than any real interval
     (enabled, interval.clamp(1, MAX_SCAN_INTERVAL_MINUTES) as u64, subnet)
+}
+
+/// Whether any asset would be pinged (the pinger skips only the decommissioned ones).
+pub async fn has_assets(pool: &sqlx::SqlitePool) -> bool {
+    // an unreadable table counts as "has assets": the cycle then reports the real error
+    sqlx::query_scalar::<_, i64>("SELECT EXISTS(SELECT 1 FROM Asset_Hardware WHERE Stato_Manutenzione != 'Dismesso')").fetch_one(pool).await.map_or(true, |n| n != 0)
+}
+
+/// The scheduled LAN scan, every `HOUSEKEEPING_EVERY_CYCLES` cycles or idle waits.
+async fn housekeeping(ctx: &AppContext, last_lan_scan: &mut Instant) {
+    crate::arp_guard::check_arp_integrity(ctx).await;
+    let (enabled, minutes, subnet) = auto_scan_config(ctx).await;
+    if enabled && last_lan_scan.elapsed() >= Duration::from_secs(minutes * 60) {
+        *last_lan_scan = Instant::now();
+        tokio::spawn(scheduled_scan(ctx.clone(), subnet));
+    }
 }
 
 /// Claims or renews the monitor lease for `owner`; false while another owner holds it.
@@ -88,7 +106,22 @@ async fn background_loop(ctx: AppContext) {
     let (mut cycles, mut prune_ticks) = (0u64, 0u32);
     let mut last_lan_scan = Instant::now();
     let mut holding: Option<bool> = None;
+    let mut idle_ticks = 0u64;
     loop {
+        // zero assets: no ping loop, no lease writes; the checks of the housekeeping go on, slowly
+        if !has_assets(&ctx.pool).await {
+            if holding.is_some() || idle_ticks == 0 {
+                tracing::info!("Network monitor idle: no assets to monitor, no ping cycles until one is added.");
+            }
+            holding = None;
+            idle_ticks += 1;
+            if idle_ticks.is_multiple_of(HOUSEKEEPING_EVERY_CYCLES) {
+                housekeeping(&ctx, &mut last_lan_scan).await;
+            }
+            tokio::time::sleep(IDLE_INTERVAL).await;
+            continue;
+        }
+        idle_ticks = 0;
         match claim_lease(&ctx.pool, LEASE_OWNER).await {
             Ok(true) => {
                 if holding != Some(true) {
@@ -108,12 +141,7 @@ async fn background_loop(ctx: AppContext) {
                 }
                 cycles += 1;
                 if cycles % HOUSEKEEPING_EVERY_CYCLES == 0 {
-                    crate::arp_guard::check_arp_integrity(&ctx).await;
-                    let (enabled, minutes, subnet) = auto_scan_config(&ctx).await;
-                    if enabled && last_lan_scan.elapsed() >= Duration::from_secs(minutes * 60) {
-                        last_lan_scan = Instant::now();
-                        tokio::spawn(scheduled_scan(ctx.clone(), subnet));
-                    }
+                    housekeeping(&ctx, &mut last_lan_scan).await;
                 }
             }
             Ok(false) => {
@@ -169,6 +197,18 @@ mod tests {
     fn switch_reads_common_spellings() {
         assert!(!switch_is_on(Some("OFF")) && !switch_is_on(Some(" false ")) && !switch_is_on(Some("0")));
         assert!(switch_is_on(Some("on")) && switch_is_on(None));
+    }
+
+    #[tokio::test]
+    async fn no_assets_means_nothing_to_ping_and_a_decommissioned_one_does_not_count() {
+        let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
+        sqlx::query("CREATE TABLE Asset_Hardware (ID INTEGER PRIMARY KEY, Stato_Manutenzione TEXT)").execute(&pool).await.unwrap();
+        assert!(!has_assets(&pool).await);
+        sqlx::query("INSERT INTO Asset_Hardware (Stato_Manutenzione) VALUES ('Dismesso')").execute(&pool).await.unwrap();
+        assert!(!has_assets(&pool).await);
+        sqlx::query("INSERT INTO Asset_Hardware (Stato_Manutenzione) VALUES ('Operativo')").execute(&pool).await.unwrap();
+        assert!(has_assets(&pool).await);
+        assert!(IDLE_INTERVAL >= Duration::from_secs(30) && INTERVAL < IDLE_INTERVAL);
     }
 
     #[tokio::test]

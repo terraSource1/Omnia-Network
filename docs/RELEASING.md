@@ -238,6 +238,55 @@ platform on a connected computer, carries it on a USB stick and imports it on th
 Installations with "update rules automatically" switched on install a newer verified bundle by
 themselves after a test compile; the others show it on the Updates page.
 
+## Agent binaries (release signature)
+
+The endpoint agent (`agent/omnia-agent`) trusts the same release key and reserve key as the server:
+`agent/omnia-agent/build.rs` reads `RELEASE_PUBLIC_KEY_B64` and `RELEASE_RESERVE_PUBLIC_KEY_B64` from
+`backend/src/updates/signing.rs` when the agent is built, so there is no second copy to keep in step
+(an agent built after the reserve key is pasted trusts it too). Omnia servers sign agent configurations
+and rule bundles with their own key in `data/keys`; an agent binary offered as an update must also
+carry a signature by the release key (threat T-014), made on the maintainer's PC like every other
+release signature.
+
+What is signed: the domain `omnia-agent-binary-v2` and a newline, the version and a newline, the
+platform id (`linux-x86_64` or `windows-x86_64`) and a newline, followed by the exact bytes of the
+binary (`AGENT_BINARY_SIGNATURE_DOMAIN` and `agent_binary_signed_message` in `signing.rs`). The domain
+keeps the signature from being used as a manifest, rules bundle or pack signature; the version and
+platform keep a genuine binary from being offered as another version (an older one, say) or for
+another platform: Omnia and the agent check them against the signed manifest. The result is one
+base64 line.
+
+1. Build the agent binaries from the release commit (`backend/deploy/agent_dist.sh --build` builds both
+   into `agent/omnia-agent/target/`, or build them as you usually do).
+2. Sign each one with the release key, the same tool and key handling as `sign --pack`
+   (the password of a protected key is asked once, at the terminal):
+   ```bash
+   backend/target/release/omnia_backend_rust sign --agent agent/omnia-agent/target/x86_64-unknown-linux-musl/release/omnia-agent --version 0.3.0 --platform linux-x86_64
+   backend/target/release/omnia_backend_rust sign --agent agent/omnia-agent/target/x86_64-pc-windows-gnu/release/omnia-agent.exe --version 0.3.0 --platform windows-x86_64
+   ```
+   `--version` is the version the binary reports (`omnia-agent version`) and the one given to
+   `agent_dist.sh --sign --version`; a signature made for another version or platform is refused.
+   The key comes from `--key`, else `OMNIA_RELEASE_KEY`, else `~/.config/omnia-release/omnia-release-ed25519.pem`
+   (owner-only, as above; point it at the reserve key to sign with that). The tool refuses a key that is
+   neither the release key nor the reserve key of `signing.rs`, verifies the new signature and writes
+   `<binary>.release-sig` next to the binary.
+3. Ship each signature with its binary. An Omnia install places them with
+   `backend/deploy/agent_dist.sh --linux <binary> --release-sig <binary>.release-sig --windows <binary.exe> --release-sig <binary.exe>.release-sig --sign --version 0.3.0`
+   (`docs/AGENT_INSTALL.md`, "Agent updates from Omnia"); Endpoint > Updates then shows each package as
+   release-signed. A binary changed after signing (even rebuilt from the same commit) needs a new signature.
+
+To check one by hand, as for a manifest below, with the signed message built first:
+`{ printf 'omnia-agent-binary-v2\n0.3.0\nlinux-x86_64\n'; cat omnia-agent; } > omnia-agent.msg`, then
+`openssl base64 -d -A -in omnia-agent.release-sig -out omnia-agent.sig.bin` and
+`openssl pkeyutl -verify -rawin -pubin -inkey omnia-release.pem -in omnia-agent.msg -sigfile omnia-agent.sig.bin`.
+
+`require_release_signature` (the agents' setting, `docs/AGENT_INSTALL.md`) is off by default in 0.3.0:
+agents still install a binary signed only by the server key, with a "not release-signed" warning,
+until they install their first release-signed binary: from then on each of those agents requires a
+release signature by itself (trust on first release signature), whatever the server says.
+**0.4.0 makes it the default**: from that release on, every agent binary must be published with its
+release signature, or agents refuse it.
+
 ## Checking a release by hand
 
 Anyone can check a downloaded package against the signed manifest (the public key is
@@ -264,4 +313,4 @@ sha256sum omnia-*.zip     # compare with the "sha256" values in omnia-manifest.j
 - Never let an automated agent or CI job run `publish_release.sh --yes` or read the key.
 - Never write the key's password on the command line, in a script or in a file next to the key.
 - Before each release, check that `frontend/.well-known/security.txt` has a real contact and an
-  `Expires` date less than a year ahead (`cargo test --test security_txt` fails once it has expired).
+  `Expires` date less than a year ahead (`cargo test --test it security_txt` fails once it has expired).

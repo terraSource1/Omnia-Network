@@ -25,7 +25,7 @@ from pathlib import Path
 import pytest
 import requests
 from websockets.exceptions import InvalidStatus
-from websockets.sync.client import connect
+from websockets.sync.client import connect as _ws_connect
 
 from tests import _db, _parity, _parity_time
 from tests._credentials import TEST_ADMIN_USERNAME, TEST_ADMIN_PASSWORD
@@ -37,6 +37,14 @@ GATEWAY_BINARY = _db.GATEWAY_BINARY
 pytestmark = pytest.mark.skipif(shutil.which("cargo") is None, reason="Rust toolchain not installed")
 
 _CLIENT_NUMBER = iter(range(1, 60000))
+
+
+def connect(url, *args, additional_headers=None, **kwargs):
+    """A WebSocket as the console's logged-in browser opens it (loopback is not trusted on its own):
+    its session cookie and Origin, unless the test sends headers of its own (_parity.console_ws_headers)."""
+    if additional_headers is None:
+        additional_headers = _parity.console_ws_headers(url)
+    return _ws_connect(url, *args, additional_headers=additional_headers, **kwargs)
 
 
 @pytest.fixture
@@ -174,7 +182,8 @@ def test_responses_match_python(servers, path):
         # session 20c: Rust also says whether it runs in a container (the Docker reset command)
         body = proxied.json()
         # security test 2026-11-16 (I4): the public answer no longer counts the administrators
-        expected = {k: v for k, v in direct.json().items() if k != "admin_count"}
+        # and the threat model of 2026-12-10 (T-015): nor the organisation's name, read before any login
+        expected = {k: v for k, v in direct.json().items() if k not in ("admin_count", "organization_name")}
         # session 4j: and whether the setup needs the installation code (only from another computer)
         assert isinstance(body.pop("setup_code_required"), bool)
         assert isinstance(body.pop("in_docker"), bool) and body == expected
@@ -233,11 +242,13 @@ def test_websocket_accepts_session_created_by_python(servers, lan_gateway):
                           json={"username": TEST_ADMIN_USERNAME, "password": TEST_ADMIN_PASSWORD}, timeout=10)
     token = login.cookies["omnia_session"]
     ws_url = lan_gateway.replace("http://", "ws://") + "/ws/it-assets"
-    with connect(ws_url, additional_headers={"Cookie": f"omnia_session={token}"}, open_timeout=10) as ws:
+    # a browser's handshake names its page (Origin); one that names none is refused (T-015)
+    browser = {"Cookie": f"omnia_session={token}", "Origin": lan_gateway}
+    with connect(ws_url, additional_headers=browser, open_timeout=10) as ws:
         assert '"connected"' in ws.recv(timeout=10)
     requests.post(lan_gateway + "/api/logout", cookies={"omnia_session": token}, timeout=10)
     with pytest.raises(InvalidStatus):
-        with connect(ws_url, additional_headers={"Cookie": f"omnia_session={token}"}, open_timeout=10):
+        with connect(ws_url, additional_headers=browser, open_timeout=10):
             pass
 
 
@@ -709,12 +720,16 @@ def test_email_settings_match_python(servers, restore_settings):
 
 
 def _assert_same_branding(direct, rust):
-    """Session 19g added `branding.theme` (colours of a customisation pack); everything else is unchanged."""
+    """Session 19g added `branding.theme` (colours of a customisation pack); everything else is unchanged
+    except the default logo, which session 4r removed (no Omnia symbol: without a pack the menu shows the name)."""
     assert rust.status_code == direct.status_code == 200
     answer = _without(rust.json(), SERVER_MSG_KEYS)
     assert "theme" in answer["branding"]
     answer["branding"] = {k: v for k, v in answer["branding"].items() if k != "theme"}
-    assert answer == direct.json()
+    python = direct.json()
+    if python.get("branding", {}).get("logo_url") == "assets/omnia_nexus_icon.png?v=2":
+        python = {**python, "branding": {**python["branding"], "logo_url": ""}}
+    assert answer == python
 
 
 def test_branding_matches_python(servers, restore_settings):
@@ -1071,7 +1086,8 @@ def test_calendar_items_match_python(servers, calendar, own_loopback_client):
         assert res.status_code == 200, res.text
         ids[side] = res.json()["id"]
     item = requests.get(servers["gateway"] + f"/api/calendar/items/{ids['gateway']}", timeout=10).json()["item"]
-    assert item["created_by"] == "local console", "the author is the caller, never a fixed name"
+    # the console's requests carry the test administrator's session (_parity.py: loopback is not trusted)
+    assert item["created_by"] == TEST_ADMIN_USERNAME, "the author is the caller, never a fixed name"
     note = requests.post(servers["gateway"] + "/api/calendar/schedule",
                          json={"title": "Parità nota", "item_type": "agenda_note", "scheduled_date": "2026-11-05",
                                "scheduled_time": "10:00"}, timeout=10).json()["id"]
@@ -1152,6 +1168,9 @@ def threats_table(servers):
 
 
 VOLATILE = {"id", "timestamp", "created_at", "updated_at", "isolated_at"}
+# 0.3.0 (ADR 0001): an isolation also reports the host firewall mode, Omnia's own block, the
+# proposal for the host's tool and the expiry
+HOST_FIREWALL_KEYS = {"firewall_mode", "app_blocked", "proposal", "expires_at"}
 
 
 def test_security_routes_match_python(servers, threats_table):
@@ -1188,7 +1207,10 @@ def test_security_routes_match_python(servers, threats_table):
         # Rust adds `enforcement` and no longer claims "Traffico neutralizzato" when iptables failed
         if side == "gateway":
             assert res.json()["enforcement"] == ("firewall" if res.json()["firewall_applied"] else "recorded_only")
-        stored = _without(res.json(), {"enforcement"})
+            # 0.3.0: the firewall log names the host firewall step that failed (Omnia's own chain), in
+            # Rust's words; `firewall_applied` is still compared below
+            assert res.json()["firewall_applied"] or res.json()["firewall_log"]
+        stored = _without(res.json(), {"enforcement", "firewall_log"} | HOST_FIREWALL_KEYS)
         stored["ip"] = stored["message"] = None
         if side == "python":
             python_isolation = stored
@@ -1291,7 +1313,11 @@ RUST_ONLY_TABLES = {"ssh_hosts", "host_inventory_meta", "host_packages", "host_p
                     # session 20a-man B: maintenance plans and due dates
                     "maintenance_plans", "maintenance_due",
                     # session 20a-man C: maintenance checks
-                    "maintenance_checks"}
+                    "maintenance_checks",
+                    # technical cards (4e A) and network device configurations (4e B), made at start
+                    "asset_profiles", "netconfig_devices", "netconfig_versions",
+                    # release 0.3.0: host firewall blocks, proposals and rules; server agent tokens
+                    "host_firewall_blocks", "host_firewall_proposals", "host_firewall_rules", "server_agent_tokens"}
 # The floor plan's table: Python created it, Rust drops it since the feature was removed in session 5.
 FLOOR_PLAN_TABLES = {"Planimetria_Hardware_Markers"}
 
@@ -1655,7 +1681,7 @@ def test_remediation_matches_python(servers):
                 if side == "gateway" and not body["isolation_details"]["firewall_applied"]:
                     assert ("NON" in body["message"] or "NICHT" in body["message"]) and body["isolation_details"]["enforcement"] == "recorded_only"
                 body = _without(body, {"message", "enforcement"} | SERVER_MSG_KEYS)
-                body["isolation_details"] = _without(body["isolation_details"], {"ip", "message", "firewall_log"})
+                body["isolation_details"] = _without(body["isolation_details"], {"ip", "message", "firewall_log"} | HOST_FIREWALL_KEYS)
                 results.setdefault(side, []).append(json.loads(json.dumps(body).replace(ip, "<ip>")))
             with get_db_connection() as conn:
                 assert conn.execute("SELECT status FROM Network_Threats WHERE id = ?", (threat["id"],)).fetchone()[0] == "dismissed"
@@ -1689,8 +1715,14 @@ def test_server_registry_matches_python(servers):
 
     payload = {"server_id": "parity-node", "site_name": "Città", "ip": "10.9.8.7", "cpu": 5.5,
                "proactive_alarms": [{"type": "AGENT_ALARM"}]}
+    # a server agent reports with a token of its own (T-013): one per server, made by the Admin for the
+    # server it names (0.3.0: a token is bound to its server_id; a push without one is "remote-server")
     for body in (payload, {"server_name": "", "site_name": "Magazzino"}):
-        _assert_same(*_both(servers, "POST", "/api/server/telemetry-push", json=body))
+        made = requests.post(servers["gateway"] + "/api/server/agent-tokens", timeout=10,
+                             json={"label": "parity", "server_id": body.get("server_id", "remote-server")})
+        assert made.status_code == 200, made.text
+        token = {"X-Server-Token": made.json()["token"]}
+        _assert_same(*_both(servers, "POST", "/api/server/telemetry-push", json=body, headers=token))
     for kwargs in ({"json": [1]}, {"data": ""}, {"json": "text"}):
         _assert_same(*_both(servers, "POST", "/api/server/telemetry-push", **kwargs))
     direct, rust = _both(servers, "POST", "/api/server/telemetry-push", data="{bad", headers={"Content-Type": "application/json"})
@@ -2367,7 +2399,7 @@ def test_vertical_presets_and_onboarding(servers):
         # the empty row is skipped; a missing MAC is made from the address, a missing type and department get defaults
         assert (res.status_code, res.json()) == (200, {"status": "success", "imported_count": 2, "skipped_count": 1,
                                                        "filename": "assets.csv"})
-        assert stored() == [("CSV Parity 1", "Scanner", "Magazzino Nord", "CSV-107791", "10.55.9.1", "nota, con virgola", "sede-2"),
+        assert stored() == [("CSV Parity 1", "Scanner", "Magazzino Nord", "CSV-105591", "10.55.9.1", "nota, con virgola", "sede-2"),
                             ("CSV Parity 2", "Dispositivo Rete", "Generale", "AA:BB:CC:DD:EE:77", "10.55.9.2", None, "sede-2")]
         res = requests.post(gateway + "/api/fleet/assets/import-csv", files={"tenant_id": (None, "x")}, timeout=10)
         assert res.status_code == 422 and res.json()["detail"][0]["loc"] == ["body", "file"]

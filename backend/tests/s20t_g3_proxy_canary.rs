@@ -24,7 +24,7 @@ const QUARANTINE_TABLE: &str = "CREATE TABLE Quarantined_Devices (mac_address TE
 /// firewall, and every other call succeeds.
 fn recording_iptables(log: &std::path::Path) {
     let script = std::env::temp_dir().join(format!("omnia-recording-iptables-{}", std::process::id()));
-    std::fs::write(&script, format!("#!/bin/sh\necho \"$@\" >> '{}'\n[ \"$1\" = -C ] && exit 1\nexit 0\n", log.display())).unwrap();
+    std::fs::write(&script, format!("#!/bin/sh\n[ \"$1\" = -w ] && shift\necho \"$@\" >> '{}'\n[ \"$1\" = -C ] && exit 1\nexit 0\n", log.display())).unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -34,6 +34,8 @@ fn recording_iptables(log: &std::path::Path) {
     std::env::set_var("OMNIA_TESTING", "1");
 }
 
+// drives the Linux iptables backend through a fake script (macOS uses pf, Windows netsh)
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn behind_a_trusted_proxy_the_canary_quarantine_stays_out_of_the_host_firewall() {
     let log = std::env::temp_dir().join(format!("omnia-recording-iptables-{}.log", std::process::id()));
@@ -42,6 +44,7 @@ async fn behind_a_trusted_proxy_the_canary_quarantine_stays_out_of_the_host_fire
     firewall::set_trusted_proxies("127.0.0.9");
     let app = TestApp::new("s20t-g3-canary-proxy").await;
     sqlx::query(QUARANTINE_TABLE).execute(&app.pool).await.unwrap();
+    sqlx::query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('host_firewall_mode', 'own_chain')").execute(&app.pool).await.unwrap();
 
     let mut request = Request::get("/.env").body(Body::empty()).unwrap();
     request.headers_mut().insert("x-forwarded-for", PROBER.parse().unwrap());
@@ -65,6 +68,6 @@ async fn behind_a_trusted_proxy_the_canary_quarantine_stays_out_of_the_host_fire
         .unwrap();
     host_firewall::reapply_quarantine(&app.pool).await;
     let calls = std::fs::read_to_string(&log).unwrap_or_default();
-    assert!(calls.contains(&format!("-I INPUT -s {ISOLATED_BY_ADMIN} -j DROP")), "the administrator's isolation is put back: {calls}");
+    assert!(calls.contains(&format!("-I OMNIA-INPUT -s {ISOLATED_BY_ADMIN} -j DROP")), "the administrator's isolation is put back: {calls}");
     assert!(!calls.contains(PROBER), "the canary's quarantine is not put back: {calls}");
 }

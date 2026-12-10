@@ -7,7 +7,7 @@
 
 use crate::context::AppContext;
 use crate::metrics_store::{self, Sample};
-use crate::util_parse::switch_is_on;
+use crate::util_parse::switch_env;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 pub const ENABLE_ENV: &str = "OMNIA_METRICS";
@@ -17,7 +17,7 @@ const PING_EVERY_SECS: u64 = 300;
 static LAST_PING_WRITE: AtomicU64 = AtomicU64::new(0);
 
 pub fn enabled() -> bool {
-    switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    switch_env(ENABLE_ENV, true)
 }
 
 /// Starts the three loops (called once from main when `enabled()`).

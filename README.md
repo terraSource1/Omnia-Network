@@ -72,7 +72,7 @@
 <td valign="top">
 <h3>💻 Servers and endpoints</h3>
 <ul>
-  <li>Omnia agent for Windows, macOS and Linux: inventory, health and security posture, <b>read only</b></li>
+  <li>Omnia agent for Windows and Linux: inventory, health and security posture, <b>read only</b></li>
   <li>No agent needed: Linux over SSH, Windows over WinRM (packages, ports, updates, Defender status)</li>
   <li>Logs, failed logins and file integrity monitoring</li>
   <li>Industrial machines (OT) and smart devices (IoT) recognised with light, read-only checks</li>
@@ -176,11 +176,11 @@ All screenshots come from a fresh installation filled with invented demo data (d
 | Server | Rust (axum, tokio, sqlx): one binary that serves the API, the WebSocket, the web interface and the background jobs |
 | Database | SQLite, one file, created on the first start |
 | Web interface | Vanilla JavaScript single-page app, no framework and no build step, in English, Italian, German, French and Spanish |
-| Agent | Small Rust program for Windows, macOS and Linux (optional) |
+| Agent | Small Rust program for Windows and Linux (optional) |
 
 ## Quick start
 
-You need a Linux, Windows or macOS machine in the network you want to watch, and a recent stable
+You need a Linux or Windows machine in the network you want to watch, and a recent stable
 [Rust toolchain](https://rustup.rs). Linux is the reference platform.
 
 ```bash
@@ -227,7 +227,7 @@ administrator confirms once that the installation may scan this network.
 | | |
 |---|---|
 | Memory | 2 GB for the operating system, a browser and Omnia together. Measured on a release build: ~27 MB idle, ~75 MB in normal work with PDF reports, ~250 MB after a malware scan |
-| Systems | Linux (reference platform), Windows 10/11 and Server 2019+, macOS 12+ |
+| Systems | Linux (reference platform), Windows 10/11 and Server 2019+ (preview). macOS is not supported. |
 | Browser | Any current browser, desktop or phone |
 | Network | Run it inside the network you want to watch; it never needs to be reachable from the internet |
 
@@ -235,7 +235,7 @@ administrator confirms once that the installation may scan this network.
 
 | Topic | Read |
 |---|---|
-| Installing on Linux, Windows and macOS | [backend/deploy/README-platforms.md](backend/deploy/README-platforms.md) |
+| Installing on Linux and Windows | [backend/deploy/README-platforms.md](backend/deploy/README-platforms.md) |
 | Omnia agent and how to install it | [docs/AGENT.md](docs/AGENT.md), [docs/AGENT_INSTALL.md](docs/AGENT_INSTALL.md) |
 | Servers over SSH, without an agent | [docs/SSH_INVENTORY.md](docs/SSH_INVENTORY.md) |
 | Smart devices (IoT) | [docs/IOT.md](docs/IOT.md) |
@@ -256,7 +256,7 @@ administrator confirms once that the installation may scan this network.
 | `backend/tools/` | Standalone Python helpers that talk to the API over HTTP (server agent, edge probe, notifiers) |
 | `backend/tests/` | Rust integration tests and `pytest` tests that drive the binary |
 | `frontend/` | The single-page web app and its five locale files |
-| `agent/` | The Omnia agent for Windows, macOS and Linux |
+| `agent/` | The Omnia agent for Windows and Linux |
 | `data/`, `logs/` | Created at run time, never in Git |
 
 ```bash

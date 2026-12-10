@@ -430,7 +430,7 @@ async fn raise_threats(ctx: &AppContext, account_id: i64, account_name: &str) ->
 
 /// Whether the periodic job may run in this process.
 pub fn job_enabled() -> bool {
-    !crate::threats::is_test_env() && !std::env::var(ENV).is_ok_and(|v| v.trim().eq_ignore_ascii_case("off"))
+    !crate::threats::is_test_env() && crate::util_parse::switch_env(ENV, true)
 }
 
 /// The enabled accounts due for a sync, oldest first.

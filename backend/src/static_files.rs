@@ -120,6 +120,10 @@ enum Lookup {
 
 fn classify(error: &std::io::Error) -> Lookup {
     const ENOTDIR: i32 = 20;
+    // the errno numbers differ between Linux and macOS
+    #[cfg(target_os = "macos")]
+    const ENAMETOOLONG: i32 = 63;
+    #[cfg(not(target_os = "macos"))]
     const ENAMETOOLONG: i32 = 36;
     match (error.kind(), error.raw_os_error()) {
         (std::io::ErrorKind::NotFound | std::io::ErrorKind::InvalidInput, _) => Lookup::Missing,

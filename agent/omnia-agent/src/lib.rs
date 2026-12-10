@@ -20,6 +20,8 @@ pub mod fim;
 pub mod log;
 pub mod protocol;
 pub mod queue;
+// release signatures of agent binaries, the offline Omnia release key (threat T-014)
+pub mod release;
 // central configuration, token renewal, uninstall at next contact (session 20b-conn B)
 pub mod remote;
 pub mod runner;

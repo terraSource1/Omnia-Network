@@ -220,7 +220,7 @@ fn server_error(e: sqlx::Error) -> Response {
     detail(StatusCode::INTERNAL_SERVER_ERROR, "Internal Server Error")
 }
 
-pub async fn status(State(ctx): State<AppContext>, ConnectInfo(peer): ConnectInfo<SocketAddr>, headers: HeaderMap) -> Response {
+pub async fn status(State(ctx): State<AppContext>) -> Response {
     let initialized = is_initialized(&ctx.pool).await;
     if !initialized {
         // ready before the wizard asks for it
@@ -228,16 +228,13 @@ pub async fn status(State(ctx): State<AppContext>, ConnectInfo(peer): ConnectInf
             tracing::error!("Could not write {SETUP_CODE_FILE}: {e}");
         }
     }
-    // public route: a private installation is named after a person, so its name is not shown
-    let private = matches!(setting(&ctx.pool, "install_kind").await, Ok(Some(kind)) if kind == "private");
-    let organization_name = if initialized && !private { setting(&ctx.pool, "organization_name").await.ok().flatten() } else { None };
-    // no count of the administrators: the pages need only whether setup is still open (I4)
+    // public route, read before any login: only what the setup and login pages need. No count of
+    // the administrators (I4) and no organisation name (threat model 2026-12-10, T-015)
     Json(json!({
         "initialized": initialized,
         "can_setup": !initialized,
-        // the installation code is asked from any computer but the server itself (session 4j)
-        "setup_code_required": !initialized && !crate::access_control::is_local_console(peer.ip(), &headers),
-        "organization_name": organization_name,
+        // the installation code is asked from every client, the server itself included (ADR 0001, section 8)
+        "setup_code_required": !initialized,
         // the login page offers the Docker reset command only inside a container
         "in_docker": crate::net_probe::running_in_docker(),
     }))
@@ -260,10 +257,8 @@ pub async fn initialize(
     if is_initialized(&ctx.pool).await {
         return sealed_refusal(&ctx, &ip);
     }
-    if !crate::access_control::is_local_console(peer.ip(), &headers) {
-        if let Err(response) = check_setup_code(&ctx, &ip, &text(&body, "setup_code")) {
-            return response;
-        }
+    if let Err(response) = check_setup_code(&ctx, &ip, &text(&body, "setup_code")) {
+        return response;
     }
     let who = match identity(&body) {
         Ok(who) => who,

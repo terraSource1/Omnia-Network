@@ -264,3 +264,30 @@
 .sd-lock-form .sd-hint {
     flex-basis: 100%;
 }
+
+/* host firewall card (0.3.0): modes, the host's security tools, proposals to copy */
+.hf-mode {
+    display: block;
+}
+
+.hf-stack,
+.hf-proposals {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+}
+
+.hf-stack li,
+.hf-proposal {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--ln-slate-300);
+}
+
+.hf-command {
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 6px 0;
+    padding: 8px;
+    border-radius: 6px;
+    background: var(--bg-slate-100);
+}

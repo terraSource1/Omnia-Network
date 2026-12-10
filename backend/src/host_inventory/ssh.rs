@@ -70,7 +70,7 @@ pub fn answer_askpass_if_requested() -> bool {
 }
 
 pub fn env_enabled() -> bool {
-    crate::util_parse::switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    crate::util_parse::switch_env(ENABLE_ENV, true)
 }
 
 pub fn key_path(project_root: &Path) -> PathBuf {

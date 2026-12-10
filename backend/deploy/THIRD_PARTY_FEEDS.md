@@ -22,7 +22,7 @@ not-for-profit only. Hence the opt-in above.
 ### Malpedia rules: weight (4 GB budget)
 
 Measured on 2026-11-03 on the development machine (8 cores, busy with other builds; yara-x with
-optimised dependencies; `cargo test --test malware_feeds_s5 measure -- --ignored --nocapture`):
+optimised dependencies; `cargo test --test it malware_feeds_s5::measure -- --ignored --nocapture`):
 
 | Bundle | Rules | Compile (first scan) | Process RSS after compile | 8 MiB file scan |
 |---|---|---|---|---|

@@ -66,7 +66,6 @@ impl TestApp {
             web_dir: web_dir.unwrap_or_else(|| root.join("frontend")),
             lite: false,
             wol_broadcast: "127.0.0.1:9".into(),
-            local_console_trusted: true,
         };
         edit(&mut settings);
         let ctx = app::context(settings).await.unwrap();
@@ -77,15 +76,35 @@ impl TestApp {
         Self { router: app::router(ctx.clone()), pool, ctx, root }
     }
 
-    /// The app as seen from `peer` ("ip:port"). Requests without a Host get the peer's address
-    /// as Host, as every HTTP/1.1 client sends one (the local console needs a loopback Host).
+    /// The app as seen from a browser at `peer` ("ip:port"). Requests without a Host get the
+    /// peer's address as Host, as every HTTP/1.1 client sends one. A write that carries the
+    /// session cookie and names no page gets `Origin: http://<Host>`, as a browser sends on every
+    /// write (the cookie write without one is refused, threat model 2026-12-10, T-015).
     pub fn from(&self, peer: &str) -> Router {
+        self.peer_router(peer, true)
+    }
+
+    /// [`TestApp::from`] for a client that is not a browser: no `Origin` is added.
+    pub fn script_from(&self, peer: &str) -> Router {
+        self.peer_router(peer, false)
+    }
+
+    fn peer_router(&self, peer: &str, browser: bool) -> Router {
         let peer = peer.parse::<SocketAddr>().unwrap();
         self.router
             .clone()
             .layer(axum::middleware::map_request(move |mut request: Request<Body>| async move {
-                if !request.headers().contains_key(axum::http::header::HOST) {
-                    request.headers_mut().insert(axum::http::header::HOST, peer.to_string().parse().unwrap());
+                use axum::http::{header, Method};
+                if !request.headers().contains_key(header::HOST) {
+                    request.headers_mut().insert(header::HOST, peer.to_string().parse().unwrap());
+                }
+                let write = matches!(*request.method(), Method::POST | Method::PUT | Method::PATCH | Method::DELETE);
+                let names_page = request.headers().contains_key(header::ORIGIN) || request.headers().contains_key(header::REFERER);
+                if browser && write && !names_page && omnia_backend_rust::access_control::carries_session_cookie(request.headers()) {
+                    let host = request.headers()[header::HOST].to_str().unwrap_or_default().to_string();
+                    if let Ok(origin) = format!("http://{host}").parse() {
+                        request.headers_mut().insert(header::ORIGIN, origin);
+                    }
                 }
                 request
             }))
@@ -103,6 +122,22 @@ pub async fn session_with_user(pool: &sqlx::SqlitePool, username: &str, role: &s
         .await
         .unwrap();
     omnia_backend_rust::sessions::create(pool, username, role, "10.99.0.7").await.unwrap()
+}
+
+/// A per-server token of the Python server agent, bound to `server_id` (`server_agent_tokens.rs`):
+/// what a server agent sends as `X-Server-Token` now that the loopback is not trusted on its own.
+/// The same `server_id` always gets the same token.
+pub async fn server_token(pool: &sqlx::SqlitePool, server_id: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let token = format!("{}test-{server_id}", omnia_backend_rust::server_agent_tokens::TOKEN_PREFIX);
+    omnia_backend_rust::server_agent_tokens::ensure_table(pool).await.unwrap();
+    sqlx::query("INSERT OR IGNORE INTO server_agent_tokens (token_hash, label, server_id, created_at) VALUES (?, 'test', ?, 0)")
+        .bind(hex::encode(Sha256::digest(token.as_bytes())))
+        .bind(server_id)
+        .execute(pool)
+        .await
+        .unwrap();
+    token
 }
 
 pub fn post_json(uri: &str, user_agent: &str, json: &str) -> Request<Body> {

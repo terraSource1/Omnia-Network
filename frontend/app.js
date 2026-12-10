@@ -123,6 +123,10 @@
         'js/views/places_edit.js',
         'js/views/places_assign.js',
         'js/views/places_home.js',
+        // first-run questions: existing security tools and outbound consent (ADR 0001); also in Settings
+        'js/views/neighbour_panels.js',
+        'js/views/neighbour_wizard.js',
+        'js/views/edition_switch.js',
         // after the first run: first steps (company) or "Your home network" (private use), session 4j
         'js/views/setup_home.js',
         // ready-made environments, the "Models" list of the places page (session 10, 4p)
@@ -272,6 +276,7 @@
         'js/views/settings_self_defense_labels.js',
         'js/views/settings_self_defense.js',
         'js/views/settings_self_defense_lists.js',
+        'js/views/settings_host_firewall.js',
         'js/views/settings_self_defense_audit.js',
         // Views: supplier register (session 8b)
         'js/views/suppliers_view.js',
@@ -325,6 +330,8 @@
         'js/views/servers_overview.js',
         // missing updates of the Omnia agents on the server cards (session 4f)
         'js/views/server_updates_badge.js',
+        // per-server tokens of the Python server agent and the "legacy token" badge (T-013)
+        'js/views/server_agent_tokens.js',
         // Omnia on several monitors: windows in sync, restore, control wall (session 20b-win)
         'js/multi_window.js',
         'js/multi_wall.js',

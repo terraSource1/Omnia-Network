@@ -40,7 +40,7 @@ pub mod version;
 mod tests;
 
 use crate::context::AppContext;
-use crate::util_parse::switch_is_on;
+use crate::util_parse::switch_env;
 use sqlx::SqlitePool;
 use std::future::Future;
 use std::path::PathBuf;
@@ -57,7 +57,7 @@ const SNMP_RECHECK_SECS: f64 = 6.0 * 3600.0;
 
 /// Whether the environment allows the job (`OMNIA_VULN=off` forbids it).
 pub fn env_enabled() -> bool {
-    switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    switch_env(ENABLE_ENV, true)
 }
 
 /// One vulnerability as stored (NVD CVE or OSV advisory).

@@ -44,6 +44,9 @@ async fn suspicious_files_are_explained_and_the_switch_turns_it_off() {
 
     let dir = app.root.join("downloaded");
     std::fs::create_dir_all(&dir).unwrap();
+    // macOS reports the temp folder through the /private symlink; the app returns the real path
+    #[cfg(target_os = "macos")]
+    let dir = dir.canonicalize().unwrap();
     std::fs::write(dir.join("run.ps1"), "[Ref].Assembly.GetType('System.Management.Automation.AmsiUtils')\n").unwrap();
     let escaped: String = "print('x')".bytes().map(|b| format!("\\{b}")).collect::<String>().repeat(10);
     std::fs::write(dir.join("main.lua"), format!("local s = \"{escaped}\"\nloadstring(s)()\n")).unwrap();

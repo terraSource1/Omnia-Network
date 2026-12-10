@@ -18,6 +18,9 @@
         netsh_missing: 'honest_quarantine.banner_netsh_missing',
         pf_missing: 'honest_quarantine.banner_pf_missing',
         pf_anchor_missing: 'honest_quarantine.banner_pf_anchor_missing',
+        // the host firewall mode (0.3.0): Omnia changes no rule by choice, no permission is missing
+        mode_off: 'honest_quarantine.banner_mode_off',
+        mode_propose: 'honest_quarantine.banner_mode_propose',
     };
 
     // `force` skips this cache and asks the server to probe the firewall again (`?refresh=1`)
@@ -36,6 +39,9 @@
     function bannerHTML(state, containerId) {
         if (!state || state.firewall_available) return '';
         const key = BANNER_KEYS[state.reason] || 'honest_quarantine.banner_no_firewall';
+        if (state.reason === 'mode_off' || state.reason === 'mode_propose') {
+            return `<div class="omnia-enforcement-banner" role="status"><strong>ℹ️ ${escapeHTML(window.t(key))}</strong></div>`;
+        }
         const recheck = containerId
             ? `<button type="button" class="panel-btn omnia-enforcement-recheck" data-on-click="OmniaEnforcement.recheck" data-args="${escapeHTML(JSON.stringify([containerId]))}">${escapeHTML(window.t('honest_quarantine.check_again'))}</button>`
             : '';

@@ -55,9 +55,7 @@ pub fn host_allowed(host: &str) -> bool {
 }
 
 fn build(https_only: bool) -> reqwest::Client {
-    reqwest::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .no_proxy()
+    crate::http_client::internet()
         .https_only(https_only)
         .timeout(TIMEOUT)
         .connect_timeout(CONNECT_TIMEOUT)

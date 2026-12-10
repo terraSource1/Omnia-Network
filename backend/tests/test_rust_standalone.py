@@ -114,7 +114,8 @@ def _assert_same_static(py_port: int, gw_port: int, method: str, path: str, head
     if setup_status:
         rs_json = json.loads(rs_body)
         # security test 2026-11-16 (I4): the public answer no longer counts the administrators
-        py_json = {k: v for k, v in json.loads(py_body).items() if k != "admin_count"}
+        # and the threat model of 2026-12-10 (T-015): nor the organisation's name, read before any login
+        py_json = {k: v for k, v in json.loads(py_body).items() if k not in ("admin_count", "organization_name")}
         # session 4j: and whether the setup needs the installation code (only from another computer)
         assert isinstance(rs_json.pop("setup_code_required"), bool)
         assert isinstance(rs_json.pop("in_docker"), bool) and rs_json == py_json, where
@@ -163,7 +164,8 @@ REAL_SITE_CASES = [
     ("GET", "/..%5c..%5cREADME.md", None), ("GET", "/../../etc/passwd", None), ("GET", "//login.html", None),
     ("GET", "/./login.html", None), ("GET", "/%6Cogin.html", None), ("GET", "/login%2Ehtml", None),
     ("GET", "/a%00b", None), ("GET", "/" + "a" * 300, None), ("GET", "/login.html/", None),
-    ("GET", "/assets/favicon.png", {"Accept-Encoding": "gzip"}), ("GET", "/manifest.json", None),
+    # session 4r replaced the favicon and the manifest's icon (no Omnia symbol): edited too
+    _edited("GET", "/assets/favicon.png", {"Accept-Encoding": "gzip"}), _edited("GET", "/manifest.json", None),
     # Files edited during development are left out on purpose: their recorded bodies go stale. They stay
     # in the list as skipped cases so the parameter ids, which key the parity snapshots, do not shift.
     *(_edited(*case) for case in (
@@ -380,7 +382,16 @@ FLOOR_PLAN = ("Planimetria_Hardware_Markers", "floorplan_markers")
 # paging::ensure_indexes) and the user names unique without case (s20t B19, schema::ensure_unique_usernames_nocase).
 RUST_ONLY_INDEXES = {"idx_all_risolto_time", "idx_asset_reparto_nome", "idx_users_username_nocase"}
 # Tables of the login defence (session 19k) that Rust creates when it starts; Python had none.
-RUST_STARTUP_TABLES = ("login_bans", "login_account_locks", "login_known_ips")
+RUST_STARTUP_TABLES = ("login_bans", "login_account_locks", "login_known_ips",
+                       # technical cards (4e A), network device configurations (4e B), places and rooms
+                       # (4p, with its view), the integrity check and the host firewall (0.3.0)
+                       "asset_profiles", "netconfig_devices", "netconfig_versions", "structure_sites",
+                       "structure_buildings", "structure_floors", "structure_zones", "structure_device_zones",
+                       "structure_zone_sites", "integrity_baseline", "integrity_state",
+                       "host_firewall_blocks", "host_firewall_proposals", "host_firewall_rules")
+# Settings Rust writes once at start that Python never had: the places conversion (4p) and the
+# release 0.3.0 migration good_neighbour_v1 (passive values on a fresh database)
+RUST_STARTUP_SETTINGS = _parity.RUST_STARTUP_SETTINGS
 
 
 # Session 20c: the column defaults that named a person or the old warehouse are '' in Rust's schema;
@@ -388,8 +399,21 @@ RUST_STARTUP_TABLES = ("login_bans", "login_account_locks", "login_known_ips")
 NEUTRAL_DEFAULTS = ("'Hannover'", "'Logistica'", "'Staplergang'", "'\U0001F69C'", "'Zebra ZPL'", "'Etichetta Barcode'")
 
 
-# Rust-only column added at startup (schema::ensure_threat_msg_column); Python never had it.
-RUST_ONLY_COLUMNS = ("details_msg",)
+# Rust-only columns added at startup, with their type: the threat message (schema::ensure_threat_msg_column),
+# a department's warehouse, the reconnection of a forklift and a quarantine's expiry (0.3.0); Python never had them.
+RUST_ONLY_COLUMNS = (("details_msg", "TEXT"), ("warehouse_id", "INTEGER"), ("Data_Riconnessione", "TIMESTAMP"),
+                     ("Durata_Offline_Secondi", "INTEGER"), ("expires_at", "REAL"))
+RUST_ONLY_COLUMN_NAMES = {name for name, _ in RUST_ONLY_COLUMNS}
+# Rows written before those columns existed hold NULL in them, at the end: how many per table
+RUST_ONLY_TRAILING_NULLS = {"departments": 1, "Quarantined_Devices": 1, "Log_Disconnessioni_Muletti": 2}
+
+
+def _without_rust_only_values(line):
+    for table, count in RUST_ONLY_TRAILING_NULLS.items():
+        tail = ",NULL" * count + ");"
+        if line.startswith(f'INSERT INTO "{table}" VALUES(') and line.endswith(tail):
+            return line[:-len(tail)] + ");"
+    return line
 
 
 def _neutral(text):
@@ -397,8 +421,8 @@ def _neutral(text):
         return None
     for value in NEUTRAL_DEFAULTS:
         text = text.replace(f"DEFAULT {value}", "DEFAULT ''")
-    for column in RUST_ONLY_COLUMNS:
-        text = text.replace(f", {column} TEXT", "")
+    for column, kind in RUST_ONLY_COLUMNS:
+        text = text.replace(f", {column} {kind}", "")
     return text
 
 
@@ -429,7 +453,7 @@ def _columns(db: Path):
         tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
                   if r[0] not in FLOOR_PLAN and r[0] not in RUST_STARTUP_TABLES]
         return {t: [(*c[:4], "''" if c[4] in NEUTRAL_DEFAULTS else c[4], c[5]) for c in conn.execute(f"PRAGMA table_info('{t}')").fetchall()
-                    if c[1] not in RUST_ONLY_COLUMNS]
+                    if c[1] not in RUST_ONLY_COLUMN_NAMES]
                 for t in tables}
 
 
@@ -437,7 +461,8 @@ def _seeds(db: Path):
     with sqlite3.connect(db) as conn:
         return (
             # Rust no longer seeds the session timeout Python had (sessions do not expire)
-            conn.execute("SELECT key, value FROM system_settings WHERE key NOT LIKE 'session_timeout_%' ORDER BY key").fetchall(),
+            [row for row in conn.execute("SELECT key, value FROM system_settings WHERE key NOT LIKE 'session_timeout_%' ORDER BY key")
+             if row[0] not in RUST_STARTUP_SETTINGS],
             conn.execute("SELECT id, name FROM departments ORDER BY id").fetchall(),
             conn.execute("SELECT id, name, city, code, address, notes FROM warehouses ORDER BY id").fetchall(),
         )
@@ -445,8 +470,20 @@ def _seeds(db: Path):
 
 def _dump(db: Path):
     with sqlite3.connect(db) as conn:
-        return [_neutral(line) for line in conn.iterdump() if not any(name in line for name in FLOOR_PLAN) and not any(name in line for name in RUST_ONLY_INDEXES)
-                and not any(name in line for name in RUST_STARTUP_TABLES)]
+        return [_neutral(_without_rust_only_values(line)) for line in conn.iterdump() if not any(name in line for name in FLOOR_PLAN) and not any(name in line for name in RUST_ONLY_INDEXES)
+                and not any(name in line for name in RUST_STARTUP_TABLES)
+                and not any(f"VALUES('{key}'," in line for key in RUST_STARTUP_SETTINGS)]
+
+
+ARGON2_HASH = re.compile(r"'\$argon2id\$[^']+'")
+
+
+def _hashed_plain_passwords(dump, plain):
+    """T-015: Rust hashes an account password stored in clear when it starts, which Python never did. The
+    users rows must hold a hash now; it is put back to the clear text so the rest compares with Python."""
+    users = [line for line in dump if line.startswith('INSERT INTO "users" VALUES(')]
+    assert users and all(ARGON2_HASH.search(line) and f",'{plain}'," not in line for line in users), users
+    return [ARGON2_HASH.sub(f"'{plain}'", line) for line in dump]
 
 
 def test_rust_creates_the_same_schema_as_python(tmp_path):
@@ -484,9 +521,9 @@ def test_rust_schema_setup_is_idempotent_and_keeps_data(tmp_path):
         conn.execute("INSERT INTO users (username, password, role) VALUES ('schema-user', 'x', 'Worker')")
     before = _dump(py_db)
     _rust_init(py_db)
-    assert _dump(py_db) == before
+    assert _hashed_plain_passwords(_dump(py_db), "x") == before
     _python_init(py_db)
-    assert _dump(py_db) == before
+    assert _hashed_plain_passwords(_dump(py_db), "x") == before
 
 
 OLD_SCHEMA = """
@@ -535,7 +572,7 @@ def test_rust_migrates_an_old_database_like_python(tmp_path):
     # where Python wrote its warehouse printer protocol
     python_dump = [line.replace(",'Zebra ZPL',", ",'',") if line.startswith('INSERT INTO "Asset_Hardware"') else line
                    for line in python_dump]
-    assert mask(_dump(rs_db)) == mask(python_dump)
+    assert mask(_hashed_plain_passwords(_dump(rs_db), "x")) == mask(python_dump)
     with sqlite3.connect(rs_db) as conn:
         connected = conn.execute("SELECT Connesso_Da FROM Asset_Hardware WHERE Nome = 'Old PC'").fetchone()[0]
         assert connected is not None
@@ -553,13 +590,17 @@ def _connects(port: int) -> bool:
         return False
 
 
-def test_canary_decoy_ports_open_unless_the_switch_is_off(servers):  # noqa: F811
+def test_canary_decoy_ports_stay_closed_on_a_fresh_database(servers, tmp_path):  # noqa: F811
     ports = [_free_port(), _free_port()]
     listen = _free_port()
     common = {"OMNIA_CANARY_PORTS": ",".join(map(str, ports)), "OMNIA_UFW_LOG": "/nonexistent/ufw.log"}
     # "python" and "both" named the removed Python backend: they now mean "rust"
-    for value, open_ports in (("rust", True), ("python", True), ("both", True), ("off", False)):
-        gateway = _start_gateway(f"127.0.0.1:{listen}", None, OMNIA_STARTUP_TASKS=value, **common)
+    # release 0.3.0: the decoy ports are off until an admin sets decoy_ports_enabled, whatever this value says.
+    # Each start gets its own new database: the suite's shared one already holds the test administrator,
+    # so migration good_neighbour_v1 rightly treats it as an upgrade and keeps the decoys on there.
+    for value, open_ports in (("rust", False), ("python", False), ("both", False), ("off", False)):
+        gateway = _start_gateway(f"127.0.0.1:{listen}", None, OMNIA_STARTUP_TASKS=value,
+                                 DB_PATH=str(tmp_path / f"fresh_{value}.db"), **common)
         try:
             _wait_until_up(f"http://127.0.0.1:{listen}/api/status", gateway)
             connected = [_connects(p) for p in ports]

@@ -110,7 +110,6 @@ async fn ctx() -> AppContext {
         web_dir: root.join("frontend"),
         lite: false,
         wol_broadcast: "127.0.0.1:9".into(),
-        local_console_trusted: true,
     };
     crate::app::context(settings).await.unwrap()
 }

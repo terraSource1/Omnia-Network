@@ -341,7 +341,7 @@ async fn settings_body(pool: &SqlitePool) -> Value {
     json!({
         "iot_probes": policy::probes_setting(pool).await,
         "iot_subnets": subnets,
-        "probes_env_enabled": crate::util_parse::switch_is_on(std::env::var(policy::PROBES_ENV).ok().as_deref()),
+        "probes_env_enabled": crate::util_parse::switch_env(policy::PROBES_ENV, true),
     })
 }
 

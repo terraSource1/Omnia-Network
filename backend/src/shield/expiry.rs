@@ -16,7 +16,7 @@ const FIRST_CHECK: Duration = Duration::from_secs(60);
 const CHECK_EVERY: Duration = Duration::from_secs(600);
 
 pub fn enabled() -> bool {
-    crate::util_parse::switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    crate::util_parse::switch_env(ENABLE_ENV, true)
 }
 
 /// What one pass did.

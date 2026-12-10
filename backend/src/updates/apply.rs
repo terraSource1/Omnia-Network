@@ -325,7 +325,7 @@ pub fn manual_reason(root: &Path) -> Option<&'static str> {
     if cfg!(windows) {
         return Some("windows_service");
     }
-    let self_update = std::env::var(SELF_UPDATE_ENV).is_ok_and(|v| v.trim().eq_ignore_ascii_case("on"));
+    let self_update = crate::util_parse::switch_env(SELF_UPDATE_ENV, false);
     let systemd = cfg!(target_os = "linux") && std::env::var_os("INVOCATION_ID").is_some();
     if !(self_update || systemd) {
         return Some("no_service_manager");

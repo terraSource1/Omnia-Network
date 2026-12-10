@@ -92,6 +92,41 @@ pub fn verify_pack_signature(pack: &[u8], signature_b64: &str) -> bool {
     verify_release_signature(&pack_signed_message(pack), signature_b64)
 }
 
+/// Domain of agent binary signatures (threat T-014): an agent binary is signed as this prefix,
+/// the version, a newline, the platform id, a newline and the exact bytes of the binary
+/// (`omnia_backend_rust sign --agent <file> --version <v> --platform <p>`). The agent checks it
+/// with the same release keys (`agent/omnia-agent/src/release.rs`, built from this file) against
+/// the version and platform of the signed manifest, so a genuine binary cannot be offered as
+/// another version or for another platform.
+pub const AGENT_BINARY_SIGNATURE_DOMAIN: &[u8] = b"omnia-agent-binary-v2\n";
+
+/// The message an agent binary signature covers: [`AGENT_BINARY_SIGNATURE_DOMAIN`], version,
+/// platform, binary.
+pub fn agent_binary_signed_message(version: &str, platform: &str, binary: &[u8]) -> Vec<u8> {
+    let mut message = Vec::with_capacity(AGENT_BINARY_SIGNATURE_DOMAIN.len() + version.len() + platform.len() + 2 + binary.len());
+    message.extend_from_slice(AGENT_BINARY_SIGNATURE_DOMAIN);
+    message.extend_from_slice(version.as_bytes());
+    message.push(b'\n');
+    message.extend_from_slice(platform.as_bytes());
+    message.push(b'\n');
+    message.extend_from_slice(binary);
+    message
+}
+
+/// A version or platform id that can be part of a signed message: short, one line, no spaces.
+pub fn is_agent_signature_label(text: &str) -> bool {
+    !text.is_empty() && text.len() <= 64 && text.bytes().all(|b| b.is_ascii_graphic())
+}
+
+/// True when `signature_b64` is a release signature of the agent binary `binary` as `version` for
+/// `platform` (the release or reserve key; the test key of [`use_test_public_key`] in tests).
+pub fn verify_agent_binary_signature(version: &str, platform: &str, binary: &[u8], signature_b64: &str) -> bool {
+    signature_b64.len() <= MAX_SIGNATURE_BYTES
+        && is_agent_signature_label(version)
+        && is_agent_signature_label(platform)
+        && verify_release_signature(&agent_binary_signed_message(version, platform, binary), signature_b64)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -179,5 +214,25 @@ mod tests {
         assert!(verify_pack_signature(file, &pack));
         assert!(!verify_release_signature(file, &pack), "a pack signature passed as a manifest signature");
         assert!(pack_signed_message(b"x").starts_with(b"omnia-pack-v1\n"));
+    }
+
+    #[test]
+    fn agent_binary_signatures_never_cross_with_other_release_signatures() {
+        let key = SigningKey::from_bytes(&[42u8; 32]);
+        use_test_public_key(&STANDARD.encode(key.verifying_key().to_bytes()));
+        let binary = b"\x7fELF omnia-agent";
+        let (v, p) = ("0.4.0", "linux-x86_64");
+        let agent = STANDARD.encode(key.sign(&agent_binary_signed_message(v, p, binary)).to_bytes());
+        assert!(verify_agent_binary_signature(v, p, binary, &agent));
+        assert!(!verify_agent_binary_signature(v, p, b"\x7fELF omnia-agenT", &agent), "tampered binary");
+        assert!(!verify_agent_binary_signature("0.3.0", p, binary, &agent), "another version");
+        assert!(!verify_agent_binary_signature(v, "windows-x86_64", binary, &agent), "another platform");
+        assert!(!verify_agent_binary_signature("0.4.0\nlinux-x86_64", "", binary, &agent), "fields are never shifted");
+        assert!(!verify_release_signature(binary, &agent), "an agent signature passed as a manifest signature");
+        assert!(!verify_pack_signature(binary, &agent), "an agent signature passed as a pack signature");
+        let plain = STANDARD.encode(key.sign(binary).to_bytes());
+        let pack = STANDARD.encode(key.sign(&pack_signed_message(binary)).to_bytes());
+        assert!(!verify_agent_binary_signature(v, p, binary, &plain) && !verify_agent_binary_signature(v, p, binary, &pack));
+        assert!(!verify_agent_binary_signature(v, p, binary, &format!("{agent}{}", " ".repeat(MAX_SIGNATURE_BYTES))), "oversized");
     }
 }

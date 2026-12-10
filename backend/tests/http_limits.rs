@@ -128,9 +128,9 @@ async fn a_stalled_body_is_cut_after_the_idle_timeout() {
 }
 
 async fn admin_token(server: &Server) -> String {
-    sqlx::query("INSERT OR IGNORE INTO users (username, password, role) VALUES ('admin', 'x', 'Admin')")
+    sqlx::query("INSERT OR IGNORE INTO users (username, password, role) VALUES ('admin', 'x', 'Administrator')")
         .execute(&server.app.pool).await.unwrap();
-    omnia_backend_rust::sessions::create(&server.app.pool, "admin", "Admin", "127.0.0.1").await.unwrap()
+    omnia_backend_rust::sessions::create(&server.app.pool, "admin", "Administrator", "127.0.0.1").await.unwrap()
 }
 
 #[tokio::test]
@@ -141,7 +141,7 @@ async fn an_oversize_declared_upload_is_refused_before_the_body() {
         let mut stream = TcpStream::connect(server.addr).await.unwrap();
         // 8 GiB announced, not one body byte sent: the answer must come anyway
         let head = format!(
-            "POST {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nCookie: omnia_session={token}\r\nContent-Type: multipart/form-data; boundary=x\r\nContent-Length: 8589934592\r\n\r\n"
+            "POST {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nCookie: omnia_session={token}\r\nOrigin: http://127.0.0.1\r\nContent-Type: multipart/form-data; boundary=x\r\nContent-Length: 8589934592\r\n\r\n"
         );
         stream.write_all(head.as_bytes()).await.unwrap();
         let reply = tokio::time::timeout(Duration::from_secs(5), read_to_close(&mut stream)).await.expect("413 without the body");
@@ -167,7 +167,7 @@ async fn an_oversize_streamed_upload_is_cut_without_a_ram_spike() {
     let cap = http_limits::backup_upload_limit();
     let mut stream = TcpStream::connect(server.addr).await.unwrap();
     let head = format!(
-        "POST /api/system/backup/upload HTTP/1.1\r\nHost: 127.0.0.1\r\nCookie: omnia_session={token}\r\nContent-Type: multipart/form-data; boundary=XyZ\r\nTransfer-Encoding: chunked\r\n\r\n"
+        "POST /api/system/backup/upload HTTP/1.1\r\nHost: 127.0.0.1\r\nCookie: omnia_session={token}\r\nOrigin: http://127.0.0.1\r\nContent-Type: multipart/form-data; boundary=XyZ\r\nTransfer-Encoding: chunked\r\n\r\n"
     );
     stream.write_all(head.as_bytes()).await.unwrap();
     let part = b"--XyZ\r\nContent-Disposition: form-data; name=\"file\"; filename=\"big.sql\"\r\nContent-Type: application/octet-stream\r\n\r\n";
@@ -220,7 +220,7 @@ async fn a_normal_backup_upload_still_works() {
     body.extend_from_slice(b"\r\n--XyZ--\r\n");
     let mut stream = TcpStream::connect(server.addr).await.unwrap();
     let head = format!(
-        "POST /api/system/backup/upload HTTP/1.1\r\nHost: 127.0.0.1\r\nCookie: omnia_session={token}\r\nContent-Type: multipart/form-data; boundary=XyZ\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        "POST /api/system/backup/upload HTTP/1.1\r\nHost: 127.0.0.1\r\nCookie: omnia_session={token}\r\nOrigin: http://127.0.0.1\r\nContent-Type: multipart/form-data; boundary=XyZ\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         body.len()
     );
     stream.write_all(head.as_bytes()).await.unwrap();

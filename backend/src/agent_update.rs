@@ -11,6 +11,15 @@
 //! the package `.sig` is valid too; an unsigned package is still served for the one-command
 //! install but never offered as an update.
 //!
+//! Release signature (threat T-014): the endpoint key above lives on this server, so the maintainer
+//! also signs each agent binary offline with the Omnia release key (`omnia_backend_rust sign
+//! --agent`, docs/RELEASING.md); `agent_dist.sh --release-sig` puts it next to the package as
+//! `<file>.release-sig`. The signature covers the version and platform of the release too, so Omnia
+//! checks it with the release keys of `updates/signing.rs` against the manifest next to the package
+//! and passes a valid one along in the offer (`release_sig`); the agent checks it again with the
+//! same keys, compiled into it, against the manifest version and its own platform. An agent installs a binary without one only with a warning
+//! (`not_release_signed`), and never once it requires release signatures.
+//!
 //! - `POST /api/endpoint/update` (agent token): `{"version", "platform", "report"?}`. The report is
 //!   the result of the last attempt (`done`, `failed`, `rolled_back` with a fixed code), stored in
 //!   the history. The answer is `{"update": null}` or the offer: only for a strictly newer version
@@ -47,6 +56,8 @@ pub const CHECK_PATH: &str = "/api/endpoint/update";
 pub const AUTO_KEY: &str = "agent_auto_update";
 /// The manifest next to each package (its signature is `version.sig`).
 pub const MANIFEST_FILE: &str = "version";
+/// The release signature next to each package: `<file>.release-sig` (one base64 line).
+pub const RELEASE_SIG_SUFFIX: &str = ".release-sig";
 pub const MANIFEST_HEADER: &str = "omnia-agent-release v1";
 /// History rows kept per agent.
 const HISTORY_PER_AGENT: i64 = 50;
@@ -124,6 +135,8 @@ pub struct Release {
     pub manifest: String,
     pub manifest_sig: String,
     pub package_sig: String,
+    /// The release signature of the package, only when it verifies with the release keys.
+    pub release_sig: Option<String>,
 }
 
 fn read_small(path: &FsPath) -> Option<String> {
@@ -131,21 +144,71 @@ fn read_small(path: &FsPath) -> Option<String> {
     std::fs::read_to_string(path).ok()
 }
 
-/// Package signatures already checked: (package path) → (sha256, sig text, valid). Two entries at most.
+/// Package signatures already checked: (signature file path) → (package sha256, sig text, valid).
+/// Four entries at most (the `.sig` and the `.release-sig` of each platform).
 static PACKAGE_SIGS: Mutex<Option<HashMap<PathBuf, (String, String, bool)>>> = Mutex::new(None);
 
-fn package_signature_valid(path: &FsPath, sha: &str, sig: &str, public_hex: &str) -> bool {
+/// `check` over the package bytes, read and run again only when the package or the signature changed.
+fn package_check_cached(sig_path: &FsPath, package: &FsPath, sha: &str, sig: &str, check: impl FnOnce(&[u8]) -> bool) -> bool {
     {
         let guard = PACKAGE_SIGS.lock().unwrap_or_else(|p| p.into_inner());
-        if let Some((s, t, ok)) = guard.as_ref().and_then(|m| m.get(path)) {
+        if let Some((s, t, ok)) = guard.as_ref().and_then(|m| m.get(sig_path)) {
             if s == sha && t == sig {
                 return *ok;
             }
         }
     }
-    let ok = std::fs::read(path).is_ok_and(|bytes| crate::endpoint_signing::verify_sig_file(public_hex, &bytes, sig));
-    PACKAGE_SIGS.lock().unwrap_or_else(|p| p.into_inner()).get_or_insert_with(HashMap::new).insert(path.to_path_buf(), (sha.to_string(), sig.to_string(), ok));
+    let ok = std::fs::read(package).is_ok_and(|bytes| check(&bytes));
+    PACKAGE_SIGS.lock().unwrap_or_else(|p| p.into_inner()).get_or_insert_with(HashMap::new).insert(sig_path.to_path_buf(), (sha.to_string(), sig.to_string(), ok));
     ok
+}
+
+fn package_signature_valid(path: &FsPath, sha: &str, sig: &str, public_hex: &str) -> bool {
+    let sig_path = path.with_file_name(format!("{}.sig", path.file_name().and_then(|n| n.to_str()).unwrap_or_default()));
+    package_check_cached(&sig_path, path, sha, sig, |bytes| crate::endpoint_signing::verify_sig_file(public_hex, bytes, sig))
+}
+
+/// The release signature of a package (threat T-014), as the Admin's page shows it.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ReleaseSignature {
+    /// No `<file>.release-sig` next to the package (or no package).
+    Missing,
+    /// Present but not valid for this package with the release keys of `updates/signing.rs`.
+    Invalid,
+    /// Valid: the signature text (base64), passed on to the agents.
+    Valid(String),
+}
+
+impl ReleaseSignature {
+    pub fn code(&self) -> &'static str {
+        match self {
+            ReleaseSignature::Missing => "missing",
+            ReleaseSignature::Invalid => "invalid",
+            ReleaseSignature::Valid(_) => "valid",
+        }
+    }
+}
+
+/// Reads and checks `<file>.release-sig` of the package of `p` for the version of the manifest next
+/// to it (blocking; checked once per change). Without a manifest of this platform no signature can
+/// be valid: the signature covers the version.
+pub fn release_signature(root: &FsPath, p: Platform) -> ReleaseSignature {
+    let package = agent_install::package_path(root, p);
+    let sig_path = package.with_file_name(format!("{}{RELEASE_SIG_SUFFIX}", p.file));
+    let Some(sig) = std::fs::metadata(&sig_path).ok().filter(|m| m.is_file() && m.len() <= crate::updates::signing::MAX_SIGNATURE_BYTES as u64).and_then(|_| std::fs::read_to_string(&sig_path).ok()) else {
+        return if sig_path.exists() { ReleaseSignature::Invalid } else { ReleaseSignature::Missing };
+    };
+    let sig = sig.trim().to_string();
+    let Some((_, sha)) = agent_install::package_info(root, p) else { return ReleaseSignature::Missing };
+    let manifest = package.parent().and_then(|dir| read_small(&dir.join(MANIFEST_FILE))).and_then(|text| parse_manifest(&text));
+    let Some(version) = manifest.filter(|(platform, _, _)| platform == p.id).map(|(_, version, _)| version) else { return ReleaseSignature::Invalid };
+    // the cache is keyed by the signature text: the version is part of it
+    let cache_key = format!("{version}\n{sig}");
+    if package_check_cached(&sig_path, &package, &sha, &cache_key, |bytes| crate::updates::signing::verify_agent_binary_signature(&version, p.id, bytes, &sig)) {
+        ReleaseSignature::Valid(sig)
+    } else {
+        ReleaseSignature::Invalid
+    }
 }
 
 /// The signed release of `p` in `agent_dist/`, None when anything is missing or does not match
@@ -164,7 +227,12 @@ pub fn load_release(root: &FsPath, p: Platform, public_hex: &str) -> Option<Rele
     if platform != p.id || actual != sha || !package_signature_valid(&package, &sha, &package_sig, public_hex) {
         return None;
     }
-    Some(Release { platform: p, version, sha256: sha, size, manifest, manifest_sig, package_sig })
+    // checked against the manifest read again: it must still be the one verified above
+    let release_sig = match release_signature(root, p) {
+        ReleaseSignature::Valid(sig) if read_small(&dir.join(MANIFEST_FILE)).as_deref() == Some(manifest.as_str()) => Some(sig),
+        _ => None,
+    };
+    Some(Release { platform: p, version, sha256: sha, size, manifest, manifest_sig, package_sig, release_sig })
 }
 
 async fn release_for(ctx: &AppContext, p: Platform) -> Option<Release> {
@@ -292,16 +360,20 @@ async fn offer_for(ctx: &AppContext, agent: &AgentIdentity, input: &Value) -> Re
         "manifest": release.manifest,
         "manifest_sig": release.manifest_sig,
         "package_sig": release.package_sig,
+        // threat T-014: the offline release signature, "" when there is none (the agent decides)
+        "release_sig": release.release_sig.unwrap_or_default(),
     }))
 }
 
-async fn releases(ctx: &AppContext) -> Vec<(Platform, Option<Release>, bool)> {
+async fn releases(ctx: &AppContext) -> Vec<(Platform, Option<Release>, bool, &'static str)> {
     let mut list = Vec::new();
     for p in PLATFORMS {
         let release = release_for(ctx, p).await;
         let root = ctx.settings.project_root.clone();
-        let package = tokio::task::spawn_blocking(move || agent_install::package_info(&root, p).is_some()).await.unwrap_or(false);
-        list.push((p, release, package));
+        let (package, release_sig) = tokio::task::spawn_blocking(move || (agent_install::package_info(&root, p).is_some(), release_signature(&root, p).code()))
+            .await
+            .unwrap_or((false, "missing"));
+        list.push((p, release, package, release_sig));
     }
     list
 }
@@ -344,7 +416,7 @@ async fn overview_json(ctx: &AppContext) -> Result<Value, sqlx::Error> {
             let id: i64 = r.get("id");
             let os: String = r.get("os");
             let version: String = r.get("agent_version");
-            let latest = releases.iter().find(|(p, _, _)| p.os == os).and_then(|(_, rel, _)| rel.as_ref()).map(|rel| rel.version.clone());
+            let latest = releases.iter().find(|(p, ..)| p.os == os).and_then(|(_, rel, ..)| rel.as_ref()).map(|rel| rel.version.clone());
             json!({
                 "id": id,
                 "hostname": r.get::<String, _>("hostname"),
@@ -360,7 +432,9 @@ async fn overview_json(ctx: &AppContext) -> Result<Value, sqlx::Error> {
         .collect();
     let releases: Vec<Value> = releases
         .iter()
-        .map(|(p, rel, package)| json!({ "platform": p.id, "os": p.os, "package": package, "signed": rel.is_some(), "version": rel.as_ref().map(|r| r.version.clone()) }))
+        .map(|(p, rel, package, release_sig)| {
+            json!({ "platform": p.id, "os": p.os, "package": package, "signed": rel.is_some(), "release_signature": release_sig, "version": rel.as_ref().map(|r| r.version.clone()) })
+        })
         .collect();
     Ok(json!({ "status": "success", "auto": auto_enabled(pool).await, "releases": releases, "agents": agents }))
 }
@@ -579,5 +653,40 @@ mod tests {
         assert_eq!(clean_report(&json!({ "result": "<b>" })), None);
         assert_eq!(clean_report(&json!({ "result": "failed", "detail": "<img src=x>" })).unwrap().3, "other");
         assert!(clean_report(&json!({ "result": "done", "to": "9".repeat(500) })).unwrap().2.len() <= VERSION_MAX);
+    }
+
+    #[test]
+    fn a_valid_release_signature_rides_with_the_offer_and_any_other_is_dropped() {
+        use base64::Engine;
+        use ed25519_dalek::Signer;
+        let release_key = ed25519_dalek::SigningKey::from_bytes(&[42u8; 32]);
+        crate::updates::signing::use_test_public_key(&base64::engine::general_purpose::STANDARD.encode(release_key.verifying_key().to_bytes()));
+        let sign_as = |k: &ed25519_dalek::SigningKey, version: &str, platform: &str, bytes: &[u8]| {
+            base64::engine::general_purpose::STANDARD.encode(k.sign(&crate::updates::signing::agent_binary_signed_message(version, platform, bytes)).to_bytes())
+        };
+        let sign = |k: &ed25519_dalek::SigningKey, bytes: &[u8]| sign_as(k, "0.4.0", "linux-x86_64", bytes);
+        let root = temp_root("releasesig");
+        let p = agent_install::platform("linux-x86_64").unwrap();
+        let bytes = b"\x7fELF agent 0.4.0";
+        let public = place(&root, p, bytes, "0.4.0");
+        let sig_path = agent_install::package_path(&root, p).with_file_name(format!("omnia-agent{RELEASE_SIG_SUFFIX}"));
+        assert_eq!(release_signature(&root, p), ReleaseSignature::Missing);
+        assert_eq!(load_release(&root, p, &public).unwrap().release_sig, None, "server-signed only: offered without one");
+
+        std::fs::write(&sig_path, format!("{}\n", sign(&release_key, bytes))).unwrap();
+        assert_eq!(release_signature(&root, p).code(), "valid");
+        assert_eq!(load_release(&root, p, &public).unwrap().release_sig, Some(sign(&release_key, bytes)));
+
+        // signed by another key (this server's endpoint key, say), or for another binary
+        let other = ed25519_dalek::SigningKey::from_bytes(&[5u8; 32]);
+        let older = sign_as(&release_key, "0.3.9", "linux-x86_64", bytes);
+        let windows = sign_as(&release_key, "0.4.0", "windows-x86_64", bytes);
+        for (name, sig) in [("other key", sign(&other, bytes)), ("other binary", sign(&release_key, b"\x7fELF agent 0.3.9")), ("other version", older), ("other platform", windows), ("garbage", "x".repeat(400))] {
+            std::fs::write(&sig_path, &sig).unwrap();
+            assert_eq!(release_signature(&root, p), ReleaseSignature::Invalid, "{name}");
+            let release = load_release(&root, p, &public).unwrap();
+            assert_eq!(release.release_sig, None, "{name}: never passed on");
+        }
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

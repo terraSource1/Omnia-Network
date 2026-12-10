@@ -15,6 +15,8 @@ const SKIP_DIRS = new Set(['vendor', 'locales']);
 // Literals that are not request paths, or are built from parts the patterns below cannot see.
 // Keep this list short and say why each entry is here (path without query -> reason).
 const ALLOWLIST = new Map([
+    ['/api/security/stack', 'built by lane L2 of 0.3.0 (security stack detection); the panel hides itself on a 404'],
+    ['/api/egress/consent', 'built by lane L1 of 0.3.0 (egress consent); the panel hides itself on a 404'],
 ]);
 
 function walk(dir, ext) {

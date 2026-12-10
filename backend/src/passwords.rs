@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Salvatore Lombardo (TerraSource)
 //! Password hashing. New hashes are Argon2id with the OWASP parameters (19 MiB, t=2, p=1).
-//! The formats written before are still verified, so that a successful login can upgrade them:
-//! salted PBKDF2-HMAC-SHA256 (`src/core/security.py`), bcrypt, bare SHA-256 hex and plaintext.
+//! The hash formats written before are still verified, so that a successful login can upgrade
+//! them: salted PBKDF2-HMAC-SHA256 (`src/core/security.py`), bcrypt and bare SHA-256 hex. A
+//! password stored in clear by a very old version never verifies: it is hashed once at startup
+//! (`hash_plaintext_at_startup`, threat model 2026-12-10, T-015).
 //!
 //! An Argon2id hash costs ~19 MiB and tens of milliseconds: request handlers use the async
 //! wrappers, which run the work on the blocking pool, at most `PARALLEL_HASHES` at a time.
@@ -16,6 +18,7 @@ use tokio::sync::Semaphore;
 const PREFIX: &str = "pbkdf2_sha256$";
 const ITERATIONS: u32 = 100_000;
 const ARGON2_PREFIX: &str = "$argon2id$";
+const BCRYPT_PREFIXES: [&str; 3] = ["$2a$", "$2b$", "$2y$"];
 /// OWASP Password Storage Cheat Sheet: m=19456 KiB, t=2, p=1.
 const ARGON2_MEMORY_KIB: u32 = 19_456;
 const ARGON2_ITERATIONS: u32 = 2;
@@ -88,7 +91,7 @@ pub fn verify_password(raw: &str, stored: &str) -> bool {
     if stored.starts_with(ARGON2_PREFIX) {
         return PasswordHash::new(stored).is_ok_and(|h| argon2().verify_password(raw.as_bytes(), &h).is_ok());
     }
-    if ["$2a$", "$2b$", "$2y$"].iter().any(|p| stored.starts_with(p)) {
+    if BCRYPT_PREFIXES.iter().any(|p| stored.starts_with(p)) {
         return bcrypt::verify(raw, stored).unwrap_or(false);
     }
     if stored.starts_with(PREFIX) {
@@ -98,11 +101,67 @@ pub fn verify_password(raw: &str, stored: &str) -> bool {
         };
         return constant_time_eq(pbkdf2_hex(raw, salt).as_bytes(), expected.as_bytes());
     }
-    if stored.len() == 64 && stored.chars().all(|c| c.is_ascii_hexdigit()) {
+    if is_sha256_hex(stored) {
         let computed = hex::encode(Sha256::digest(raw.as_bytes()));
         return constant_time_eq(computed.as_bytes(), stored.to_ascii_lowercase().as_bytes());
     }
-    constant_time_eq(raw.as_bytes(), stored.as_bytes())
+    // a password stored in clear: never accepted (T-015), hashed at startup instead
+    false
+}
+
+fn is_sha256_hex(stored: &str) -> bool {
+    stored.len() == 64 && stored.chars().all(|c| c.is_ascii_hexdigit())
+}
+
+/// Whether a stored value is a password hash of a known format, current or older; anything
+/// else is a password an old version stored in clear.
+pub fn is_hash(stored: &str) -> bool {
+    stored.starts_with(ARGON2_PREFIX) || BCRYPT_PREFIXES.iter().any(|p| stored.starts_with(p)) || stored.starts_with(PREFIX) || is_sha256_hex(stored)
+}
+
+/// A stored value that locks an account rather than holding a password (`*`, `!`, `!!`, a leading
+/// `!` or `*`, or one character that is not a letter or digit, as in `/etc/shadow`): hashing it
+/// would turn the lock into a password anyone could guess.
+pub fn is_lock_marker(stored: &str) -> bool {
+    let mut chars = stored.chars();
+    match (chars.next(), chars.next()) {
+        (Some('!' | '*'), _) => true,
+        (Some(only), None) => !only.is_alphanumeric(),
+        _ => false,
+    }
+}
+
+/// Hashes with Argon2id, once, every account password an old version stored in clear (they no
+/// longer verify as they are). The value hashed is the stored one, so each account keeps its
+/// password. Lock markers ([`is_lock_marker`]) are left as they are: the account stays locked.
+/// Logs how many were converted and which account ids hold a lock marker, never a name or a
+/// value. Returns the count converted.
+pub async fn hash_plaintext_at_startup(pool: &sqlx::SqlitePool) -> u64 {
+    let rows: Vec<(i64, String)> = match sqlx::query_as("SELECT rowid, password FROM users").fetch_all(pool).await {
+        Ok(rows) => rows,
+        Err(e) => {
+            tracing::warn!("stored passwords not checked for clear text: {e}");
+            return 0;
+        }
+    };
+    let (locked, rows): (Vec<_>, Vec<_>) = rows.into_iter().filter(|(_, p)| !p.is_empty() && !is_hash(p)).partition(|(_, p)| is_lock_marker(p));
+    if !locked.is_empty() {
+        let ids: Vec<String> = locked.iter().map(|(rowid, _)| rowid.to_string()).collect();
+        tracing::warn!("{} account(s) hold a lock marker instead of a password and stay locked (ids {})", locked.len(), ids.join(", "));
+    }
+    let mut converted = 0;
+    for (rowid, stored) in rows {
+        let Some(hash) = hash_password_async(stored.clone()).await else { continue };
+        // the old value in the WHERE clause: a password changed meanwhile is never overwritten
+        match sqlx::query("UPDATE users SET password = ? WHERE rowid = ? AND password = ?").bind(hash).bind(rowid).bind(&stored).execute(pool).await {
+            Ok(done) => converted += done.rows_affected(),
+            Err(e) => tracing::warn!("a password stored in clear could not be hashed: {e}"),
+        }
+    }
+    if converted > 0 {
+        tracing::warn!("{converted} account password(s) stored in clear by an older version hashed with Argon2id");
+    }
+    converted
 }
 
 /// The work of one real Argon2id verification, always false: for a user that does not exist.
@@ -150,6 +209,16 @@ pub async fn verify_any_async(raw: String, stored: Vec<String>) -> bool {
 mod tests {
     use super::*;
 
+    #[test]
+    fn lock_markers_are_never_taken_for_passwords() {
+        for lock in ["*", "!", "!!", "!locked", "*LK*", "!$argon2id$x", "-", "#", " "] {
+            assert!(is_lock_marker(lock), "{lock:?}");
+        }
+        for password in ["a", "7", "Clear-Pass-1", "password!", "a*", "é"] {
+            assert!(!is_lock_marker(password), "{password:?}");
+        }
+    }
+
     // Produced by src.core.security.hash_password("Omnia-Test-1")
     const PYTHON_HASH: &str =
         "pbkdf2_sha256$0123456789abcdef0123456789abcdef$d85191e46fae06d4cfdd82db09552a69c8fcaab7f078825cd7cfb0a755f48f48";
@@ -187,13 +256,22 @@ mod tests {
         let sha = hex::encode(Sha256::digest(b"old-pass"));
         assert!(verify_password("old-pass", &sha));
         assert!(verify_password("old-pass", &sha.to_uppercase()));
-        assert!(verify_password("plain", "plain"));
-        assert!(!verify_password("plain", "plainx"));
-        assert!(!verify_password("", "plain"));
+        assert!(is_hash(&sha) && !is_current_format(&sha), "verified, then upgraded at the login");
         let pbkdf2 = hash_password_pbkdf2("older");
         assert!(pbkdf2.starts_with(PREFIX) && verify_password("older", &pbkdf2));
         let bcrypt_hash = bcrypt::hash("bcrypted", 4).unwrap();
         assert!(verify_password("bcrypted", &bcrypt_hash) && !verify_password("other", &bcrypt_hash));
+    }
+
+    #[test]
+    fn a_password_stored_in_clear_never_verifies() {
+        // T-015: the stored value used to be compared as the password itself
+        assert!(!verify_password("plain", "plain"));
+        assert!(!verify_password("plain", "plainx"));
+        assert!(!verify_password("", "plain"));
+        assert!(!is_hash("plain") && !is_hash("$argon2i$v=19$x") && !is_hash(&"a".repeat(63)));
+        assert!(is_hash(&hash_password("x")) && is_hash(&hash_password_pbkdf2("x")) && is_hash(&"A".repeat(64)));
+        assert!(is_hash(&bcrypt::hash("x", 4).unwrap()));
     }
 
     #[test]

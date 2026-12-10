@@ -1,6 +1,6 @@
 [package]
 name = "omnia_backend_rust"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2021"
 license = "AGPL-3.0-only"
 publish = false
@@ -85,6 +85,7 @@ similar = { version = "2", default-features = false, features = ["text"] }
 dotenvy = "0.15"
 
 # Logging & Observability
+toml = "0.8"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 

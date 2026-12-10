@@ -43,7 +43,7 @@ pub fn scheduler_enabled() -> bool {
 }
 
 fn scheduler_enabled_for(value: Option<&str>) -> bool {
-    !matches!(value.map(|v| v.trim().to_lowercase()).as_deref(), Some("off"))
+    crate::util_parse::switch_value(SCHEDULER_ENV, value, true)
 }
 
 /// Who starts a run, and so which state the item must be in to be taken.
@@ -284,10 +284,10 @@ pub(crate) async fn target_in_subnet_list(ctx: &AppContext, target: &str) -> boo
 }
 
 /// Whether `author` (the stored `created_by`) may plan network scans now: an Admin-level user,
-/// or the local console when it is trusted.
+/// (an item planned by the old trusted local console is never run).
 async fn planned_by_admin(ctx: &AppContext, author: &str) -> bool {
     if author == CONSOLE_USER {
-        return ctx.settings.local_console_trusted;
+        return false;
     }
     let role: Option<String> = sqlx::query_scalar("SELECT role FROM users WHERE username = ?")
         .bind(author.trim())

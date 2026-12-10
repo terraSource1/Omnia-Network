@@ -14,12 +14,15 @@ The CI workflow `.github/workflows/cross_platform.yml` builds and tests the bina
 |---|---|---|---|---|
 | Linux (Debian/Ubuntu) | `cargo deb` in `backend/` → `omnia_*.deb` | systemd `omnia.service` (installed disabled: `sudo systemctl enable --now omnia`) | `/opt/omnia` | 127.0.0.1:8000 |
 | Linux (from source) | `backend/deploy/install.sh` (needs Docker already installed) | `omnia-gateway.service` (owner's checkout) | the repository | as configured (the example unit: 127.0.0.1:8000) |
-| Windows 10/11, Server 2019+ | `backend\deploy\windows\build_msi.ps1` (cargo-wix + WiX v3) → `.msi` | `install_service.ps1` (as Administrator) registers the `Omnia` service | `%ProgramData%\Omnia` | 127.0.0.1:8000 |
-| macOS 12+ | `sudo backend/deploy/macos/install.sh` after `cargo build --release` | launchd daemon `org.omnia-network.omnia` | `/Library/Application Support/Omnia` | 127.0.0.1:8000 |
+| Windows 10/11, Server 2019+ | `backend\deploy\windows\build_msi.ps1` (cargo-wix + WiX v3) → `.msi` | `install_service.ps1` (as Administrator) registers the `Omnia` service, running as `NT SERVICE\Omnia` | `%ProgramData%\Omnia` | 127.0.0.1:8000 |
+| macOS 12+ | `sudo backend/deploy/macos/install.sh` after `cargo build --release` | launchd daemon `org.omnia-network.omnia`, running as `_omnia` | `/Library/Application Support/Omnia` | 127.0.0.1:8000 |
 
 Packaged installs listen on this computer only. To reach Omnia from the network set
 `OMNIA_GATEWAY_ADDR` (e.g. `0.0.0.0:8000`; Windows: `install_service.ps1 -Listen 0.0.0.0:8000`) and
 open the port in the system firewall yourself: no installer changes firewall or network settings.
+
+Every platform runs the service without administrator rights (Debian `omnia`, macOS `_omnia`, Windows
+`NT SERVICE\Omnia`): see [docs/LEAST_PRIVILEGE.md](../../docs/LEAST_PRIVILEGE.md).
 
 ## The Debian package runs without root
 
@@ -73,14 +76,14 @@ No package is code-signed yet (session 20): Windows SmartScreen and macOS Gateke
 
 | | Linux / macOS | Windows |
 |---|---|---|
-| `data/keys/secret.key`, signing key | folder `0700`, file `0600`; a signing key readable by others is refused | sealed with DPAPI (user scope of the service account, LocalSystem by default) behind an `OMNIA-DPAPI1` header; folder and file ACL: owner, SYSTEM, Administrators only |
+| `data/keys/secret.key`, signing key | folder `0700`, file `0600`; a signing key readable by others is refused | sealed with DPAPI (user scope of the service account, the `NT SERVICE\Omnia` account by default, LocalSystem with `-LocalSystem`) behind an `OMNIA-DPAPI1` header; folder and file ACL: owner, SYSTEM, Administrators only |
 | setup code `data/setup_code.txt` | `0600` | ACL owner, SYSTEM, Administrators |
 | quarantined files | mode `0000` | read-only + ACL owner, SYSTEM, Administrators |
 
 Existing Linux key files load unchanged. A plain key file copied to Windows still loads (its ACL is
 tightened and a warning is logged). A DPAPI-sealed file can be opened only by the Windows account
-that created it: run `omnia_backend_rust.exe sign <file>` as that account (for the default
-LocalSystem service: from an elevated `psexec -s` prompt), and move a Windows install to another
+that created it: run `omnia_backend_rust.exe sign <file>` as that account (for a LocalSystem
+service: from an elevated `psexec -s` prompt), and move a Windows install to another
 machine with `OMNIA_SECRET_KEY` in `.env` or by re-entering the secrets (`README-secrets.md`).
 
 ## What works where

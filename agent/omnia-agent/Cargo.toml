@@ -1,6 +1,6 @@
 [package]
 name = "omnia-agent"
-version = "0.2.6"
+version = "0.3.0"
 edition = "2021"
 license = "AGPL-3.0-only"
 description = "Omnia endpoint agent for Windows, macOS and Linux: YARA/hash folder scan, auth/event logs, FIM, installed software, inventory, status and posture. Read-only; sends results only, never files."

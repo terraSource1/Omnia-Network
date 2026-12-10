@@ -36,7 +36,7 @@
         invalid_rate: 'mcp.error.invalid_rate', invalid_expiry: 'mcp.error.invalid_expiry',
         too_many: 'mcp.error.too_many', not_found: 'mcp.error.not_found',
         already_revoked: 'mcp.error.already_revoked', storage: 'mcp.error.storage',
-        no_tools: 'mcp.error.no_tools'
+        no_tools: 'mcp.error.no_tools', addresses_required: 'mcp.error.addresses_required'
     };
     const AGENT_PREFIX = 'mcp:';
 

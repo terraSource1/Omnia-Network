@@ -19,6 +19,7 @@ and compare as "same shape": they cannot be equal to a value produced days later
 """
 import base64
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -229,6 +230,9 @@ INSTALLATION_ID = "00000000-0000-4000-8000-000000000028"
 # emptying it would leave Rust without the row Python is not going to write again
 KEEP_TABLES = ("ai_guardrail_stats",)
 SUPPORT_SECRET = "parity-support-challenge-secret-0028"
+RUST_STARTUP_SETTINGS = ("structure_rooms_v2", "migration_good_neighbour_v1", "egress_consent", "egress_rules_auto",
+                         "egress_threat_feeds", "egress_threat_news", "egress_update_check", "egress_vuln_lists",
+                         "host_firewall_mode", "self_defense.traps")
 PYTHON_DEPARTMENTS = ("Logistica / Spedizioni", "Produzione / Linee di Taglio", "Uffici / Direzione", "Werkstatt / Manutenzione")
 _baseline: dict | None = None
 
@@ -260,6 +264,14 @@ def reset_database():
             conn.execute("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('installation_id', ?)", (INSTALLATION_ID,))
             # the secret behind support challenges is made at random by whichever process needs it first
             conn.execute("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('support_challenge_secret', ?)", (SUPPORT_SECRET,))
+            # Settings Rust writes once at start and Python never had (the places conversion, release 0.3.0's
+            # good_neighbour_v1) take negative rowids, and the others are numbered from 1 again: a row a test adds
+            # then gets the rowid it had under Python, which a recorded delete or update names
+            marks = ", ".join("?" * len(RUST_STARTUP_SETTINGS))
+            conn.execute(f"UPDATE system_settings SET rowid = -rowid WHERE key IN ({marks})", RUST_STARTUP_SETTINGS)
+            conn.execute("UPDATE system_settings SET rowid = rowid + 1000000 WHERE rowid > 0")
+            for number, (rowid,) in enumerate(conn.execute("SELECT rowid FROM system_settings WHERE rowid > 0 ORDER BY rowid").fetchall(), 1):
+                conn.execute("UPDATE system_settings SET rowid = ? WHERE rowid = ?", (number, rowid))
             conn.commit()
             _baseline = {"tables": {}, "sequence": conn.execute("SELECT name, seq FROM sqlite_sequence").fetchall()}
             for table in _Database.tables_of(conn):
@@ -445,9 +457,71 @@ def _replay_response(adapter, request, port):
 _original_send = HTTPAdapter.send
 
 
+_WRITES = {"POST", "PUT", "PATCH", "DELETE"}
+
+
+def _as_browser(request):
+    """A write with the session cookie names its page, as a browser's always does: Rust refuses one that
+    names none (threat model 2026-12-10, T-015). `Origin` is the address the request goes to."""
+    headers = request.headers
+    if (request.method or "").upper() in _WRITES and "omnia_session=" in headers.get("Cookie", "") \
+            and "Origin" not in headers and "Referer" not in headers:
+        parts = urlsplit(request.url)
+        headers["Origin"] = f"{parts.scheme}://{parts.netloc}"
+
+
+# The local console is no longer trusted on its own (ADR 0001, section 8): a request from this machine
+# needs a session like any other. The parity tests were written when it did not, and Python's recorded
+# answers are those of the console, so a request to a Rust server on loopback that carries no credential
+# of its own gets the session of the test administrator, as the console's logged-in browser would send.
+# A request that plays a LAN client (X-Forwarded-For) or carries a cookie or token is left as it is.
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+_CREDENTIAL_HEADERS = ("Cookie", "Authorization", "X-Server-Token", "X-Omnia-Agent-Token", "X-Forwarded-For")
+_console_token = base64.urlsafe_b64encode(os.urandom(32)).rstrip(b"=").decode()
+
+
+def _console_cookie() -> str | None:
+    """The console's session cookie, its row (re)written in the test database; None without one."""
+    path = _db_path()
+    if not path or not os.path.exists(path):
+        return None
+    from tests._credentials import TEST_ADMIN_USERNAME
+    now = time.time()
+    try:
+        with sqlite3.connect(path, timeout=30) as conn:
+            conn.execute("INSERT OR REPLACE INTO user_sessions (token_hash, username, role, ip, created_at, last_active) "
+                         "VALUES (?, ?, 'Administrator', '127.0.0.1', ?, ?)",
+                         (hashlib.sha256(_console_token.encode()).hexdigest(), TEST_ADMIN_USERNAME, now, now))
+    except sqlite3.OperationalError:
+        return None  # no sessions table yet: the server has not made its schema
+    return f"omnia_session={_console_token}"
+
+
+def _console_session(request):
+    parts = urlsplit(request.url)
+    if parts.hostname not in _LOOPBACK_HOSTS or any(h in request.headers for h in _CREDENTIAL_HEADERS):
+        return
+    cookie = _console_cookie()
+    if cookie:
+        request.headers["Cookie"] = cookie
+
+
+def console_ws_headers(url: str) -> dict:
+    """The headers of the console's browser for a WebSocket on loopback: its session and its page
+    (`Origin`, required on the upgrade, threat model 2026-12-10, T-015). Empty for any other host."""
+    parts = urlsplit(url)
+    cookie = _console_cookie() if parts.hostname in _LOOPBACK_HOSTS else None
+    if not cookie:
+        return {}
+    scheme = "https" if parts.scheme == "wss" else "http"
+    return {"Cookie": cookie, "Origin": f"{scheme}://{parts.netloc}"}
+
+
 def _send(self, request, **kwargs):
     port = urlsplit(request.url).port
     if port not in _ports:
+        _console_session(request)
+        _as_browser(request)
         return _original_send(self, request, **kwargs)
     return _replay_response(self, request, port)
 

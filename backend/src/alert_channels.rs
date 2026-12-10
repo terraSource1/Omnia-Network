@@ -423,9 +423,8 @@ async fn send_telegram(config: &ChannelConfig, message: &ChannelMessage) -> Resu
     if !valid_bot_token(&config.secret) {
         return Err("bot token is not valid".into());
     }
-    // straight to Telegram, as the webhook: no proxy from the environment sees the bot token's URL
-    let client =
-        reqwest::Client::builder().timeout(SEND_TIMEOUT).redirect(reqwest::redirect::Policy::none()).no_proxy().user_agent(USER_AGENT).build().map_err(describe)?;
+    // an internet host: the proxy of the environment (a corporate proxy may be the only way out)
+    let client = crate::http_client::internet().timeout(SEND_TIMEOUT).user_agent(USER_AGENT).build().map_err(describe)?;
     let url = format!("{TELEGRAM_API}/bot{}/sendMessage", config.secret);
     let body = json!({ "chat_id": config.target, "text": telegram_text(message), "disable_web_page_preview": true });
     let response = client.post(url).json(&body).send().await.map_err(describe)?;

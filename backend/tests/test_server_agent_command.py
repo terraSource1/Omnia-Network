@@ -97,3 +97,12 @@ def test_the_shown_command_has_no_unknown_or_old_option(agent, shown):
 
 def test_the_download_command_fetches_the_served_script(shown):
     assert shlex.split(shown[0]) == ["curl", "-sSL", f"{ORIGIN}/api/server/agent/script", "-o", "omnia_server_agent.py"]
+
+
+def test_the_address_of_omnia_is_https_unless_http_is_written(agent):
+    """Threat model 2026-12-10, T-013: the server token no longer travels in clear by default."""
+    parser = agent.build_parser()
+    assert parser.parse_args([]).omnia_url.startswith("https://")
+    assert parser.parse_args(["--omnia-url", "omnia.lan"]).omnia_url == "https://omnia.lan"
+    assert parser.parse_args(["--omnia-url", " 192.0.2.10:8443 "]).omnia_url == "https://192.0.2.10:8443"
+    assert parser.parse_args(["--omnia-url", "http://192.0.2.10:8000"]).omnia_url == "http://192.0.2.10:8000"

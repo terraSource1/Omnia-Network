@@ -31,6 +31,11 @@ pub const RATE_DEFAULT: i64 = 60;
 pub const RATE_MIN: i64 = 10;
 pub const RATE_MAX: i64 = 600;
 const MAX_ALLOWED_IPS: usize = 32;
+/// A new token expires after this many days unless the admin chooses a date (or clears it).
+pub const DEFAULT_EXPIRY_DAYS: i64 = 90;
+/// What an explicit "any address" choice is stored as: both families, every address. An empty
+/// list is the legacy form of the same thing and is only kept for tokens made before 0.3.0.
+pub const ANY_ADDRESS: [&str; 2] = ["0.0.0.0/0", "::/0"];
 const MAX_TOOLS: usize = 128;
 const RATE_WINDOW: Duration = Duration::from_secs(60);
 
@@ -223,11 +228,20 @@ pub fn parse_input(body: &Value, creating: bool, known_tool: &dyn Fn(&str) -> bo
     if let Some(v) = map.get("expires_at") {
         input.expires_at = Some(parse_expiry(v, Utc::now())?);
     }
+    // an empty address list used to mean "any address" by accident: now it must be chosen
+    let any_chosen = map.get("any_address").and_then(Value::as_bool) == Some(true);
+    let list_given_empty = input.allowed_ips.as_ref().is_some_and(Vec::is_empty);
+    if (creating && input.allowed_ips.is_none()) || list_given_empty {
+        if !any_chosen {
+            return Err(refusal("addresses_required", "list the addresses allowed to use this token, or choose \"any address\" explicitly"));
+        }
+        input.allowed_ips = Some(ANY_ADDRESS.iter().map(|a| a.to_string()).collect());
+    }
     if creating {
         input.tools.get_or_insert_with(Vec::new);
-        input.allowed_ips.get_or_insert_with(Vec::new);
         input.rate_per_minute.get_or_insert(RATE_DEFAULT);
-        input.expires_at.get_or_insert(None);
+        // no date given: the default lifetime (an explicit empty date still means "never")
+        input.expires_at.get_or_insert_with(|| Some(stamp(Utc::now() + chrono::Duration::days(DEFAULT_EXPIRY_DAYS))));
     }
     Ok(input)
 }
@@ -302,6 +316,7 @@ impl TokenRow {
             "rate_per_minute": self.rate_per_minute, "expires_at": self.expires_at, "created_at": self.created_at,
             "created_by": self.created_by, "last_used_at": self.last_used_at, "last_ip": self.last_ip,
             "revoked_at": self.revoked_at, "revoked_by": self.revoked_by, "calls_24h": calls_24h,
+            "legacy_open": self.allowed_ips.is_empty(),
         })
     }
 }
@@ -591,8 +606,11 @@ mod tests {
 
     #[test]
     fn create_body_is_validated_with_codes() {
-        let ok = parse_input(&json!({"name": " agent ", "role": "Viewer"}), true, &any_tool).unwrap();
+        assert_eq!(parse_input(&json!({"name": "agent", "role": "Viewer"}), true, &any_tool).unwrap_err().code, "addresses_required");
+        let ok = parse_input(&json!({"name": " agent ", "role": "Viewer", "any_address": true}), true, &any_tool).unwrap();
         assert_eq!(ok.name.as_deref(), Some("agent"));
+        assert_eq!(ok.allowed_ips, Some(ANY_ADDRESS.iter().map(|a| a.to_string()).collect::<Vec<_>>()));
+        assert!(ok.expires_at.clone().flatten().is_some(), "a new token gets the default expiry");
         assert_eq!(ok.rate_per_minute, Some(RATE_DEFAULT));
         assert_eq!(ok.tools, Some(Vec::new()));
         let code = |body: Value| parse_input(&body, true, &any_tool).unwrap_err().code;
@@ -652,7 +670,7 @@ mod tests {
     #[tokio::test]
     async fn create_update_revoke_and_authenticate() {
         let pool = memory().await;
-        let input = parse_input(&json!({"name": "agent", "role": "Viewer", "tools": ["list_devices"]}), true, &any_tool).unwrap();
+        let input = parse_input(&json!({"name": "agent", "role": "Viewer", "tools": ["list_devices"], "any_address": true}), true, &any_tool).unwrap();
         let (row, token) = create(&pool, &input, "admin").await.unwrap();
         assert_eq!(row.tools, vec!["list_devices"]);
         let stored: String = sqlx::query_scalar("SELECT token_hash FROM mcp_tokens").fetch_one(&pool).await.unwrap();
@@ -685,10 +703,10 @@ mod tests {
     async fn at_most_32_live_tokens() {
         let pool = memory().await;
         for n in 0..MAX_LIVE_TOKENS {
-            let input = parse_input(&json!({"name": format!("a{n}"), "role": "Viewer"}), true, &any_tool).unwrap();
+            let input = parse_input(&json!({"name": format!("a{n}"), "role": "Viewer", "any_address": true}), true, &any_tool).unwrap();
             create(&pool, &input, "admin").await.unwrap();
         }
-        let input = parse_input(&json!({"name": "one more", "role": "Viewer"}), true, &any_tool).unwrap();
+        let input = parse_input(&json!({"name": "one more", "role": "Viewer", "any_address": true}), true, &any_tool).unwrap();
         assert!(matches!(create(&pool, &input, "admin").await, Err(WriteError::Refused(r)) if r.code == "too_many"));
     }
 }

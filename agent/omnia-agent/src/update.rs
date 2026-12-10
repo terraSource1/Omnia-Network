@@ -10,7 +10,12 @@
 //! 1. checks the manifest signature with the key of its own configuration (never one sent along),
 //!    the platform and that the version is strictly newer (a replayed older release is refused);
 //! 2. downloads the package from the fixed install route only, checks its SHA-256 against the
-//!    signed manifest and the package signature;
+//!    signed manifest, then the release signature of the binary (threat T-014, [`crate::release`]),
+//!    which covers the manifest version and this agent's platform too: a valid one is enough, an
+//!    invalid one is refused; without one the package signature by Omnia's key is accepted with a
+//!    warning (`not_release_signed`) unless this agent requires a release signature
+//!    (`require_release_signature`, a ratchet), then it is refused. The first release-signed
+//!    update installed sets that ratchet (trust on first release signature);
 //! 3. writes it next to its own binary (`omnia-agent.new`), runs `<new> version`, which must print
 //!    the manifest version (a binary that does not start on this machine is never swapped in);
 //! 4. renames the running binary to `omnia-agent.previous` and the new one into place. Renaming,
@@ -63,6 +68,10 @@ pub enum Failure {
     TooLarge,
     Sha256Mismatch,
     PackageSignature,
+    /// A release signature came with the package and does not verify (tampered or wrong file).
+    ReleaseSignature,
+    /// This agent requires a release signature and the package has none.
+    ReleaseSignatureRequired,
     NotWritable,
     DoesNotStart,
     SwapFailed,
@@ -86,6 +95,8 @@ impl Failure {
             Failure::TooLarge => "package_too_large",
             Failure::Sha256Mismatch => "sha256_mismatch",
             Failure::PackageSignature => "package_signature_invalid",
+            Failure::ReleaseSignature => "release_signature_invalid",
+            Failure::ReleaseSignatureRequired => "release_signature_required",
             Failure::NotWritable => "binary_folder_not_writable",
             Failure::DoesNotStart => "new_binary_does_not_start",
             Failure::SwapFailed => "swap_failed",
@@ -152,18 +163,24 @@ pub struct Offer {
     pub manifest_sig: String,
     /// The package's `.sig` text.
     pub package_sig: String,
+    /// The release signature of the package (base64, [`crate::release`]); empty when there is none.
+    pub release_sig: String,
 }
 
 /// Checks an offer before anything is downloaded: signed manifest, platform, strictly newer,
 /// the fixed download path, a sane size.
 pub fn check_offer(offer: &Offer, public_key: &str, platform: &str, current: &str) -> Result<Manifest, Failure> {
-    if offer.manifest_sig.len() > MAX_TEXT || offer.package_sig.len() > MAX_TEXT {
+    if offer.manifest_sig.len() > MAX_TEXT || offer.package_sig.len() > MAX_TEXT || offer.release_sig.len() > crate::release::MAX_SIGNATURE_CHARS {
         return Err(Failure::ManifestInvalid);
     }
     crate::bundle::verify_detached(offer.manifest.as_bytes(), &offer.manifest_sig, public_key).map_err(|_| Failure::ManifestSignature)?;
     let manifest = Manifest::parse(&offer.manifest)?;
-    if manifest.platform != platform {
+    if manifest.platform != platform || offer.platform != platform {
         return Err(Failure::WrongPlatform);
+    }
+    // what the offer claims must be what the signed manifest says
+    if offer.version != manifest.version {
+        return Err(Failure::ManifestInvalid);
     }
     if !is_newer(&manifest.version, current) {
         return Err(Failure::NotNewer);
@@ -177,13 +194,31 @@ pub fn check_offer(offer: &Offer, public_key: &str, platform: &str, current: &st
     Ok(manifest)
 }
 
-/// The downloaded bytes: the SHA-256 of the signed manifest, then the package's own signature.
-pub fn check_package(bytes: &[u8], manifest: &Manifest, package_sig: &str, public_key: &str) -> Result<(), Failure> {
+/// Who vouches for a package that passed [`check_package`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Trust {
+    /// Signed with the Omnia release key (or the reserve key).
+    Release,
+    /// Signed with Omnia's server key only: accepted with a warning while not required.
+    ServerOnly,
+}
+
+/// The downloaded bytes: the SHA-256 of the signed manifest, then the release signature by one of
+/// `release_keys` for the manifest's version and platform (a present one must verify), else,
+/// unless `required`, the package's signature by Omnia's key.
+pub fn check_package(bytes: &[u8], manifest: &Manifest, offer: &Offer, public_key: &str, release_keys: &[&str], required: bool) -> Result<Trust, Failure> {
     let digest = hex::encode(<sha2::Sha256 as sha2::Digest>::digest(bytes));
     if digest != manifest.sha256 {
         return Err(Failure::Sha256Mismatch);
     }
-    crate::bundle::verify_detached(bytes, package_sig, public_key).map_err(|_| Failure::PackageSignature)
+    if !offer.release_sig.trim().is_empty() {
+        return if crate::release::verify_with_keys(release_keys, &manifest.version, &manifest.platform, bytes, &offer.release_sig) { Ok(Trust::Release) } else { Err(Failure::ReleaseSignature) };
+    }
+    if required {
+        return Err(Failure::ReleaseSignatureRequired);
+    }
+    crate::bundle::verify_detached(bytes, &offer.package_sig, public_key).map_err(|_| Failure::PackageSignature)?;
+    Ok(Trust::ServerOnly)
 }
 
 /// The agent binary and its siblings: `omnia-agent(.exe)`, `omnia-agent.new(.exe)`,
@@ -254,7 +289,13 @@ pub struct Pending {
     pub to: String,
     pub swapped_at: f64,
     pub starts: u32,
+    /// The new binary carried a valid release signature (false: Omnia's key only, reported as a warning).
+    #[serde(default)]
+    pub release_signed: bool,
 }
+
+/// Detail of a `done` report for a binary installed with Omnia's key only (shown as a warning).
+pub const NOT_RELEASE_SIGNED: &str = "not_release_signed";
 
 /// A result for Omnia: `done`, `failed` or `rolled_back`, with a fixed detail code.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -310,11 +351,13 @@ pub struct Updater {
     state: State,
     last_check: Option<f64>,
     system: Box<dyn System + Send>,
+    /// The release public keys a binary may be signed with ([`crate::release::release_public_keys`]).
+    release_keys: Vec<String>,
 }
 
 impl Updater {
     pub fn new(dir: &Path, exe: &Path, platform: &str, current: &str, system: Box<dyn System + Send>) -> Updater {
-        Updater { dir: dir.to_path_buf(), files: Files::for_exe(exe), platform: platform.to_string(), current: current.to_string(), state: State::load(dir), last_check: None, system }
+        Updater { dir: dir.to_path_buf(), files: Files::for_exe(exe), platform: platform.to_string(), current: current.to_string(), state: State::load(dir), last_check: None, system, release_keys: crate::release::release_public_keys().into_iter().map(String::from).collect() }
     }
 
     /// The updater of the running service: None on a platform Omnia has no package for.
@@ -402,7 +445,8 @@ impl Updater {
                 return Step::Continue;
             }
             self.last_check = Some(now);
-            let report = Report { result: "done".into(), from: pending.from.clone(), to: pending.to.clone(), detail: String::new() };
+            let detail = if pending.release_signed { String::new() } else { NOT_RELEASE_SIGNED.to_string() };
+            let report = Report { result: "done".into(), from: pending.from.clone(), to: pending.to.clone(), detail };
             if server.check(&self.body(Some(&report))).is_ok() {
                 self.state.pending = None;
                 self.state.report = None;
@@ -441,10 +485,15 @@ impl Updater {
 
     fn apply(&mut self, server: &dyn Server, offer: &Offer, public_key: &str, now: f64) -> Result<Step, Failure> {
         let manifest = check_offer(offer, public_key, &self.platform, &self.current)?;
+        let required = crate::release::is_required(&self.dir);
+        if required && offer.release_sig.trim().is_empty() {
+            return Err(Failure::ReleaseSignatureRequired);
+        }
         // a package-managed or read-only install is updated by its package manager: ask before downloading
         stage(&self.files, b"")?;
         let bytes = server.download(&offer.path, MAX_PACKAGE_BYTES).map_err(|_| Failure::DownloadFailed)?;
-        check_package(&bytes, &manifest, &offer.package_sig, public_key)?;
+        let keys: Vec<&str> = self.release_keys.iter().map(String::as_str).collect();
+        let trust = check_package(&bytes, &manifest, offer, public_key, &keys, required)?;
         stage(&self.files, &bytes)?;
         drop(bytes);
         let printed = self.system.version_of(&self.files.staged).map_err(|_| Failure::DoesNotStart)?;
@@ -452,7 +501,7 @@ impl Updater {
             return Err(Failure::DoesNotStart);
         }
         swap(&self.files)?;
-        self.state.pending = Some(Pending { from: self.current.clone(), to: manifest.version.clone(), swapped_at: now, starts: 0 });
+        self.state.pending = Some(Pending { from: self.current.clone(), to: manifest.version.clone(), swapped_at: now, starts: 0, release_signed: trust == Trust::Release });
         self.state.report = None;
         if let Err(e) = self.state.save(&self.dir) {
             // without the state no rollback could happen later: undo now
@@ -461,6 +510,17 @@ impl Updater {
             let _ = std::fs::rename(&self.files.exe, &self.files.staged);
             let _ = std::fs::rename(&self.files.previous, &self.files.exe);
             return Err(Failure::SwapFailed);
+        }
+        if trust == Trust::ServerOnly {
+            crate::log::line(&self.dir, &format!("update to {} has no release signature: accepted with Omnia's key only ({NOT_RELEASE_SIGNED})", manifest.version));
+        }
+        // trust on first release signature: from now on only release-signed binaries are installed
+        if trust == Trust::Release {
+            match crate::release::ratchet_after_release_signed_update(&self.dir) {
+                Ok(true) => crate::log::line(&self.dir, "first release-signed update installed: release signatures are required from now on"),
+                Ok(false) => {}
+                Err(e) => crate::log::line(&self.dir, &format!("release signature requirement not recorded: {e}")),
+            }
         }
         crate::log::line(&self.dir, &format!("updated {} -> {}: restarting", self.current, manifest.version));
         if let Err(e) = self.system.restart(&self.files.exe) {
@@ -580,7 +640,21 @@ mod tests {
             manifest_sig: sig_for(key, manifest.as_bytes()),
             manifest,
             package_sig: sig_for(key, package),
+            release_sig: String::new(),
         }
+    }
+
+    /// The release signature of `package` as 0.3.0 for [`PLATFORM`] (agent domain) by `key`.
+    fn release_sig(key: &SigningKey, package: &[u8]) -> String {
+        release_sig_for(key, "0.3.0", PLATFORM, package)
+    }
+
+    fn release_sig_for(key: &SigningKey, version: &str, platform: &str, package: &[u8]) -> String {
+        base64::engine::general_purpose::STANDARD.encode(key.sign(&crate::release::signed_message(version, platform, package)).to_bytes())
+    }
+
+    fn release_public(key: &SigningKey) -> String {
+        base64::engine::general_purpose::STANDARD.encode(key.verifying_key().to_bytes())
     }
 
     fn public(key: &SigningKey) -> String {
@@ -613,7 +687,7 @@ mod tests {
         let good = offer(&key, "0.3.0", &package);
         let manifest = check_offer(&good, &public(&key), PLATFORM, "0.2.0").unwrap();
         assert_eq!(manifest.version, "0.3.0");
-        assert_eq!(check_package(&package, &manifest, &good.package_sig, &public(&key)), Ok(()));
+        assert_eq!(check_package(&package, &manifest, &good, &public(&key), &[], false), Ok(Trust::ServerOnly));
 
         // another key, even one that names itself in the .sig
         let other = SigningKey::from_bytes(&[12u8; 32]);
@@ -626,6 +700,9 @@ mod tests {
         assert_eq!(check_offer(&good, &public(&key), PLATFORM, "0.4.0"), Err(Failure::NotNewer));
         // the Windows package is never installed on Linux
         assert_eq!(check_offer(&good, &public(&key), "windows-x86_64", "0.2.0"), Err(Failure::WrongPlatform));
+        // the offer must claim what the signed manifest says
+        assert_eq!(check_offer(&Offer { version: "0.4.0".into(), ..good.clone() }, &public(&key), PLATFORM, "0.2.0"), Err(Failure::ManifestInvalid));
+        assert_eq!(check_offer(&Offer { platform: "windows-x86_64".into(), ..good.clone() }, &public(&key), PLATFORM, "0.2.0"), Err(Failure::WrongPlatform));
         // the download comes from the fixed package route only
         let elsewhere = Offer { path: "https://evil.example/agent".into(), ..good.clone() };
         assert_eq!(check_offer(&elsewhere, &public(&key), PLATFORM, "0.2.0"), Err(Failure::ManifestInvalid));
@@ -634,9 +711,11 @@ mod tests {
         // the package: changed bytes fail the SHA-256, a package .sig of another key fails the signature
         let mut tampered = package.clone();
         tampered[1] ^= 1;
-        assert_eq!(check_package(&tampered, &manifest, &good.package_sig, &public(&key)), Err(Failure::Sha256Mismatch));
-        assert_eq!(check_package(&package, &manifest, &sig_for(&other, &package), &public(&key)), Err(Failure::PackageSignature));
-        assert_eq!(check_package(&package, &manifest, "garbage", &public(&key)), Err(Failure::PackageSignature));
+        assert_eq!(check_package(&tampered, &manifest, &good, &public(&key), &[], false), Err(Failure::Sha256Mismatch));
+        let foreign = Offer { package_sig: sig_for(&other, &package), ..good.clone() };
+        assert_eq!(check_package(&package, &manifest, &foreign, &public(&key), &[], false), Err(Failure::PackageSignature));
+        let garbage = Offer { package_sig: "garbage".into(), ..good.clone() };
+        assert_eq!(check_package(&package, &manifest, &garbage, &public(&key), &[], false), Err(Failure::PackageSignature));
     }
 
     #[test]
@@ -855,7 +934,7 @@ mod tests {
         let dir = temp("starts");
         std::fs::write(dir.join("omnia-agent"), b"agent 0.3.0").unwrap();
         std::fs::write(dir.join("omnia-agent.previous"), b"agent 0.2.0").unwrap();
-        State { pending: Some(Pending { from: "0.2.0".into(), to: "0.3.0".into(), swapped_at: 1000.0, starts: 0 }), report: None }.save(&dir).unwrap();
+        State { pending: Some(Pending { from: "0.2.0".into(), to: "0.3.0".into(), swapped_at: 1000.0, starts: 0, release_signed: false }), report: None }.save(&dir).unwrap();
         let system = FakeSystem::default();
         for start in 1..=MAX_STARTS {
             assert_eq!(updater(&dir, "0.3.0", &system).on_start(1000.0 + f64::from(start)), Step::Continue, "start {start}");
@@ -869,7 +948,7 @@ mod tests {
     #[test]
     fn the_previous_binary_running_after_a_swap_reports_it() {
         let dir = temp("notstarted");
-        State { pending: Some(Pending { from: "0.2.0".into(), to: "0.3.0".into(), swapped_at: 1000.0, starts: 0 }), report: None }.save(&dir).unwrap();
+        State { pending: Some(Pending { from: "0.2.0".into(), to: "0.3.0".into(), swapped_at: 1000.0, starts: 0, release_signed: false }), report: None }.save(&dir).unwrap();
         let system = FakeSystem::default();
         assert_eq!(updater(&dir, "0.2.0", &system).on_start(1010.0), Step::Continue);
         let state = State::load(&dir);
@@ -890,5 +969,164 @@ mod tests {
         assert_eq!(u.round(&omnia, &public(&key), 1000.0), Step::Continue);
         assert_eq!(u.state().report.as_ref().unwrap().detail, Failure::NotWritable.code());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // --- release signatures of agent binaries (threat T-014) ---
+
+    /// An agent at 0.2.0 that trusts `release` as its release key, an offer of 0.3.0 by Omnia's
+    /// `server` key with `release_sig`, and `served` as the downloaded bytes. Returns the folder,
+    /// the updater and the step of the first round.
+    fn release_round(name: &str, release: &SigningKey, offer_sig: impl Fn(&Offer, &[u8]) -> Offer, served: &[u8], required: bool) -> (PathBuf, Updater, Step) {
+        let dir = temp(name);
+        let server_key = SigningKey::from_bytes(&[40u8; 32]);
+        std::fs::write(dir.join("omnia-agent"), b"agent 0.2.0").unwrap();
+        if required {
+            crate::release::ratchet(&dir, &json!({ "updates": { "require_release_signature": true } })).unwrap();
+        }
+        let mut u = updater(&dir, "0.2.0", &FakeSystem::default());
+        u.release_keys = vec![release_public(release)];
+        let base = offer(&server_key, "0.3.0", served);
+        let omnia = server(json!({ "update": offer_sig(&base, served) }), served);
+        let step = u.round(&omnia, &public(&server_key), 1000.0);
+        (dir, u, step)
+    }
+
+    fn confirm_detail(dir: &Path) -> String {
+        let mut new = updater(dir, "0.3.0", &FakeSystem::default());
+        assert_eq!(new.on_start(1060.0), Step::Continue);
+        let confirm = server(json!({ "update": null }), b"");
+        new.round(&confirm, "00", 1061.0);
+        let report = confirm.bodies.borrow()[0]["report"].clone();
+        assert_eq!(report["result"].as_str(), Some("done"));
+        report["detail"].as_str().unwrap_or("").to_string()
+    }
+
+    #[test]
+    fn a_release_signed_binary_is_installed_without_a_warning() {
+        let release = SigningKey::from_bytes(&[41u8; 32]);
+        let package = b"agent 0.3.0".to_vec();
+        let with_release = |o: &Offer, bytes: &[u8]| Offer { release_sig: release_sig(&release, bytes), ..o.clone() };
+        let (dir, _, step) = release_round("rel-ok", &release, with_release, &package, false);
+        assert_eq!(step, Step::Restart);
+        assert_eq!(std::fs::read(dir.join("omnia-agent")).unwrap(), package);
+        assert!(State::load(&dir).pending.unwrap().release_signed);
+        assert_eq!(confirm_detail(&dir), "", "no warning");
+        let _ = std::fs::remove_dir_all(&dir);
+        // the server's package signature is not needed next to a valid release signature
+        let no_server_sig = |o: &Offer, bytes: &[u8]| Offer { release_sig: release_sig(&release, bytes), package_sig: String::new(), ..o.clone() };
+        let (dir, _, step) = release_round("rel-only", &release, no_server_sig, &package, true);
+        assert_eq!(step, Step::Restart, "a release signature is enough, also when required");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_server_only_binary_is_installed_with_a_warning_while_not_required() {
+        let release = SigningKey::from_bytes(&[42u8; 32]);
+        let package = b"agent 0.3.0".to_vec();
+        let (dir, _, step) = release_round("rel-server-only", &release, |o, _| o.clone(), &package, false);
+        assert_eq!(step, Step::Restart);
+        assert!(!State::load(&dir).pending.unwrap().release_signed);
+        assert_eq!(confirm_detail(&dir), NOT_RELEASE_SIGNED, "Omnia is told it was not release-signed");
+        assert!(!crate::release::is_required(&dir), "a server-only update never sets the ratchet");
+        let log = std::fs::read_to_string(dir.join(crate::log::FILE)).unwrap_or_default();
+        assert!(log.contains(NOT_RELEASE_SIGNED), "{log}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_server_only_binary_is_refused_when_a_release_signature_is_required() {
+        let release = SigningKey::from_bytes(&[43u8; 32]);
+        let package = b"agent 0.3.0".to_vec();
+        let (dir, u, step) = release_round("rel-required", &release, |o, _| o.clone(), &package, true);
+        assert_eq!(step, Step::Continue);
+        assert_eq!(std::fs::read(dir.join("omnia-agent")).unwrap(), b"agent 0.2.0", "untouched");
+        assert!(!dir.join("omnia-agent.new").exists());
+        assert_eq!(u.state().report.as_ref().unwrap().detail, Failure::ReleaseSignatureRequired.code());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn once_required_a_later_configuration_never_lets_server_only_binaries_back_in() {
+        let release = SigningKey::from_bytes(&[44u8; 32]);
+        let package = b"agent 0.3.0".to_vec();
+        let (dir, _, _) = release_round("rel-ratchet", &release, |o, _| o.clone(), &package, true);
+        // a (compromised) server signs a configuration that switches the requirement off
+        assert_eq!(crate::release::ratchet(&dir, &json!({ "updates": { "require_release_signature": false } })), Ok(false));
+        assert_eq!(crate::release::ratchet(&dir, &json!({})), Ok(false));
+        assert!(crate::release::is_required(&dir));
+        let server_key = SigningKey::from_bytes(&[40u8; 32]);
+        let mut u = updater(&dir, "0.2.0", &FakeSystem::default());
+        u.release_keys = vec![release_public(&release)];
+        let omnia = server(json!({ "update": offer(&server_key, "0.3.0", &package) }), &package);
+        assert_eq!(u.round(&omnia, &public(&server_key), 5000.0), Step::Continue);
+        assert_eq!(u.state().report.as_ref().unwrap().detail, Failure::ReleaseSignatureRequired.code());
+        assert_eq!(std::fs::read(dir.join("omnia-agent")).unwrap(), b"agent 0.2.0");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_tampered_or_server_signed_release_signature_is_refused_even_when_not_required() {
+        let release = SigningKey::from_bytes(&[45u8; 32]);
+        let genuine = b"agent 0.3.0".to_vec();
+        let evil = b"agent 0.3.0 + backdoor".to_vec();
+        // the server swapped the binary and re-signed the manifest and package with its own key,
+        // keeping the release signature of the genuine binary
+        let stale = |o: &Offer, _: &[u8]| Offer { release_sig: release_sig(&release, &genuine), ..o.clone() };
+        // or signed a "release signature" with a key that is not the release key
+        let forged = |o: &Offer, bytes: &[u8]| Offer { release_sig: release_sig(&SigningKey::from_bytes(&[40u8; 32]), bytes), ..o.clone() };
+        let garbage = |o: &Offer, _: &[u8]| Offer { release_sig: "not a signature".into(), ..o.clone() };
+        for (name, tamper) in [("rel-stale", &stale as &dyn Fn(&Offer, &[u8]) -> Offer), ("rel-forged", &forged), ("rel-garbage", &garbage)] {
+            for required in [false, true] {
+                let (dir, u, step) = release_round(name, &release, tamper, &evil, required);
+                assert_eq!(step, Step::Continue, "{name} {required}");
+                assert_eq!(std::fs::read(dir.join("omnia-agent")).unwrap(), b"agent 0.2.0", "{name} {required}: untouched");
+                assert_eq!(u.state().report.as_ref().unwrap().detail, Failure::ReleaseSignature.code(), "{name} {required}");
+                let _ = std::fs::remove_dir_all(&dir);
+            }
+        }
+    }
+
+    #[test]
+    fn the_first_release_signed_update_requires_release_signatures_from_then_on() {
+        let release = SigningKey::from_bytes(&[46u8; 32]);
+        let package = b"agent 0.3.0".to_vec();
+        let with_release = |o: &Offer, bytes: &[u8]| Offer { release_sig: release_sig(&release, bytes), ..o.clone() };
+        let (dir, _, step) = release_round("rel-tofu", &release, with_release, &package, false);
+        assert_eq!(step, Step::Restart);
+        assert!(crate::release::is_required(&dir), "trust on first release signature sets the ratchet");
+        assert_eq!(confirm_detail(&dir), "");
+        // the server (turned hostile) now offers a newer binary signed with its own key only
+        let server_key = SigningKey::from_bytes(&[40u8; 32]);
+        let evil = b"agent 0.4.0".to_vec();
+        let mut u = updater(&dir, "0.3.0", &FakeSystem::default());
+        u.release_keys = vec![release_public(&release)];
+        let omnia = server(json!({ "update": offer(&server_key, "0.4.0", &evil) }), &evil);
+        assert_eq!(u.round(&omnia, &public(&server_key), 5000.0), Step::Continue);
+        assert_eq!(u.state().report.as_ref().unwrap().detail, Failure::ReleaseSignatureRequired.code());
+        assert_eq!(std::fs::read(dir.join("omnia-agent")).unwrap(), package, "untouched");
+        // a configuration switching it off changes nothing
+        assert_eq!(crate::release::ratchet(&dir, &json!({ "updates": { "require_release_signature": false } })), Ok(false));
+        assert!(crate::release::is_required(&dir));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_release_signature_for_another_version_or_platform_is_refused() {
+        let release = SigningKey::from_bytes(&[47u8; 32]);
+        let package = b"agent 0.3.0".to_vec();
+        // genuine release signatures of the same bytes, made for another version or platform
+        let older = |o: &Offer, bytes: &[u8]| Offer { release_sig: release_sig_for(&release, "0.2.9", PLATFORM, bytes), ..o.clone() };
+        let newer = |o: &Offer, bytes: &[u8]| Offer { release_sig: release_sig_for(&release, "0.4.0", PLATFORM, bytes), ..o.clone() };
+        let windows = |o: &Offer, bytes: &[u8]| Offer { release_sig: release_sig_for(&release, "0.3.0", "windows-x86_64", bytes), ..o.clone() };
+        for (name, tamper) in [("rel-older", &older as &dyn Fn(&Offer, &[u8]) -> Offer), ("rel-newer", &newer), ("rel-windows", &windows)] {
+            for required in [false, true] {
+                let (dir, u, step) = release_round(name, &release, tamper, &package, required);
+                assert_eq!(step, Step::Continue, "{name} {required}");
+                assert_eq!(std::fs::read(dir.join("omnia-agent")).unwrap(), b"agent 0.2.0", "{name} {required}: untouched");
+                assert_eq!(u.state().report.as_ref().unwrap().detail, Failure::ReleaseSignature.code(), "{name} {required}");
+                assert_eq!(crate::release::is_required(&dir), required, "{name}: a refused signature never sets the ratchet");
+                let _ = std::fs::remove_dir_all(&dir);
+            }
+        }
     }
 }

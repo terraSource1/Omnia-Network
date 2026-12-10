@@ -488,8 +488,13 @@ mod tests {
 
     #[test]
     fn os_errors_read_like_python() {
-        let refused = std::io::Error::from_raw_os_error(111);
-        assert_eq!(python_error(&refused), "[Errno 111] Connection refused");
+        // ECONNREFUSED has a different number on Linux and macOS (Windows words it differently)
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        {
+            let code = if cfg!(target_os = "macos") { 61 } else { 111 };
+            let refused = std::io::Error::from_raw_os_error(code);
+            assert_eq!(python_error(&refused), format!("[Errno {code}] Connection refused"));
+        }
         assert_eq!(python_error(&std::io::Error::from(std::io::ErrorKind::TimedOut)), "timed out");
     }
 }

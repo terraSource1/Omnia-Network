@@ -17,6 +17,7 @@ const BROWSER: &str = "Mozilla/5.0";
 const CONSOLE: &str = "127.0.0.1:51000";
 const STRONG: &str = "Tram-Verde-Lago-42";
 const RESCUE_KEY: &str = "OMNIA-RESCUE-AAAA-BBBB-CCCC-DDDD";
+const SETUP_CODE: &str = "0123456789ABCDEF";
 
 async fn call(app: &TestApp, peer: &str, token: Option<&str>, method: Method, uri: &str, body: Value) -> Response {
     let mut request = Request::builder().method(method).uri(uri).header("content-type", "application/json").header("user-agent", BROWSER);
@@ -31,9 +32,18 @@ async fn status_and_body(response: Response) -> (StatusCode, Value) {
     (status, json_body(response).await)
 }
 
+/// `body` with the installation code of `data/setup_code.txt`: the loopback is not trusted on its
+/// own (ADR 0001, section 8), so the console's setup needs the code like any other computer's.
+fn coded(app: &TestApp, mut body: Value) -> Value {
+    std::fs::write(app.root.join("data/setup_code.txt"), SETUP_CODE).unwrap();
+    body["setup_code"] = json!(SETUP_CODE);
+    body
+}
+
 /// `body` with the wizard's two-step verification (session 4j): a fresh enrolment and its code now.
-async fn with_totp(app: &TestApp, mut body: Value) -> Value {
-    let ask = json!({ "username": body["username"] });
+async fn with_totp(app: &TestApp, body: Value) -> Value {
+    let mut body = coded(app, body);
+    let ask = json!({ "username": body["username"], "setup_code": SETUP_CODE });
     let data = json_body(call(app, CONSOLE, None, Method::POST, "/api/setup/two-factor", ask).await).await;
     let secret = omnia_backend_rust::totp::from_base32(data["secret"].as_str().unwrap()).unwrap();
     body["totp_enrolment"] = data["enrolment"].clone();
@@ -58,9 +68,9 @@ async fn setup_refuses_a_weak_password_and_a_new_installation_logs_out_after_an_
     let app = TestApp::new("pw-setup").await;
     let init = |password: &str| json!({ "language": "it", "install_kind": "company", "first_name": "Anna", "last_name": "Rossi", "organization_name": "Acme", "username": "admin", "password": password });
     // the old field rule (8+) still lets "admin2026" through to the password rule
-    let (status, body) = status_and_body(call(&app, CONSOLE, None, Method::POST, "/api/setup/initialize", init("admin2026")).await).await;
+    let (status, body) = status_and_body(call(&app, CONSOLE, None, Method::POST, "/api/setup/initialize", coded(&app, init("admin2026"))).await).await;
     assert_eq!((status, body), weak(&["too_short", "few_classes", "common", "contains_username"]));
-    let (status, body) = status_and_body(call(&app, CONSOLE, None, Method::POST, "/api/setup/initialize", init("Password2026!")).await).await;
+    let (status, body) = status_and_body(call(&app, CONSOLE, None, Method::POST, "/api/setup/initialize", coded(&app, init("Password2026!"))).await).await;
     assert_eq!((status, body), weak(&["common"]));
     let initialized: Option<String> = sqlx::query_scalar("SELECT value FROM system_settings WHERE key = 'system_initialized'").fetch_optional(&app.pool).await.unwrap();
     assert_eq!(initialized, None, "a refused setup seals nothing");
@@ -161,14 +171,14 @@ async fn with_the_switch_off_only_the_old_field_checks_apply() {
     omnia_backend_rust::self_defense_store::save(&app.pool, "passwords", &off).await.unwrap();
     let init = json!({ "language": "it", "install_kind": "private", "first_name": "Anna", "last_name": "Rossi", "username": "admin", "password": "admin123" });
     let init = with_totp(&app, init).await;
-    assert_eq!(call(&app, CONSOLE, None, Method::POST, "/api/setup/initialize", init).await.status(), StatusCode::OK);
+    assert_eq!(call(&app, CONSOLE, None, Method::POST, "/api/setup/initialize", coded(&app, init)).await.status(), StatusCode::OK);
     let token = admin(&app).await;
     assert_eq!(call(&app, LAN_CLIENT, Some(&token), Method::POST, "/api/users", user("anna", "anna")).await.status(), StatusCode::OK);
     // the setup form's own minimum (8) is unchanged
     let app = TestApp::new("pw-off-field").await;
     omnia_backend_rust::self_defense_store::save(&app.pool, "passwords", &off).await.unwrap();
     let init = json!({ "language": "it", "install_kind": "private", "first_name": "Anna", "last_name": "Rossi", "username": "admin", "password": "short" });
-    assert_eq!(call(&app, CONSOLE, None, Method::POST, "/api/setup/initialize", init).await.status(), StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(call(&app, CONSOLE, None, Method::POST, "/api/setup/initialize", coded(&app, init)).await.status(), StatusCode::UNPROCESSABLE_ENTITY);
 }
 
 // ---------- per-IP request limit ----------

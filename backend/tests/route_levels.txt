@@ -31,6 +31,7 @@ DELETE /api/ot/assets/:asset_id Admin
 DELETE /api/security/quarantined-files/:file_id Admin
 DELETE /api/security/self-defense/bans/:ip Admin
 DELETE /api/security/self-defense/locked-accounts/:username Admin
+DELETE /api/server/agent-tokens/:id Admin
 DELETE /api/server/nodes/:id Admin
 DELETE /api/servers/:source/:id/thresholds Admin
 DELETE /api/service-checks/:id Admin
@@ -114,6 +115,7 @@ GET /api/digests Read
 GET /api/digests/:id Read
 GET /api/digests/:id/pdf Read
 GET /api/digests/settings Read
+GET /api/egress/consent Admin
 GET /api/endpoint/agents Admin
 GET /api/endpoint/agents/:id/config Admin
 GET /api/endpoint/agents/:id/details Read
@@ -240,6 +242,7 @@ GET /api/security/cable-diagnostics Read
 GET /api/security/canary/stats Read
 GET /api/security/directory-extensions Read
 GET /api/security/enforcement Read
+GET /api/security/firewall Admin
 GET /api/security/malware-engine Read
 GET /api/security/password-policy Public
 GET /api/security/quarantined Read
@@ -253,9 +256,12 @@ GET /api/security/self-defense/login Admin
 GET /api/security/self-defense/passwords Admin
 GET /api/security/self-defense/rate-limit Admin
 GET /api/security/self-defense/traps Admin
+GET /api/security/stack Admin
+GET /api/security/stack-ack Admin
 GET /api/security/threat-intel/stats Read
 GET /api/security/threat-intel/status Read
 GET /api/security/threats Read
+GET /api/server/agent-tokens Admin
 GET /api/server/agent/script Read
 GET /api/server/metrics Read
 GET /api/server/nodes Read
@@ -500,6 +506,7 @@ POST /api/server/actions/cleanup-disk Admin
 POST /api/server/actions/kill-orphan Admin
 POST /api/server/actions/send-test-alert Admin
 POST /api/server/actions/test-backup-restore Admin
+POST /api/server/agent-tokens Admin
 POST /api/server/telemetry-push Admin
 POST /api/service-checks Admin
 POST /api/service-checks/:id/run Admin
@@ -570,6 +577,7 @@ PUT /api/calendar/items/:item_id Management
 PUT /api/cloud/accounts/:id Admin
 PUT /api/compliance/incident-plan Admin
 PUT /api/digests/settings Admin
+PUT /api/egress/consent Admin
 PUT /api/endpoint/agents/:id/config Admin
 PUT /api/endpoint/agents/config Admin
 PUT /api/endpoint/agents/updates/settings Admin
@@ -602,11 +610,13 @@ PUT /api/nis2/incidents/:id Admin
 PUT /api/ot/assets/:asset_id Admin
 PUT /api/privacy/retention Admin
 PUT /api/rogue/settings Admin
+PUT /api/security/firewall Admin
 PUT /api/security/self-defense/integrity Admin
 PUT /api/security/self-defense/login Admin
 PUT /api/security/self-defense/passwords Admin
 PUT /api/security/self-defense/rate-limit Admin
 PUT /api/security/self-defense/traps Admin
+PUT /api/security/stack-ack Admin
 PUT /api/servers/:source/:id/thresholds Admin
 PUT /api/servers/thresholds Admin
 PUT /api/service-checks/:id Admin

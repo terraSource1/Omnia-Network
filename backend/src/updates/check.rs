@@ -115,6 +115,9 @@ pub async fn fetch_verified_manifest(client: &Client, release: &Release) -> Resu
 /// Runs one check now (the route and the job). `Busy` while a check, download or install runs.
 /// The outcome is stored as `last_check_at` / `last_check_code` (`ok` or an error code).
 pub async fn check_now(ctx: &AppContext) -> Result<(), UpdateError> {
+    if !any_group_allowed() {
+        return Err(UpdateError::Network);
+    }
     let Some(_guard) = apply::try_begin(Activity::Checking) else { return Err(UpdateError::Busy) };
     let client = client();
     let result = check_with(ctx, &client).await;
@@ -132,12 +135,18 @@ pub async fn check_now(ctx: &AppContext) -> Result<(), UpdateError> {
     result
 }
 
+/// The release list is read for the update check and for the rules: either group may do it.
+fn any_group_allowed() -> bool {
+    use crate::egress::{allowed, Group};
+    allowed(Group::UpdateCheck) || allowed(Group::RulesAuto)
+}
+
 async fn check_with(ctx: &AppContext, client: &Client) -> Result<(), UpdateError> {
     let list = client.get_small(&releases::list_url(&releases::repo()), "application/vnd.github+json", MAX_SMALL_ANSWER_BYTES).await?;
     let list = releases::parse_list(&list.body).ok_or(UpdateError::BadAnswer)?;
     let settings = settings(&ctx.pool).await.map_err(|_| UpdateError::BadAnswer)?;
-    let app = check_app(ctx, client, &list, &settings.channel).await;
-    if settings.rules_auto {
+    let app = if crate::egress::allowed(crate::egress::Group::UpdateCheck) { check_app(ctx, client, &list, &settings.channel).await } else { Ok(()) };
+    if settings.rules_auto && crate::egress::allowed(crate::egress::Group::RulesAuto) {
         check_rules(ctx, client, &list).await;
     }
     app
@@ -219,10 +228,13 @@ async fn install_rules(ctx: &AppContext, client: &Client, release: &Release) -> 
 
 /// Whether the periodic job may run in this process.
 pub fn job_enabled() -> bool {
-    !crate::threats::is_test_env() && !std::env::var(ENV).is_ok_and(|v| v.trim().eq_ignore_ascii_case("off"))
+    !crate::threats::is_test_env() && crate::util_parse::switch_env(ENV, true)
 }
 
 async fn tick(ctx: &AppContext) {
+    if !any_group_allowed() {
+        return;
+    }
     match settings(&ctx.pool).await {
         Ok(s) if !s.check_enabled => return,
         Ok(_) => {}

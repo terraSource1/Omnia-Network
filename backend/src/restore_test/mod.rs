@@ -26,7 +26,7 @@ mod tests;
 
 use crate::context::AppContext;
 use crate::digest_schedule::{self, DigestJob, RunFuture};
-use crate::util_parse::switch_is_on;
+use crate::util_parse::switch_env;
 
 pub const ENABLE_ENV: &str = "OMNIA_RESTORE_TEST";
 pub const ACTIVITY: &str = "restore_test";
@@ -51,7 +51,7 @@ pub static JOB: DigestJob =
 
 /// Whether this process runs the weekly job (`OMNIA_RESTORE_TEST`, on by default).
 pub fn env_enabled() -> bool {
-    switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    switch_env(ENABLE_ENV, true)
 }
 
 /// The Admin switch (off until enabled).

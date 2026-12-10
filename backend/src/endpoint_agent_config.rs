@@ -51,6 +51,12 @@ const BODY_MAX_BYTES: usize = 8 * 1024;
 /// `revoked_by` of an agent that confirmed its uninstall.
 pub const UNINSTALLED_BY: &str = "uninstalled";
 
+/// `{"updates": {"require_release_signature": true}}` (threat T-014): the agents then install only
+/// release-signed binaries. One-way on the agent: once it has received `true` in a signed document
+/// it keeps requiring them (`agent/omnia-agent/src/release.rs`); `false` here never undoes that.
+/// Off by default in 0.3.0; 0.4.0 makes it the default.
+pub const UPDATE_FLAGS: [&str; 1] = ["require_release_signature"];
+
 /// The modules an Admin switches on or off (all on by default).
 pub const MODULES: [&str; 7] = ["inventory", "posture", "network", "fim", "logs", "server_checks", "yara_scan"];
 /// (name, min, max, default): the same bounds as the agent's (`agent/omnia-agent/src/config.rs`).
@@ -134,7 +140,11 @@ pub fn clean_settings(input: &Value) -> Result<Value, String> {
                     let n = v.as_u64().filter(|n| (*min..=*max).contains(n)).ok_or_else(|| format!("intervals.{key} must be a whole number from {min} to {max}"))?;
                     kept.insert(key.clone(), json!(n));
                 }
+                "updates" if UPDATE_FLAGS.contains(&key.as_str()) => {
+                    kept.insert(key.clone(), json!(v.as_bool().ok_or_else(|| format!("updates.{key} must be true or false"))?));
+                }
                 "modules" => return Err(format!("unknown module {key}")),
+                "updates" => return Err(format!("unknown update setting {key}")),
                 _ => return Err(format!("unknown section {section}")),
             }
         }
@@ -150,6 +160,12 @@ pub fn effective(global: &Value, agent: &Value) -> Value {
     let mut out = defaults();
     for layer in [global, agent] {
         let Ok(layer) = clean_settings(layer) else { continue };
+        if let (Some(Value::Object(source)), Some(map)) = (layer.get("updates"), out.as_object_mut()) {
+            // only present once an Admin set it: the defaults stay as they were
+            if let Value::Object(target) = map.entry("updates").or_insert_with(|| json!({})) {
+                target.extend(source.clone());
+            }
+        }
         for section in ["modules", "intervals"] {
             if let (Some(Value::Object(target)), Some(Value::Object(source))) = (out.get_mut(section), layer.get(section)) {
                 for (k, v) in source {
@@ -698,6 +714,20 @@ mod tests {
         // a damaged stored layer is ignored, never half applied
         assert_eq!(effective(&json!({ "intervals": { "heartbeat_seconds": 1 } }), &json!({})), defaults());
         assert_eq!(defaults()["modules"].as_object().unwrap().len(), MODULES.len());
+    }
+
+    #[test]
+    fn the_release_signature_requirement_is_a_checked_update_setting() {
+        let on = json!({ "updates": { "require_release_signature": true } });
+        assert_eq!(clean_settings(&on).unwrap(), on);
+        for bad in [json!({ "updates": { "require_release_signature": "yes" } }), json!({ "updates": { "allow_downgrade": true } }), json!({ "updates": true })] {
+            assert!(clean_settings(&bad).is_err(), "{bad}");
+        }
+        assert_eq!(effective(&json!({}), &json!({})), defaults(), "absent until an Admin sets it");
+        assert_eq!(effective(&on, &json!({}))["updates"]["require_release_signature"], json!(true));
+        let off = json!({ "updates": { "require_release_signature": false } });
+        assert_eq!(effective(&on, &off)["updates"]["require_release_signature"], json!(false), "the agent's override wins (the agent keeps its ratchet)");
+        assert_eq!(effective(&on, &off)["modules"], defaults()["modules"]);
     }
 
     #[test]

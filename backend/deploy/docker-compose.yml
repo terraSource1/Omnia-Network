@@ -6,7 +6,13 @@ services:
     image: omnia-network:latest
     container_name: omnia-network
     restart: unless-stopped
+    # host network: LAN discovery (ping, ARP) needs the host's interfaces. Omnia listens on
+    # OMNIA_GATEWAY_ADDR, which is loopback unless the .env file says otherwise.
     network_mode: "host"
+    # not root: the owner of ../../data, as `id -u` and `id -g` print it (default 10001, the image user)
+    user: "${OMNIA_UID:-10001}:${OMNIA_GID:-10001}"
+    cap_add:
+      - NET_RAW
     pids_limit: 4096
     ulimits:
       nofile:
@@ -15,12 +21,12 @@ services:
     environment:
       - DOCKER_CONTAINER=1
       - OMNIA_PROJECT_ROOT=/app
-      - OMNIA_GATEWAY_ADDR=0.0.0.0:8000
+      - OMNIA_GATEWAY_ADDR=${OMNIA_GATEWAY_ADDR:-127.0.0.1:8000}
     volumes:
       - ../../data:/app/data
       - ../../logs:/app/logs
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8000/api/status || exit 1"]
+      test: ["CMD-SHELL", "curl -fsk http://127.0.0.1:8000/api/status || curl -fsk https://127.0.0.1:8000/api/status || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3

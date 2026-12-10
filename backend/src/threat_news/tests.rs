@@ -37,7 +37,6 @@ async fn ctx(name: &str) -> AppContext {
         web_dir: root.join("frontend"),
         lite: false,
         wol_broadcast: "127.0.0.1:9".into(),
-        local_console_trusted: true,
     };
     crate::app::context(settings).await.unwrap()
 }
@@ -287,6 +286,10 @@ async fn the_job_uses_fixtures_keeps_items_offline_and_shares_the_kev_download()
         let body = kev_body.clone();
         async move { std::fs::write(dest, body).map_err(|e| e.to_string()) }
     };
+    // the KEV catalogue follows the vulnerability lists: their Admin switch is on in this test
+    crate::vuln::store::ensure_tables(pool).await.unwrap();
+    sqlx::query("CREATE TABLE IF NOT EXISTS system_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)").execute(pool).await.unwrap();
+    crate::vuln::store::set_setting(pool, crate::vuln::ENABLED_KEY, "1").await.unwrap();
     // this test follows the two CISA sources: the other sources on by default are switched off here
     for id in ["ncsc_uk", "bsi_certbund", "csirt_it", "cert_eu", "jpcert", "cccs", "euvd", "github_advisories", "sans_isc"] {
         import::set_enabled(pool, source(id), false).await.unwrap();

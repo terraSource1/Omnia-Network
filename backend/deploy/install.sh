@@ -64,7 +64,12 @@ ENV_FILE="$INSTALL_DIR/.env"
 if [ ! -f "$ENV_FILE" ]; then
     echo -e "${BLUE}==>${NC} Generazione configurazione iniziale (.env)..."
     cat <<EOF > "$ENV_FILE"
-OMNIA_GATEWAY_ADDR=0.0.0.0:8000
+# Where Omnia listens. Loopback is the safe default: only this computer reaches it.
+# To open it to the LAN write 0.0.0.0:8000 (Omnia then serves HTTPS itself).
+OMNIA_GATEWAY_ADDR=127.0.0.1:8000
+# The folder ./data must belong to this user (docker runs Omnia as it, not as root)
+OMNIA_UID=$(id -u)
+OMNIA_GID=$(id -g)
 OMNIA_ENV=production
 DOCKER_CONTAINER=1
 EOF
@@ -75,21 +80,29 @@ fi
 cd "$INSTALL_DIR"
 if [ -f "backend/deploy/docker-compose.yml" ]; then
     echo -e "${BLUE}==>${NC} Avvio container Omnia-Network via Docker Compose..."
-    $SUDO_CMD docker compose -f backend/deploy/docker-compose.yml up -d
+    $SUDO_CMD docker compose --env-file "$ENV_FILE" -f backend/deploy/docker-compose.yml up -d
 else
     echo -e "${BLUE}==>${NC} Avvio container Omnia-Network da Docker Hub / Registry..."
     $SUDO_CMD docker run -d \
         --name omnia-network \
         --restart unless-stopped \
         --network host \
+        --user "$(id -u):$(id -g)" \
+        --cap-add NET_RAW \
+        --env-file "$ENV_FILE" \
         -v "$INSTALL_DIR/data:/app/data" \
         -v "$INSTALL_DIR/logs:/app/logs" \
         omnia-network:latest || true
 fi
 
 # 7. Rilevamento IP Host
-SERVER_IP=$(hostname -I 2>/dev/null | awk '{print $1}' || echo "127.0.0.1")
-SERVER_PORT="${APP_PORT:-8000}"
+LISTEN_ADDR=$(grep -E '^OMNIA_GATEWAY_ADDR=' "$ENV_FILE" | tail -1 | cut -d= -f2)
+LISTEN_ADDR="${LISTEN_ADDR:-127.0.0.1:8000}"
+SERVER_IP="${LISTEN_ADDR%:*}"
+if [ "$SERVER_IP" = "0.0.0.0" ]; then
+    SERVER_IP=$(hostname -I 2>/dev/null | awk '{print $1}' || echo "127.0.0.1")
+fi
+SERVER_PORT="${LISTEN_ADDR##*:}"
 
 echo ""
 echo -e "${GREEN}==============================================================================${NC}"

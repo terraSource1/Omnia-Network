@@ -34,6 +34,8 @@
     // "verified" never hides that a rule was only recorded or only copied
     function stateOf(p) {
         const s = String((p && p.state) || '');
+        // applied, but its rules left with Omnia's chains (host firewall mode changed): not blocking
+        if (s === 'applied' && p.enforcement !== 'firewall') return 'recorded_only';
         if (s !== 'verified') return s;
         if (p.enforcement === 'firewall') return 'applied';
         return p.enforcement === 'recorded_only' ? 'recorded_only' : 'copied';

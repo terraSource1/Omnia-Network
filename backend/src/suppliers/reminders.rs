@@ -80,7 +80,7 @@ pub async fn check_once(ctx: &AppContext, today: NaiveDate) -> Result<usize, sql
 }
 
 pub fn enabled() -> bool {
-    crate::util_parse::switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    crate::util_parse::switch_env(ENABLE_ENV, true)
 }
 
 /// Starts the job unless `OMNIA_SUPPLIER_REMINDERS=off`.

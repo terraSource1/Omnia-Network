@@ -212,11 +212,10 @@ async fn out_of_scope(ctx: &AppContext, scope: &Scope, table: &str, id: i64, mis
     }
 }
 
-/// Whether the caller of `path` holds the Admin level (the local console does when trusted).
+/// Whether the caller of `path` holds the Admin level.
 async fn caller_is_admin(ctx: &AppContext, peer: SocketAddr, headers: &HeaderMap, path: &str) -> bool {
     match access_control::check(&ctx.pool, &ctx.settings, &axum::http::Method::POST, path, peer.ip(), headers).await {
         Access::Allowed(Some(session)) => access_control::role_level(&session.role) >= Level::Admin,
-        Access::Allowed(None) => ctx.settings.local_console_trusted && access_control::is_local_console(peer.ip(), headers),
         _ => false,
     }
 }

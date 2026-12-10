@@ -283,10 +283,25 @@
         // the view's refresh button may pass its click event
         const target = content && content.nodeType === 1 ? content : getAppContentArea();
         if (!target) return;
-        const data = await load(true);
-        if (data && data.install_kind === 'private') return renderHomeNetwork(target, data);
-        if (typeof baseRender === 'function') await baseRender(target);
-        mountFirstSteps(target, data);
+        try {
+            const data = await load(true);
+            // the first-run questions (existing security tools, outbound consent), once after the setup
+            if (Omnia.neighbourWizard) Omnia.neighbourWizard.maybeOpen();
+            if (data && data.install_kind === 'private') return renderHomeNetwork(target, data);
+            if (typeof baseRender === 'function') await baseRender(target);
+            mountFirstSteps(target, data);
+        } catch (e) {
+            // never a blank page (seen right after the switch to company): say so and offer a retry
+            console.error('Home view failed', e);
+            if (!target.firstElementChild) showRenderFailure(target);
+        }
+    }
+
+    function showRenderFailure(target) {
+        target.innerHTML = `<div class="setup-home"><p role="alert">${esc(t('setup_home.render_failed'))}</p>
+                <button type="button" class="btn btn-sm" id="setup-home-retry">${esc(t('retry'))}</button></div>`;
+        const retry = target.querySelector('#setup-home-retry');
+        if (retry) retry.addEventListener('click', () => renderHome(target));
     }
 
     if (typeof baseRender === 'function') {

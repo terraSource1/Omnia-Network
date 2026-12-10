@@ -112,6 +112,7 @@
     function html() {
         const lists = Omnia.selfDefense.lists ? Omnia.selfDefense.lists.html() : '';
         const audit = Omnia.selfDefense.audit ? Omnia.selfDefense.audit.html() : '';
+        const firewall = Omnia.selfDefense.firewall ? Omnia.selfDefense.firewall.html() : '';
         return `
             <div class="sd-page">
                 <div class="settings-card sd-intro">
@@ -123,6 +124,7 @@
                     </div>
                 </div>
                 ${L().SECTION_ORDER.map(cardHtml).join('')}
+                ${firewall}
                 ${lists}
                 ${audit}
             </div>`;
@@ -259,7 +261,8 @@
         render();
         const lists = Omnia.selfDefense.lists ? Omnia.selfDefense.lists.load() : Promise.resolve();
         const audit = Omnia.selfDefense.audit ? Omnia.selfDefense.audit.load() : Promise.resolve();
-        await Promise.all([reload(), lists, audit]);
+        const firewall = Omnia.selfDefense.firewall ? Omnia.selfDefense.firewall.load() : Promise.resolve();
+        await Promise.all([reload(), lists, audit, firewall]);
         render();
     }
 

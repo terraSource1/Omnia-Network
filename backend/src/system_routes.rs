@@ -529,7 +529,6 @@ mod tests {
             web_dir: root.join("frontend"),
             lite: false,
             wol_broadcast: "127.0.0.1:9".into(),
-            local_console_trusted: true,
         };
         let ctx = crate::app::context(settings).await.unwrap();
         let dir = backup_dir(&ctx);

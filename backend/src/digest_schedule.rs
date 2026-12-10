@@ -9,7 +9,7 @@
 //! after the hour does not send the same digest twice.
 
 use crate::context::AppContext;
-use crate::util_parse::switch_is_on;
+use crate::util_parse::switch_env;
 use chrono::{Datelike, Local, NaiveDate, NaiveDateTime, Timelike};
 use std::future::Future;
 use std::pin::Pin;
@@ -43,7 +43,7 @@ pub struct DigestJob {
 
 /// Whether this process runs the digest loops (`OMNIA_DIGESTS`, on by default).
 pub fn enabled() -> bool {
-    switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    switch_env(ENABLE_ENV, true)
 }
 
 /// Whether a job with `schedule` should run at local time `now`, given the local day it last ran.
@@ -182,10 +182,10 @@ mod tests {
 
     #[test]
     fn the_switch_turns_the_loops_off() {
-        assert!(switch_is_on(None));
-        assert!(switch_is_on(Some("on")));
+        assert!(crate::util_parse::switch_is_on(None));
+        assert!(crate::util_parse::switch_is_on(Some("on")));
         for off in ["off", " OFF ", "false", "0", "no"] {
-            assert!(!switch_is_on(Some(off)), "{off}");
+            assert!(!crate::util_parse::switch_is_on(Some(off)), "{off}");
         }
     }
 }

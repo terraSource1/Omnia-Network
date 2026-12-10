@@ -98,7 +98,7 @@ pub async fn ensure_tables(pool: &SqlitePool) -> Result<(), sqlx::Error> {
 }
 
 pub fn env_enabled() -> bool {
-    crate::util_parse::switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    crate::util_parse::switch_env(ENABLE_ENV, true)
 }
 
 pub async fn setting(pool: &SqlitePool, key: &str) -> Option<String> {

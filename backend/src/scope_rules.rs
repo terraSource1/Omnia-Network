@@ -153,6 +153,7 @@ pub const FREE: &[(&str, &str)] = &[
     ("GET", "/api/system/scan-terms"),
     // the first steps after the setup (session 4j): which steps are done, no rows of any site
     ("GET", "/api/system/first-steps"),
+    ("GET", "/api/security/stack-ack"),
     // built-in HTTPS (session 4n B): the certificate of this server, no site data (Admin by access_control)
     ("GET", "/api/system/https"),
     ("GET", "/api/system/https/ca.crt"),

@@ -4,7 +4,6 @@ use omnia_backend_rust::config::Settings;
 use omnia_backend_rust::{anomaly_detector, app, calendar_runner, digest_schedule, http_limits, morning_summary, network_config_check, nightly_scan, proactive_sentinel, weekly_report};
 use std::net::SocketAddr;
 use std::time::Duration;
-use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 /// systemd stops the unit after 4 seconds (TimeoutStopSec).
 const SCHEDULER_STOP_TIMEOUT: Duration = Duration::from_secs(2);
@@ -12,12 +11,30 @@ const SCHEDULER_STOP_TIMEOUT: Duration = Duration::from_secs(2);
 #[cfg(windows)]
 mod windows_service_mode;
 
+/// What `config_file` found at start, logged once the logger exists.
+static CONFIG_LOADED: std::sync::OnceLock<omnia_backend_rust::config_file::Loaded> = std::sync::OnceLock::new();
+
+/// One line for the configuration file and one for the effective switches.
+fn log_configuration() {
+    if let Some(loaded) = CONFIG_LOADED.get().filter(|l| l.path.is_some()) {
+        let path = loaded.path.as_deref().map(|p| p.display().to_string()).unwrap_or_default();
+        tracing::info!("Configuration file {path}: {} setting(s) used, {} overridden by the environment", loaded.applied.len(), loaded.overridden.len());
+    }
+    tracing::info!("Effective switches: {}", omnia_backend_rust::util_parse::effective_switches());
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // `shield-exec <spec>`: the Agent Shield sandbox helper. It must run before any runtime or
     // thread exists (Landlock and seccomp are applied to this fresh process, then it execs the agent)
     if let Some(code) = omnia_backend_rust::agent_shield::sandbox::exec::run_if_requested() {
         std::process::exit(code);
     }
+    // the configuration file joins the environment before any thread exists (a bad file stops the start)
+    let loaded = omnia_backend_rust::config_file::load_and_apply().unwrap_or_else(|message| {
+        eprintln!("omnia: {message}");
+        std::process::exit(2);
+    });
+    let _ = CONFIG_LOADED.set(loaded);
     // `service`: started by the Windows Service Control Manager (scripts in backend/deploy/windows/)
     #[cfg(windows)]
     if std::env::args().nth(1).as_deref() == Some(windows_service_mode::ARG) {
@@ -44,6 +61,10 @@ where
     if let Some(code) = omnia_backend_rust::reset_admin::run_if_requested().await {
         std::process::exit(code);
     }
+    // `firewall clear`: removes Omnia's chain OMNIA-INPUT and its jump, deletes the stored rules
+    if let Some(code) = omnia_backend_rust::host_firewall::routes::run_if_requested().await {
+        std::process::exit(code);
+    }
     // `sign <file>`: Ed25519 signature of a built agent .exe (key in data/keys/); `sign --pack` (packs)
     if let Some(code) = omnia_backend_rust::endpoint_signing::run_if_requested() {
         std::process::exit(code);
@@ -52,9 +73,15 @@ where
     if let Some(code) = omnia_backend_rust::packs::cli::run_if_requested() {
         std::process::exit(code);
     }
-    init_logging(log_file);
+    omnia_backend_rust::log_format::init(log_file);
+    log_configuration();
 
-    let listen: SocketAddr = omnia_backend_rust::config::listen_addr()?;
+    // an explicit OMNIA_GATEWAY_ADDR (environment, config file, project .env) is checked now: a bad
+    // one stops the start before the database is opened; the address is chosen after the migration
+    let explicit_listen = omnia_backend_rust::config::explicit_listen_addr();
+    if let Some(addr) = &explicit_listen {
+        addr.parse::<SocketAddr>()?;
+    }
     omnia_backend_rust::legacy_switches::warn_at_startup();
     let settings = Settings::load();
     tracing::info!("Database: {}", settings.db_path.display());
@@ -77,10 +104,26 @@ where
     }
     // secrets written in clear by older versions are sealed once (reads accept both meanwhile)
     seal_plaintext_secrets(&ctx.pool).await;
+    // account passwords stored in clear by very old versions no longer verify: hashed once (T-015)
+    omnia_backend_rust::passwords::hash_plaintext_at_startup(&ctx.pool).await;
     // URL payloads are analysed in memory only: samples older versions stored are deleted
     omnia_backend_rust::network_audit::remove_leftover_samples(std::path::Path::new(omnia_backend_rust::directory_scanner_routes::SANDBOX_DIR));
     // files sent to the upload scan never outlive the process that scanned them
     omnia_backend_rust::directory_scanner_routes::remove_upload_sandboxes(std::path::Path::new(omnia_backend_rust::directory_scanner_routes::SANDBOX_DIR), std::time::Duration::ZERO);
+    // release 0.3.0: new settings get the values in force before the upgrade (passive ones on a fresh database), once
+    let legacy_run = omnia_backend_rust::good_neighbour::run_at_startup(&ctx.pool).await;
+    let listen = choose_listen(&ctx.pool, explicit_listen.as_deref(), legacy_run).await?;
+    // outbound consent in force before any downloader starts: nothing leaves this host until it is
+    // granted (a run whose migration failed on an existing install keeps the old, open policy)
+    if legacy_run {
+        let policy = omnia_backend_rust::egress::load_policy_over(&ctx.pool, omnia_backend_rust::egress::Policy::LEGACY).await;
+        omnia_backend_rust::egress::set_policy(policy);
+    } else {
+        omnia_backend_rust::egress::load_into_memory(&ctx.pool).await;
+    }
+    // host firewall mode read before any loop asks for it; rules older versions wrote into
+    // INPUT/FORWARD taken out once; Omnia Shield's protections follow the mode
+    omnia_backend_rust::host_firewall::prepare_at_startup(&ctx.pool).await;
     // log rotation, canary decoy ports, UFW log monitor (OMNIA_STARTUP_TASKS)
     omnia_backend_rust::startup_tasks::start(&ctx).await;
     // Exactly one calendar scheduler: the gateway's deployment sets OMNIA_CALENDAR_SCHEDULER=rust
@@ -200,15 +243,29 @@ where
     Ok(())
 }
 
-fn init_logging(log_file: Option<std::fs::File>) {
-    let filter = || tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info,omnia_backend_rust=debug".into());
-    match log_file {
-        Some(file) => tracing_subscriber::registry()
-            .with(filter())
-            .with(tracing_subscriber::fmt::layer().with_ansi(false).with_writer(std::sync::Mutex::new(file)))
-            .init(),
-        None => tracing_subscriber::registry().with(filter()).with(tracing_subscriber::fmt::layer()).init(),
+/// The address to listen on (`config::choose_listen_addr`), fixed for the whole process. Without an
+/// explicit address an install upgraded from before 0.3.0 keeps 0.0.0.0:8000, with a warning.
+async fn choose_listen(pool: &sqlx::SqlitePool, explicit: Option<&str>, legacy_run: bool) -> Result<SocketAddr, std::net::AddrParseError> {
+    use omnia_backend_rust::config;
+    let recorded = if legacy_run {
+        Some(config::LEGACY_LISTEN_ADDR.to_string())
+    } else {
+        omnia_backend_rust::good_neighbour::recorded_listen_default(pool).await.unwrap_or_else(|e| {
+            tracing::error!("listen default not readable ({e}): listening on {}", config::DEFAULT_LISTEN_ADDR);
+            None
+        })
+    };
+    let (addr, legacy) = config::choose_listen_addr(explicit, recorded.as_deref())?;
+    if legacy {
+        tracing::warn!(
+            "Listening on {addr} (all interfaces) as before 0.3.0, because this install was upgraded and gateway_addr is not set. \
+             New installs listen on {} only: set gateway_addr in the config file (or OMNIA_GATEWAY_ADDR) to the address you want, \
+             for example 0.0.0.0:8000 to keep this one, and this warning goes away.",
+            config::DEFAULT_LISTEN_ADDR
+        );
     }
+    config::set_listen_addr(addr);
+    Ok(addr)
 }
 
 /// Ctrl-C everywhere; SIGTERM (systemd, launchd, docker stop) on Unix.

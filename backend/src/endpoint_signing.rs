@@ -190,7 +190,7 @@ pub fn verify_sig_file(trusted_public_hex: &str, file_bytes: &[u8], sig_text: &s
     verify(trusted_public_hex, file_bytes, &signature)
 }
 
-const USAGE: &str = "usage: omnia_backend_rust sign <file>            writes <file>.sig with Omnia's Ed25519 key\n       omnia_backend_rust sign --verify <file>   checks <file>.sig against this server's key\n       omnia_backend_rust sign --public-key      prints the public key (hex)";
+const USAGE: &str = "usage: omnia_backend_rust sign <file>            writes <file>.sig with Omnia's Ed25519 key\n       omnia_backend_rust sign --verify <file>   checks <file>.sig against this server's key\n       omnia_backend_rust sign --public-key      prints the public key (hex)\n       omnia_backend_rust sign --agent <file> --version <x.y.z> --platform <id> [--key <pem>]   release signature of an agent binary (<file>.release-sig, offline release key)\n       omnia_backend_rust sign --pack <file> [--key <pem>]    signs a customisation pack with the release key";
 
 /// `omnia_backend_rust sign ...`: Some(exit code) when the subcommand was asked for.
 pub fn run_if_requested() -> Option<i32> {
@@ -201,6 +201,10 @@ pub fn run_if_requested() -> Option<i32> {
     // a customisation pack: the release key in the pack domain, never the agent key of data/keys/
     if args.get(1).map(String::as_str) == Some("--pack") {
         return Some(crate::packs::cli::sign_command(&args[2..]));
+    }
+    // an agent binary: the release key in the agent domain (threat T-014), never the key of data/keys/
+    if args.get(1).map(String::as_str) == Some("--agent") {
+        return Some(crate::packs::cli::sign_agent_command(&args[2..]));
     }
     let root = crate::config::Settings::load().project_root;
     Some(match run(&root, &args[1..]) {

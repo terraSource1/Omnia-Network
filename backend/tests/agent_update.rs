@@ -4,7 +4,8 @@
 //! server accepts; the agent's check gets an offer only for a newer signed release of its own
 //! platform and only with automatic updates on or "update now"; reports land in the history and
 //! end a request; a failed version is not offered again automatically; the Admin routes are Admin
-//! only and audited; a deleted agent takes its history with it.
+//! only and audited; a deleted agent takes its history with it; a release signature placed with
+//! `--release-sig` (threat T-014) is checked with the release key and rides with the offer.
 
 mod common;
 
@@ -70,16 +71,24 @@ async fn app(name: &str, first_id: i64) -> TestApp {
 
 /// Publishes `bytes` as release `version` of `platform` with the real script and the real `sign` subcommand.
 fn publish(app: &TestApp, platform: &str, bytes: &[u8], version: &str) {
+    publish_with(app, platform, bytes, version, None);
+}
+
+/// [`publish`], with `release_sig` placed through `--release-sig` when given.
+fn publish_with(app: &TestApp, platform: &str, bytes: &[u8], version: &str, release_sig: Option<&str>) {
     let source = app.root.join(format!("built-{platform}"));
     std::fs::write(&source, bytes).unwrap();
     let flag = if platform.starts_with("linux") { "--linux" } else { "--windows" };
     let other = if platform.starts_with("linux") { "--windows" } else { "--linux" };
     let script = concat!(env!("CARGO_MANIFEST_DIR"), "/deploy/agent_dist.sh");
-    let out = std::process::Command::new("sh")
-        .args([script, "--root"])
-        .arg(&app.root)
-        .arg(flag)
-        .arg(&source)
+    let mut command = std::process::Command::new("sh");
+    command.args([script, "--root"]).arg(&app.root).arg(flag).arg(&source);
+    if let Some(sig) = release_sig {
+        let sig_file = app.root.join(format!("built-{platform}.release-sig"));
+        std::fs::write(&sig_file, format!("{sig}\n")).unwrap();
+        command.arg("--release-sig").arg(&sig_file);
+    }
+    let out = command
         .args([other, "/nonexistent", "--sign", "--version", version, "--signer", env!("CARGO_BIN_EXE_omnia_backend_rust")])
         .env("OMNIA_TESTING", "1")
         .output()
@@ -139,6 +148,52 @@ async fn a_signed_release_is_offered_only_when_the_admin_allows_it() {
     // the check keeps the agent's version current: it is up to date now
     let (status, body) = call(&app, "Administrator", "POST", &format!("/api/endpoint/agents/{id}/update"), None).await;
     assert_eq!((status, body["detail"].as_str()), (StatusCode::CONFLICT, Some("agent_up_to_date")));
+}
+
+#[tokio::test]
+async fn a_release_signature_is_checked_shown_and_passed_on_with_the_offer() {
+    use base64::engine::general_purpose::STANDARD;
+    use base64::Engine;
+    use ed25519_dalek::Signer;
+    use omnia_backend_rust::updates::signing;
+    let release_key = ed25519_dalek::SigningKey::from_bytes(&[42u8; 32]);
+    // the test release key is honoured only in the test environment (as in tests/rules_bundle.rs)
+    std::env::set_var("OMNIA_TESTING", "1");
+    signing::use_test_public_key(&STANDARD.encode(release_key.verifying_key().to_bytes()));
+    let app = app("update-release-sig", 9400).await;
+    let (id, token) = enrolled(&app, "linux", "srv-rs", "0.2.0").await;
+    let bytes = b"\x7fELF agent 0.3.0 release";
+    let sig = STANDARD.encode(release_key.sign(&signing::agent_binary_signed_message("0.3.0", "linux-x86_64", bytes)).to_bytes());
+    publish_with(&app, "linux-x86_64", bytes, "0.3.0", Some(&sig));
+    let release_of = |overview: &Value| overview["releases"].as_array().unwrap().iter().find(|r| r["platform"] == json!("linux-x86_64")).unwrap()["release_signature"].clone();
+    let (_, overview) = call(&app, "Administrator", "GET", "/api/endpoint/agents/updates", None).await;
+    assert_eq!(release_of(&overview), json!("valid"));
+    let (status, _) = call(&app, "Administrator", "POST", &format!("/api/endpoint/agents/{id}/update"), None).await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, body) = agent(&app, &token, linux_body("0.2.0")).await;
+    assert_eq!(body["update"]["release_sig"], json!(sig), "the agent gets the release signature with the offer");
+
+    // signed by another key (say this server's): shown as not valid and never passed on
+    let foreign = STANDARD.encode(ed25519_dalek::SigningKey::from_bytes(&[6u8; 32]).sign(&signing::agent_binary_signed_message("0.3.0", "linux-x86_64", bytes)).to_bytes());
+    publish_with(&app, "linux-x86_64", bytes, "0.3.0", Some(&foreign));
+    let (_, overview) = call(&app, "Administrator", "GET", "/api/endpoint/agents/updates", None).await;
+    assert_eq!(release_of(&overview), json!("invalid"));
+    let (_, body) = agent(&app, &token, linux_body("0.2.0")).await;
+    assert_eq!(body["update"]["release_sig"], json!(""));
+
+    // published again without --release-sig: the old one is removed, the agent decides (warning or refusal)
+    publish(&app, "linux-x86_64", bytes, "0.3.0");
+    assert!(!app.root.join("agent_dist/linux-x86_64/omnia-agent.release-sig").exists());
+    let (_, overview) = call(&app, "Administrator", "GET", "/api/endpoint/agents/updates", None).await;
+    assert_eq!(release_of(&overview), json!("missing"));
+    let (_, body) = agent(&app, &token, linux_body("0.2.0")).await;
+    assert_eq!((body["update"]["version"].as_str(), body["update"]["release_sig"].as_str()), (Some("0.3.0"), Some("")));
+
+    // the agent's warning lands in the history as sent
+    let report = json!({ "version": "0.3.0", "platform": "linux-x86_64", "report": { "result": "done", "from": "0.2.0", "to": "0.3.0", "detail": "not_release_signed" } });
+    agent(&app, &token, report).await;
+    let (_, history) = call(&app, "Administrator", "GET", &format!("/api/endpoint/agents/{id}/update-history"), None).await;
+    assert_eq!(history["events"][0]["detail"], json!("not_release_signed"));
 }
 
 #[tokio::test]

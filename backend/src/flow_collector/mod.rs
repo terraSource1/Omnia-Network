@@ -57,7 +57,7 @@ const MAX_PENDING_SAMPLES: usize = 2048;
 
 /// Whether the environment allows listeners at all (`OMNIA_FLOWS`, on unless "off").
 pub fn env_allows() -> bool {
-    crate::util_parse::switch_is_on(std::env::var(ENV).ok().as_deref())
+    crate::util_parse::switch_env(ENV, true)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

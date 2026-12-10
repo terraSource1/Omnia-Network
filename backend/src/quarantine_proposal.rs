@@ -194,6 +194,8 @@ pub(crate) async fn withdraw(ctx: &AppContext, ip: &str, key: &str, isolated_by:
         sqlx::query(&restore.replace("{col}", "source_mac")).bind(key).execute(&mut *tx).await?;
     }
     tx.commit().await?;
+    // the app-level block and the proposal `isolate` recorded go too
+    crate::host_firewall::unblock(&ctx.pool, ip).await;
     let mac = if key.starts_with("IP-") { "" } else { key };
     ctx.threats.publish(&json!({ "event": "device_unblocked", "type": "device_unblocked", "data": { "ip": ip, "mac": mac }, "ip": ip, "mac": mac }));
     Ok(())
@@ -245,7 +247,7 @@ async fn undo_in(ctx: &AppContext, payload: &Value, isolated_by: &str) -> Result
     let still_held: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM Quarantined_Devices WHERE ip_address = ?").bind(&ip).fetch_one(&mut *tx).await?;
     tx.commit().await?;
     if still_held == 0 {
-        remove_drop_rule(&ip).await;
+        remove_drop_rule(ctx, &ip).await;
     }
     let mac = if key == ip_key { String::new() } else { key };
     ctx.threats.publish(&json!({ "event": "device_unblocked", "type": "device_unblocked", "data": { "ip": ip, "mac": mac }, "ip": ip, "mac": mac }));

@@ -155,7 +155,7 @@ pub fn next_run<Tz: TimeZone>(last_run: Option<DateTime<Utc>>, since: DateTime<U
 }
 
 fn env_on() -> bool {
-    crate::util_parse::switch_is_on(std::env::var(ENV).ok().as_deref())
+    crate::util_parse::switch_env(ENV, true)
 }
 
 fn started() -> DateTime<Utc> {

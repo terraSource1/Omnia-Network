@@ -8,7 +8,7 @@
 
 use super::{alerts, silent, store};
 use crate::context::AppContext;
-use crate::util_parse::switch_is_on;
+use crate::util_parse::switch_env;
 use std::sync::OnceLock;
 use std::time::Duration;
 
@@ -24,7 +24,7 @@ pub fn watch_start() -> f64 {
 }
 
 pub fn enabled() -> bool {
-    !crate::threats::is_test_env() && switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    !crate::threats::is_test_env() && switch_env(ENABLE_ENV, true)
 }
 
 /// One pass: alerts on the silent server agents, marks the silent servers offline and alerts;

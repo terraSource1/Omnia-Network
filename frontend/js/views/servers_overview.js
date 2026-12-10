@@ -101,6 +101,8 @@
         const pc = s.kind === 'pc' ? `<span class="srv-ov-badge">${esc(t('servers_overview.pc'))}</span>` : '';
         // missing updates of an Omnia agent (views/server_updates_badge.js)
         const updates = Omnia.serverUpdates ? Omnia.serverUpdates.badge(s) : '';
+        // a server still on the shared agent token (views/server_agent_tokens.js, T-013)
+        const legacy = Omnia.serverAgentTokens ? Omnia.serverAgentTokens.badge(s) : '';
         const name = s.source === 'node' && s.id === 'local' ? t('servers_overview.this_server', { name: s.name }) : s.name;
         return `<article class="srv-ov-card srv-ov-${esc(s.status)}">
                 <header class="srv-ov-card-head">
@@ -109,7 +111,7 @@
                         <span class="srv-ov-sub">${esc([s.ip, s.site].filter(Boolean).join(' · '))}</span></div>
                     <span class="srv-ov-status">${esc(t(STATUS_KEYS[s.status] || STATUS_KEYS.unknown))}</span>
                 </header>
-                <div class="srv-ov-tags"><span class="srv-ov-badge">${esc(t(SOURCE_KEYS[s.source] || SOURCE_KEYS.node))}</span>${pc}${alerts}${updates}</div>
+                <div class="srv-ov-tags"><span class="srv-ov-badge">${esc(t(SOURCE_KEYS[s.source] || SOURCE_KEYS.node))}</span>${pc}${alerts}${updates}${legacy}</div>
                 <p class="srv-ov-os">${esc(s.os || '—')}</p>
                 ${bar('cpu', m.cpu)}${bar('mem', m.mem)}${bar('disk', m.disk)}
                 <div class="srv-ov-foot">
@@ -225,6 +227,7 @@
                 ${renderToolbar()}
                 <div id="srv-ov-cards" aria-live="polite"></div>
                 <div id="srv-ov-detail-slot"></div>
+                <div id="srv-ov-tokens" data-requires="admin"></div>
             </div>`;
         renderData();
     }
@@ -265,6 +268,8 @@
         renderShell();
         state.timer = setInterval(tick, REFRESH_MS);
         await load();
+        // the server agent tokens (Admin): once per page, so a label being typed is not redrawn
+        if (Omnia.serverAgentTokens) await Omnia.serverAgentTokens.refresh(part('srv-ov-tokens'), renderCards);
     }
 
     function setFilter(key, value) {

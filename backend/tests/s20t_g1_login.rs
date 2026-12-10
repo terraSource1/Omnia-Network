@@ -30,7 +30,7 @@ fn fake_iptables() -> PathBuf {
         std::fs::create_dir_all(&dir).unwrap();
         let log = dir.join("calls.log");
         let script = dir.join("iptables");
-        std::fs::write(&script, format!("#!/bin/sh\necho \"$*\" >> '{}'\ncase \"$1\" in -C) exit 1;; esac\nexit 0\n", log.display())).unwrap();
+        std::fs::write(&script, format!("#!/bin/sh\n[ \"$1\" = -w ] && shift\necho \"$*\" >> '{}'\ncase \"$1\" in -C) exit 1;; esac\nexit 0\n", log.display())).unwrap();
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
@@ -51,6 +51,8 @@ async fn app(name: &str) -> TestApp {
     fake_iptables();
     let app = TestApp::new(name).await;
     sqlx::query("CREATE TABLE Quarantined_Devices (mac_address TEXT, ip_address TEXT)").execute(&app.pool).await.unwrap();
+    // Omnia may write its own chain (0.3.0 `own_chain`)
+    sqlx::query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('host_firewall_mode', 'own_chain')").execute(&app.pool).await.unwrap();
     app
 }
 
@@ -246,11 +248,14 @@ async fn a_burst_of_rescue_keys_checks_at_most_five() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn parallel_setups_create_one_administrator() {
     let app = app("s20t-b14").await;
+    // the console needs the installation code like any computer (ADR 0001, section 8)
+    const SETUP_CODE: &str = "0123456789ABCDEF";
+    std::fs::write(app.root.join("data/setup_code.txt"), SETUP_CODE).unwrap();
     // each setup with its own two-step verification (session 4j), asked before the race
     let mut codes = Vec::new();
     for n in 0..6 {
         let ask = Request::post("/api/setup/two-factor").header("content-type", "application/json").header("host", "127.0.0.1:8000");
-        let ask = ask.body(Body::from(json!({ "username": format!("admin{n}") }).to_string())).unwrap();
+        let ask = ask.body(Body::from(json!({ "username": format!("admin{n}"), "setup_code": SETUP_CODE }).to_string())).unwrap();
         let data = json_body(app.from("127.0.0.1:4000").oneshot(ask).await.unwrap()).await;
         let secret = omnia_backend_rust::totp::from_base32(data["secret"].as_str().unwrap()).unwrap();
         let code = omnia_backend_rust::totp::hotp(&secret, omnia_backend_rust::totp::step_at(omnia_backend_rust::totp::now_secs()), 6);
@@ -261,7 +266,7 @@ async fn parallel_setups_create_one_administrator() {
             let router = app.from("127.0.0.1:4000");
             let body = json!({ "language": "en", "install_kind": "private", "first_name": "Anna", "last_name": "Rossi",
                                "username": format!("admin{n}"), "password": "First-Pass-Long-1",
-                               "totp_enrolment": codes[n].0, "totp_code": codes[n].1 });
+                               "totp_enrolment": codes[n].0, "totp_code": codes[n].1, "setup_code": SETUP_CODE });
             tokio::spawn(async move {
                 let request = Request::post("/api/setup/initialize").header("content-type", "application/json").header("host", "127.0.0.1:8000");
                 router.oneshot(request.body(Body::from(body.to_string())).unwrap()).await.unwrap().status()
@@ -319,9 +324,9 @@ async fn locking_an_administrator_needs_the_actors_own_password() {
     let done = call(&app, LAN_CLIENT, Some(&itm), "DELETE", uri, json!({ "current_password": PASSWORD })).await;
     assert_eq!(json_body(done).await, json!({ "status": "removed" }));
 
-    // the local console has no password of its own: it must log in
+    // the local console is not trusted on its own: it must log in
     let console = call(&app, "127.0.0.1:4000", None, "POST", uri, json!({ "current_password": PASSWORD })).await;
-    assert_eq!(console.status(), StatusCode::FORBIDDEN);
+    assert_eq!(console.status(), StatusCode::UNAUTHORIZED);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -428,6 +433,8 @@ async fn reset_admin_unlocks_and_a_running_server_forgets_the_lock() {
 
 // ------------------------------------------------------------------------------------- B10
 
+// drives the Linux iptables backend through a fake script (macOS uses pf, Windows netsh)
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn a_ban_born_behind_a_proxy_stays_out_of_the_firewall_after_a_restart() {
     let app = app("s20t-b10").await;
@@ -444,9 +451,11 @@ async fn a_ban_born_behind_a_proxy_stays_out_of_the_firewall_after_a_restart() {
     }
     login_defense::restore_firewall(&app.ctx, omnia_backend_rust::util_time::now_secs()).await;
     assert!(firewall_calls("198.51.100.91").is_empty(), "{:?}", firewall_calls("198.51.100.91"));
-    assert!(firewall_calls("198.51.100.92").iter().any(|c| c == "-I INPUT -s 198.51.100.92 -j DROP"));
+    assert!(firewall_calls("198.51.100.92").iter().any(|c| c == "-I OMNIA-INPUT -s 198.51.100.92 -j DROP"));
 }
 
+// drives the Linux iptables backend through a fake script (macOS uses pf, Windows netsh)
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn bans_stored_before_the_flag_are_kept_out_of_the_firewall() {
     let app = app("s20t-b10-old").await;

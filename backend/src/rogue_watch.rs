@@ -100,7 +100,7 @@ pub fn caps(lite: bool) -> Caps {
 }
 
 pub fn env_enabled() -> bool {
-    crate::util_parse::switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    crate::util_parse::switch_env(ENABLE_ENV, true)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

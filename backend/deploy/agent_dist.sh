@@ -44,6 +44,17 @@
 # of this repository, else omnia_backend_rust on PATH). Run it as the user the Omnia service runs as
 # (e.g. sudo -u omnia ...), with OMNIA_PROJECT_ROOT or --root pointing at the install.
 # Without --sign the old manifest and signatures are removed: agents are not offered that package.
+#
+# Release signature of the binary (threat T-014): the maintainer signs each agent binary offline
+# with the Omnia release key (`omnia_backend_rust sign --agent FILE --version V --platform P`,
+# docs/RELEASING.md), which writes FILE.release-sig. The signature covers the version and the
+# platform, so it needs --sign with the same --version. Give it right after the binary it belongs to:
+#   backend/deploy/agent_dist.sh --linux FILE --release-sig FILE.release-sig \
+#                                --windows FILE.exe --release-sig FILE.exe.release-sig --sign --version V
+# It is placed as agent_dist/<platform>/<file>.release-sig; Omnia checks it with the release keys
+# built into the program, shows it on Endpoint > Agent updates and passes it to the agents, which
+# check it again. A package placed without one loses its old one: agents install it only with a
+# "not release-signed" warning, and not at all once they require release signatures.
 set -eu
 
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
@@ -59,13 +70,25 @@ WINDOWS_BIN="$AGENT/target/x86_64-pc-windows-gnu/release/omnia-agent.exe"
 SIGN=0
 SIGNER=''
 VERSION=''
+LAST_PLATFORM=''
+LINUX_RELEASE_SIG=''
+WINDOWS_RELEASE_SIG=''
 
 while [ $# -gt 0 ]; do
     case "$1" in
         --build) BUILD=1; PACKAGES=1; shift ;;
         --root) ROOT="$2"; shift 2 ;;
-        --linux) LINUX_BIN="$2"; PACKAGES=1; shift 2 ;;
-        --windows) WINDOWS_BIN="$2"; PACKAGES=1; shift 2 ;;
+        --linux) LINUX_BIN="$2"; PACKAGES=1; LAST_PLATFORM=linux; shift 2 ;;
+        --windows) WINDOWS_BIN="$2"; PACKAGES=1; LAST_PLATFORM=windows; shift 2 ;;
+        --release-sig)
+            [ $# -ge 2 ] || { echo "--release-sig needs a file" >&2; exit 2; }
+            case "$LAST_PLATFORM" in
+                linux) LINUX_RELEASE_SIG="$2" ;;
+                windows) WINDOWS_RELEASE_SIG="$2" ;;
+                *) echo "--release-sig goes right after the --linux FILE or --windows FILE it signs" >&2; exit 2 ;;
+            esac
+            LAST_PLATFORM=''
+            shift 2 ;;
         --ca) [ $# -ge 2 ] || { echo "--ca needs a file" >&2; exit 2; }; CA_SRC="$2"; shift 2 ;;
         --ca-from-caddy)
             CADDY_URL='http://127.0.0.1:2019'
@@ -74,7 +97,7 @@ while [ $# -gt 0 ]; do
         --sign) SIGN=1; shift ;;
         --signer) [ $# -ge 2 ] || { echo "--signer needs a file" >&2; exit 2; }; SIGNER="$2"; shift 2 ;;
         --version) [ $# -ge 2 ] || { echo "--version needs a value" >&2; exit 2; }; VERSION="$2"; shift 2 ;;
-        -h|--help) sed -n '5,46p' "$0"; exit 0 ;;
+        -h|--help) sed -n '5,57p' "$0"; exit 0 ;;
         *) echo "unknown option $1" >&2; exit 2 ;;
     esac
 done
@@ -160,10 +183,18 @@ sign_file() {
     OMNIA_PROJECT_ROOT="$ROOT" "$SIGNER" sign "$1" >/dev/null || die "$1 not signed (run as the Omnia service user, with --root at the install)"
 }
 
+# One line of base64, the length of an Ed25519 signature (88 characters); Omnia checks the signature itself.
+check_release_sig() {
+    [ -f "$1" ] || die "release signature $1 not found"
+    [ "$(wc -l < "$1")" -le 1 ] && tr -d '\n' < "$1" | grep -Eq '^[A-Za-z0-9+/]{86}==$' \
+        || die "$1 is not a release signature (one base64 line, as 'omnia_backend_rust sign --agent' writes it)"
+}
+
 put() {
-    platform="$1"; source="$2"; name="$3"
+    platform="$1"; source="$2"; name="$3"; release_sig="$4"
     if [ ! -f "$source" ]; then
         echo "skipped $platform: $source not found"
+        [ -z "$release_sig" ] || die "--release-sig $release_sig given for $platform, but $source was not found"
         return 0
     fi
     if [ "$platform" = linux-x86_64 ] && command -v file >/dev/null 2>&1 && file -L "$source" | grep -q 'dynamically linked'; then
@@ -188,6 +219,13 @@ put() {
         rm -f "$dir/version" "$dir/version.sig" "$dir/$name.sig"
         mv -f "$dir/$name.tmp" "$dir/$name"
     fi
+    if [ -n "$release_sig" ]; then
+        cp "$release_sig" "$dir/$name.release-sig.tmp"
+        chmod 0644 "$dir/$name.release-sig.tmp"
+        mv -f "$dir/$name.release-sig.tmp" "$dir/$name.release-sig"
+    else
+        rm -f "$dir/$name.release-sig"
+    fi
     echo "$platform: $dir/$name"
     echo "  sha256 $sha"
     if [ "$SIGN" = 1 ]; then
@@ -195,7 +233,20 @@ put() {
     else
         echo "  not signed: served for new installs only, never offered as an agent update (add --sign)"
     fi
+    if [ -n "$release_sig" ]; then
+        echo "  release signature placed for version $VERSION (checked by Omnia with the release key: Endpoint > Agent updates)"
+    else
+        echo "  no release signature: agents install it with a \"not release-signed\" warning (add --release-sig)"
+    fi
 }
 
-put linux-x86_64 "$LINUX_BIN" omnia-agent
-put windows-x86_64 "$WINDOWS_BIN" omnia-agent.exe
+# every release signature is checked before any package is placed
+for sig in "$LINUX_RELEASE_SIG" "$WINDOWS_RELEASE_SIG"; do
+    [ -z "$sig" ] || check_release_sig "$sig"
+done
+# a release signature covers the version of the signed manifest: without --sign it can never verify
+if [ -n "$LINUX_RELEASE_SIG$WINDOWS_RELEASE_SIG" ] && [ "$SIGN" != 1 ]; then
+    die "--release-sig needs --sign (and the --version the binary was signed for with 'sign --agent --version')"
+fi
+put linux-x86_64 "$LINUX_BIN" omnia-agent "$LINUX_RELEASE_SIG"
+put windows-x86_64 "$WINDOWS_BIN" omnia-agent.exe "$WINDOWS_RELEASE_SIG"

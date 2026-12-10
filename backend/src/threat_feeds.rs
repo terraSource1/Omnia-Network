@@ -12,7 +12,7 @@
 //! `OMNIA_THREAT_FEEDS=off` stops the job; test runs never download.
 
 use axum::response::{IntoResponse, Response};
-use crate::util_parse::switch_is_on;
+use crate::util_parse::switch_env;
 use axum::Json;
 use ipnet::Ipv4Net;
 use serde_json::{json, Value};
@@ -301,6 +301,10 @@ where
     Fut: Future<Output = Result<Vec<u8>, String>>,
 {
     let mut outcomes = Vec::new();
+    // no consent, or the group is off: the downloader is never called
+    if !crate::egress::allowed(crate::egress::Group::ThreatFeeds) {
+        return outcomes;
+    }
     for source in SOURCES {
         // a success writes a fresh copy, so only failures need the in-memory retry guard
         let last_failure = STATE.read().unwrap_or_else(|e| e.into_inner()).attempts.get(source.id).filter(|a| a.error.is_some()).map(|a| a.at);
@@ -324,9 +328,10 @@ where
 
 /// The real downloader: fixed HTTPS URL, no redirects, time and size capped.
 pub async fn fetch_https(source: &'static FeedSource) -> Result<Vec<u8>, String> {
-    let client = reqwest::Client::builder()
-        .https_only(true)
-        .redirect(reqwest::redirect::Policy::none())
+    if !crate::egress::allowed(crate::egress::Group::ThreatFeeds) {
+        return Err("outbound traffic for threat feeds is not allowed".into());
+    }
+    let client = crate::http_client::internet()
         .timeout(FETCH_TIMEOUT)
         .user_agent(USER_AGENT)
         .build()
@@ -347,7 +352,7 @@ pub async fn fetch_https(source: &'static FeedSource) -> Result<Vec<u8>, String>
 
 /// Starts the refresh job (not in test runs, not with `OMNIA_THREAT_FEEDS=off`).
 pub fn spawn(dir: PathBuf) {
-    if crate::threats::is_test_env() || !switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref()) {
+    if crate::threats::is_test_env() || !switch_env(ENABLE_ENV, true) {
         tracing::info!("threat feed downloads are off");
         return;
     }
@@ -412,7 +417,7 @@ mod tests {
 
     #[test]
     fn switch_values() {
-        assert!(switch_is_on(None));
-        assert!(!switch_is_on(Some(" OFF ")));
+        assert!(crate::util_parse::switch_is_on(None));
+        assert!(!crate::util_parse::switch_is_on(Some(" OFF ")));
     }
 }

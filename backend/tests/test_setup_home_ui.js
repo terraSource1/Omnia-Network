@@ -42,7 +42,7 @@ function rootOf(html, banners) {
     };
 }
 function content(banners) {
-    return { nodeType: 1, _html: '', firstElementChild: null,
+    return { nodeType: 1, _html: '', firstElementChild: null, querySelector: () => null,
         set innerHTML(v) { this._html = v; this.firstElementChild = rootOf(v, banners); }, get innerHTML() { return this._html; } };
 }
 global.getAppContentArea = () => null;
@@ -51,7 +51,8 @@ global.sessionStorage = { setItem() {} };
 
 let answer = null;
 const baseRendered = [];
-win.renderStructureMonitorView = async target => { baseRendered.push(target); target.innerHTML = '<div class="structure"></div>'; };
+let baseFails = false;
+win.renderStructureMonitorView = async target => { if (baseFails) throw new Error('boom'); baseRendered.push(target); target.innerHTML = '<div class="structure"></div>'; };
 const MENU = ['monitor-struttura', 'registro-disconnessioni', 'scanner-lan', 'conformita', 'dispositivi-non-autorizzati', 'incidenti-nis2']
     .map(key => ({ key, label: `L:${key}`, title: `T:${key}`, visible: true }));
 global.Omnia = { api: { get: async () => answer, put: async () => ({}) }, nav: { menuItems: () => MENU.map(item => Object.assign({}, item)) } };
@@ -97,6 +98,18 @@ const COMPANY = { install_kind: 'company', hidden: false, can_switch: false, men
     assert.deepStrictEqual(items.filter(item => item.visible).map(item => item.key), MENU.map(item => item.key), 'no area leaves My menu');
     console.log('ok   private menu: Home, Devices, Alerts renamed, every area still offered');
 
+    // never a blank page: when drawing the home view fails, a message and a retry take its place
+    answer = COMPANY;
+    const failing = content();
+    const quiet = console.error;
+    console.error = () => {};
+    baseFails = true;
+    await win.renderStructureMonitorView(failing);
+    baseFails = false;
+    console.error = quiet;
+    assert.ok(failing.innerHTML.includes(esc(EN['setup_home.render_failed'])) && failing.innerHTML.includes('setup-home-retry'), 'a failed home view says so, it is not blank');
+    console.log('ok   a failed home view is not blank');
+
     // company: the Structure Monitor with the first steps on top, for the Admin level
     answer = COMPANY;
     const view = content();
@@ -137,7 +150,7 @@ const COMPANY = { install_kind: 'company', hidden: false, can_switch: false, men
     console.log('ok   refresh with an event does not throw');
 
     const keys = Object.keys(EN).filter(key => key.startsWith('setup_home.'));
-    assert.strictEqual(keys.length, 43, keys.join(' '));
+    assert.strictEqual(keys.length, 44, keys.join(' '));
     for (const lang of Object.keys(LOCALES)) for (const key of keys) assert.ok(String(LOCALES[lang][key] || '').trim(), `${lang}: ${key}`);
     console.log('ok   texts in five languages');
     console.log('\nsetup home: all tests passed');

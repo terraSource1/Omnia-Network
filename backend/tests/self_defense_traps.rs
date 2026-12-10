@@ -37,19 +37,19 @@ async fn threat_types(app: &TestApp) -> Vec<String> {
 }
 
 #[tokio::test]
-async fn traps_are_on_by_default_admin_only_and_saved() {
+async fn traps_are_set_by_default_admin_only_and_saved() {
     let app = TestApp::new("sd-traps-switches").await;
     let admin = session_with_user(&app.pool, "admin", "Administrator").await;
     let manager = session_with_user(&app.pool, "manager", "Manager").await;
 
     assert_eq!(send(&app, LAN_CLIENT, "GET", TRAPS, &manager, None).await.status(), StatusCode::FORBIDDEN, "reads are Admin only");
     assert_eq!(put_traps(&app, &manager, r#"{"waf_enabled": false}"#).await.status(), StatusCode::FORBIDDEN);
-    let on = json!({ "waf_enabled": true, "canary_block_enabled": true, "decoy_ports_enabled": true });
+    let on = json!({ "waf_enabled": true, "canary_block_enabled": true, "decoy_ports_enabled": false, "decoy_ports_bind": [] });
     assert_eq!(json_body(send(&app, LAN_CLIENT, "GET", TRAPS, &admin, None).await).await, on);
 
     let res = put_traps(&app, &admin, r#"{"canary_block_enabled": false}"#).await;
     assert_eq!(res.status(), StatusCode::OK);
-    let saved = json!({ "waf_enabled": true, "canary_block_enabled": false, "decoy_ports_enabled": true });
+    let saved = json!({ "waf_enabled": true, "canary_block_enabled": false, "decoy_ports_enabled": false, "decoy_ports_bind": [] });
     assert_eq!(json_body(res).await, saved, "a partial PUT keeps the other switches");
     assert_eq!(json_body(send(&app, LAN_CLIENT, "GET", TRAPS, &admin, None).await).await, saved);
     let stored: String = sqlx::query_scalar("SELECT value FROM system_settings WHERE key = 'self_defense.traps'").fetch_one(&app.pool).await.unwrap();
@@ -132,6 +132,7 @@ async fn the_decoy_ports_close_and_open_with_their_switch() {
     let app = TestApp::new("sd-traps-decoys").await;
     let admin = session_with_user(&app.pool, "admin", "Administrator").await;
     let port = free_port();
+    assert_eq!(put_traps(&app, &admin, r#"{"decoy_ports_enabled": true, "decoy_ports_bind": ["127.0.0.1"]}"#).await.status(), StatusCode::OK);
     app.ctx.traps.start_decoys(&app.ctx, Arc::new(PortScanDetector::default()), vec![port]).await;
     assert!(port_becomes(port, true).await, "open at start while the switch is on");
     assert_eq!(app.ctx.traps.open_decoys(), 1);
@@ -157,4 +158,25 @@ async fn decoy_ports_stay_closed_at_start_when_switched_off() {
     app.ctx.traps.start_decoys(&app.ctx, Arc::new(PortScanDetector::default()), vec![port]).await;
     assert_eq!(app.ctx.traps.open_decoys(), 0);
     assert!(!connects(port).await);
+}
+
+#[tokio::test]
+async fn decoy_ports_stay_closed_on_a_fresh_database() {
+    let app = TestApp::new("sd-traps-decoys-fresh").await;
+    let port = free_port();
+    app.ctx.traps.start_decoys(&app.ctx, Arc::new(PortScanDetector::default()), vec![port]).await;
+    assert_eq!(app.ctx.traps.open_decoys(), 0, "off until an admin opens them");
+    assert!(!connects(port).await);
+}
+
+#[tokio::test]
+async fn decoys_bind_only_to_the_chosen_addresses() {
+    let app = TestApp::new("sd-traps-decoys-bind").await;
+    let admin = session_with_user(&app.pool, "admin", "Administrator").await;
+    let port = free_port();
+    assert_eq!(put_traps(&app, &admin, r#"{"decoy_ports_enabled": true, "decoy_ports_bind": ["not an address"]}"#).await.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(put_traps(&app, &admin, r#"{"decoy_ports_enabled": true, "decoy_ports_bind": ["127.0.0.2"]}"#).await.status(), StatusCode::OK);
+    app.ctx.traps.start_decoys(&app.ctx, Arc::new(PortScanDetector::default()), vec![port]).await;
+    assert!(tokio::net::TcpStream::connect(("127.0.0.2", port)).await.is_ok());
+    assert!(tokio::net::TcpStream::connect(("127.0.0.1", port)).await.is_err(), "not bound to the other loopback address");
 }

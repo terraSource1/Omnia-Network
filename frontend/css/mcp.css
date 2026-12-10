@@ -384,3 +384,21 @@
     font-size: 0.75rem;
     color: var(--fg-gray-500);
 }
+
+/* a token made before addresses were required (ADR 0001, section 10) */
+.mcp-badge-legacy {
+    background: var(--bg-yellow-100);
+    border-color: var(--ln-amber-200);
+    color: var(--fg-yellow-800);
+}
+
+.mcp-any-address {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.mcp-legacy-note,
+.mcp-private-note {
+    color: var(--fg-gray-500);
+}

@@ -88,11 +88,13 @@ async function renderSettingsView(content) {
             + sec('automations', part(S.renderSettingsAiTab, ctx))
             + secIn('security', 'baseline', () => part(S.renderDefenceWatchCard))
             + (canManageSystem ? sec('privacy', part(S.renderSettingsPrivacyTab, ctx)) : '')
-            + (canManageSystem ? secIn('security', 'mcp', () => part(S.renderSettingsMcpTab, ctx)) : ''),
+            + (canManageSystem ? secIn('security', 'mcp', () => part(S.renderSettingsMcpTab, ctx)) : '')
+            + (canManageSystem ? secIn('security', 'neighbour', () => card('cfg-neighbour-card', part(S.renderNeighbourCard))) : ''),
         system: (canManageSystem ? sec('backup', part(S.renderSettingsSystemTab, ctx)) : `<p class="cfg-note">${t('config.system.admin_note')}</p>`)
             + (canManageSystem ? sec('updates', part(S.renderSettingsUpdatesTab, ctx)) : '')
             + (canManageSystem && S.https ? sec('https', S.https.render()) : '')
-            + sec('maintenance', part(S.renderMaintenanceCard) + (canManageSystem ? part(S.renderSourceUrlCard) : '')),
+            + sec('maintenance', part(S.renderMaintenanceCard) + (canManageSystem ? part(S.renderSourceUrlCard) : ''))
+            + (canManageSystem ? secIn('system', 'edition', () => card('cfg-edition-card', part(S.renderEditionCard))) : ''),
         // the central configuration of the Omnia agents (views/agent_config_view.js, session 4m), then the links
         modules: secIn('modules', 'agents', () => card('cfg-agent-config-card', '<div id="cfg-agent-config-slot"></div>'))
             + sec('links', links(null))
@@ -135,6 +137,7 @@ async function renderSettingsView(content) {
     if (canManageSystem && Omnia.updates && Omnia.updates.view) Omnia.updates.view.mount(document.getElementById('updates-root'));
     if (canManageSystem && shows('security', 'mcp') && Omnia.mcp && Omnia.mcp.settings) Omnia.mcp.settings.mount(document.getElementById('mcp-root'));
     if (canManageSystem && Omnia.selfDefense && Omnia.selfDefense.view) Omnia.selfDefense.view.mount(document.getElementById('self-defense-root'));
+    if (canManageSystem && shows('security', 'neighbour') && Omnia.neighbour) Omnia.neighbour.mountSettings(document.getElementById('neighbour-root'));
     if (canManageSystem && S.privacy) S.privacy.load();
     if (canManageSystem && S.https) S.https.load();
     if (shows('modules', 'agents') && Omnia.agentConfig) Omnia.agentConfig.mountGlobal(document.getElementById('cfg-agent-config-slot'));

@@ -176,7 +176,7 @@ pub async fn availability(ctx: &AppContext, row: &Protection) -> Value {
     if touches_omnia_port(&plan, chain) {
         return json!({ "available": false, "reason": "omnia_port", "chain": chain.as_str() });
     }
-    let (firewall, reason) = crate::host_firewall::probe().await;
+    let (firewall, reason) = crate::host_firewall::probe_for(&ctx.pool).await;
     // without the permission the Admin may still record it: the answer then says nothing is blocked
     json!({ "available": true, "firewall_available": firewall, "reason": reason, "chain": chain.as_str() })
 }
@@ -207,7 +207,7 @@ pub async fn apply(ctx: &AppContext, id: i64, days: Option<i64>, by: &str) -> Re
         return Err(Refusal(StatusCode::UNPROCESSABLE_ENTITY, "omnia_port"));
     }
     let expires_at = expiry(days)?;
-    let (available, probe_reason) = crate::host_firewall::probe().await;
+    let (available, probe_reason) = crate::host_firewall::probe_for(&ctx.pool).await;
     let (applied, reason) = if available {
         let host_rules = rules::host_rules(&plan, chain);
         match tokio::task::spawn_blocking(move || super::host::apply(&host_rules, chain)).await {
@@ -289,9 +289,105 @@ pub async fn ensure_in_place(row: &Protection) -> bool {
     tokio::task::spawn_blocking(move || super::host::ensure(&host_rules, chain).0).await.unwrap_or(false)
 }
 
+/// Leaving `own_chain` takes Omnia's chains out of the host firewall: protections whose rules
+/// were there keep their state but get `enforcement = recorded_only`, so they are shown as not
+/// blocking (`applied`/`verified` with anything but `firewall` only arises here). Returns the rows.
+pub async fn suspend_in_firewall(pool: &sqlx::SqlitePool) -> Result<u64, sqlx::Error> {
+    store::ensure_table(pool).await?;
+    let done = sqlx::query(&format!(
+        "UPDATE shield_protections SET enforcement = '{}' WHERE state IN ('{}', '{}') AND enforcement = '{}'",
+        store::ENFORCEMENT_RECORDED_ONLY,
+        store::APPLIED,
+        store::VERIFIED,
+        store::ENFORCEMENT_FIREWALL
+    ))
+    .execute(pool)
+    .await?;
+    Ok(done.rows_affected())
+}
+
+/// Back in `own_chain`: the rules of every protection [`suspend_in_firewall`] marked are put in
+/// place again ([`ensure_in_place`]); the ones that are get `enforcement = firewall` back.
+/// Returns (put back, still not enforced).
+pub async fn resume_in_firewall(pool: &sqlx::SqlitePool) -> Result<(usize, usize), sqlx::Error> {
+    resume_with(pool, |row| async move { ensure_in_place(&row).await }).await
+}
+
+async fn resume_with<F, Fut>(pool: &sqlx::SqlitePool, ensure: F) -> Result<(usize, usize), sqlx::Error>
+where
+    F: Fn(Protection) -> Fut,
+    Fut: std::future::Future<Output = bool>,
+{
+    let mut counts = (0, 0);
+    for row in store::not_removed(pool).await? {
+        let suspended = matches!(row.state.as_str(), store::APPLIED | store::VERIFIED) && row.enforcement == store::ENFORCEMENT_RECORDED_ONLY && !row.host_chain.is_empty();
+        if !suspended {
+            continue;
+        }
+        let id = row.id;
+        if ensure(row).await {
+            sqlx::query("UPDATE shield_protections SET enforcement = ? WHERE id = ? AND enforcement = ?")
+                .bind(store::ENFORCEMENT_FIREWALL)
+                .bind(id)
+                .bind(store::ENFORCEMENT_RECORDED_ONLY)
+                .execute(pool)
+                .await?;
+            counts.0 += 1;
+        } else {
+            counts.1 += 1;
+        }
+    }
+    Ok(counts)
+}
+
+/// The protections follow the host firewall mode (startup and mode change): suspended outside
+/// `own_chain`, put back in it. Logs what changed.
+pub async fn follow_mode(pool: &sqlx::SqlitePool, mode: crate::host_firewall::mode::Mode) {
+    if mode == crate::host_firewall::mode::Mode::OwnChain {
+        match resume_in_firewall(pool).await {
+            Ok((0, 0)) => {}
+            Ok((back, failed)) => tracing::info!("Omnia Shield: {back} protection(s) back in Omnia's chains, {failed} could not be put back (not enforced)"),
+            Err(e) => tracing::warn!("Omnia Shield: protections not re-applied: {e}"),
+        }
+    } else {
+        match suspend_in_firewall(pool).await {
+            Ok(0) => {}
+            Ok(n) => tracing::warn!("Omnia Shield: {n} protection(s) no longer enforced (host firewall mode {})", mode.as_str()),
+            Err(e) => tracing::warn!("Omnia Shield: protections not marked as not enforced: {e}"),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn leaving_own_chain_marks_protections_not_enforced_and_coming_back_restores_them() {
+        let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
+        store::ensure_table(&pool).await.unwrap();
+        let insert = "INSERT INTO shield_protections (asset_kind, asset_id, cve, measure_id, state, host_chain, created_at, expires_at, enforcement) \
+                      VALUES ('agent', 1, 'CVE-2017-0144', 'smb.restrict_445', ?, ?, 0, 9e12, ?)";
+        for (state, chain, enforcement) in [("applied", "INPUT", "firewall"), ("verified", "FORWARD", "firewall"), ("recorded_only", "", "recorded_only"), ("copied", "", "copy")] {
+            sqlx::query(insert).bind(state).bind(chain).bind(enforcement).execute(&pool).await.unwrap();
+        }
+        let enforcement = |pool: sqlx::SqlitePool| async move {
+            sqlx::query_scalar::<_, String>("SELECT enforcement FROM shield_protections ORDER BY id").fetch_all(&pool).await.unwrap()
+        };
+        assert_eq!(suspend_in_firewall(&pool).await.unwrap(), 2);
+        assert_eq!(enforcement(pool.clone()).await, ["recorded_only", "recorded_only", "recorded_only", "copy"]);
+        // back in own_chain: only the two suspended rows are re-applied; one fails and stays not enforced
+        let asked = std::sync::Mutex::new(Vec::new());
+        let counts = resume_with(&pool, |row| {
+            asked.lock().unwrap().push(row.id);
+            async move { row.id == 1 }
+        })
+        .await
+        .unwrap();
+        assert_eq!(counts, (1, 1));
+        assert_eq!(*asked.lock().unwrap(), [1, 2]);
+        assert_eq!(enforcement(pool.clone()).await, ["firewall", "recorded_only", "recorded_only", "copy"]);
+    }
 
     #[test]
     fn request_values_are_checked_before_any_lookup() {

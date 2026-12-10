@@ -138,7 +138,7 @@ assert.ok(links.every(l => l.adminOnly), 'a Worker sees that an Admin saves thes
 level = 'admin';
 assert.ok(C.moduleLinks().every(l => !l.adminOnly));
 delete Omnia.access;
-assert.deepStrictEqual(C.sections('security').map(s => s.id), ['twofa_policy', 'selfdefense', 'automations', 'baseline', 'privacy', 'mcp']);
+assert.deepStrictEqual(C.sections('security').map(s => s.id), ['twofa_policy', 'selfdefense', 'automations', 'baseline', 'privacy', 'mcp', 'neighbour']);
 assert.deepStrictEqual(C.moduleLinks(C.ALERT_LINKS).map(l => l.id), ['iot', 'servers', 'digests', 'metrics']);
 assert.deepStrictEqual(C.sections('modules'), [{ id: 'agents', anchor: 'cfg-agent-config-card' }, { id: 'links', anchor: 'cfg-module-links' }],
     'Moduli: the central agent settings (moved from Endpoint, session 4m), then the links');
@@ -147,14 +147,17 @@ assert.deepStrictEqual([agentHit.id, agentHit.group, agentHit.anchor], ['sec-age
 assert.ok(ids('agenti omnia').includes('sec-agents'), 'and by its name');
 assert.ok(!C.entries().some(e => e.id === 'sec-links'), 'the links section itself stays out of the search, its links are found one by one');
 
-// a home install leaves out sites, departments, assignment rules, external AI agents and NIS2
+// a home install leaves out sites, departments, assignment rules and NIS2; the external AI agents page stays
+// (it explains itself there) and the way back from company to private use is a company-only card
 C.setPrivate(true);
 assert.deepStrictEqual(C.sections('org').map(s => s.id), ['users']);
-assert.ok(!C.sections('security').some(s => s.id === 'mcp'));
+assert.ok(C.sections('security').some(s => s.id === 'mcp'), 'the MCP page is visible in private use too');
+assert.ok(!C.sections('system').some(s => s.id === 'edition'), 'the switch back to private is a company card');
 assert.ok(!C.moduleLinks().some(l => l.id === 'compliance'));
 assert.deepStrictEqual(ids('reparti'), [], 'departments are not searched at home');
 assert.ok(ids('lingua').includes('item-language'));
 C.setPrivate(false);
+assert.ok(C.sections('system').some(s => s.id === 'edition'), 'a company install offers the way back to private use');
 assert.ok(C.moduleLinks().some(l => l.id === 'compliance'));
 
 // 4. old tab names open the group that holds them now

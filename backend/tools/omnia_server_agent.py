@@ -870,9 +870,16 @@ def start_network_reporter(args):
 
 
 SERVER_TOKEN_MISSING = (
-    "[Omnia Agent] No server token: the agent stops. Give it the AGENT_TOKEN of the Omnia server with\n"
-    "  OMNIA_SERVER_TOKEN=<token> (environment), --token-file <file> or --token <token>."
+    "[Omnia Agent] No server token: the agent stops. Create a token for this server in Omnia (Server area,\n"
+    "  server agent tokens) and give it with OMNIA_SERVER_TOKEN=<token> (environment), --token-file <file>\n"
+    "  or --token <token>. The shared AGENT_TOKEN still works for servers Omnia already knows."
 )
+
+
+def omnia_url(raw):
+    """The address of Omnia: https:// when no scheme is given; an explicit http:// is kept."""
+    raw = raw.strip()
+    return raw if "://" in raw else f"https://{raw}"
 
 
 def server_token(args, environ=os.environ):
@@ -896,14 +903,15 @@ def server_token(args, environ=os.environ):
 def build_parser():
     """The command line of the agent (the Server area shows a command for it: tests parse that one with this)."""
     parser = argparse.ArgumentParser(description="Omnia-Network Standalone Remote Server Agent")
-    parser.add_argument("--omnia-url", default="http://127.0.0.1:8000", help="URL del Mini PC Omnia (es. http://192.168.1.100:8000)")
+    parser.add_argument("--omnia-url", default="https://127.0.0.1:8000", type=omnia_url,
+                        help="URL of Omnia (e.g. https://192.168.1.100); https:// when no scheme is given. A private CA: SSL_CERT_FILE")
     parser.add_argument("--server-id", default=socket.gethostname(), help="Unique id of this server (default: its host name)")
     parser.add_argument("--server-name", default=socket.gethostname(), help="Name shown in Omnia (default: the host name)")
     parser.add_argument("--site", default="", help="Site of this server (optional)")
     parser.add_argument("--interval", type=int, default=2, help="Intervallo di telemetria in secondi")
-    # no built-in secret: the token must equal AGENT_TOKEN of the Omnia server
+    # no built-in secret: the token is this server's own (Server area) or the legacy AGENT_TOKEN
     parser.add_argument("--token", default="",
-                        help="Server token (X-Server-Token, AGENT_TOKEN on the Omnia server); prefer OMNIA_SERVER_TOKEN or "
+                        help="Server token (X-Server-Token): this server's own token from Omnia (or the legacy AGENT_TOKEN); prefer OMNIA_SERVER_TOKEN or "
                              "--token-file (a command line is visible to every local user)")
     parser.add_argument("--token-file", default="", help="File holding the server token (readable by this agent only)")
     parser.add_argument("--endpoint-token", default="",

@@ -24,7 +24,7 @@ use crate::audit::AuditLog;
 use crate::context::AppContext;
 use crate::notifier::{self, EmailConfig};
 use crate::threat_news::{relevance, NewsItem};
-use crate::util_parse::switch_is_on;
+use crate::util_parse::switch_env;
 use chrono::{DateTime, Duration as ChronoDuration, Local, NaiveDate, NaiveDateTime, Utc};
 use message::{Entry, Summary};
 use serde_json::{json, Value};
@@ -311,7 +311,7 @@ pub async fn tick(pool: &SqlitePool, audit: &AuditLog, lite: bool, deliver: &imp
 }
 
 pub fn env_enabled() -> bool {
-    switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    switch_env(ENABLE_ENV, true)
 }
 
 /// Starts the summary job (not in test runs, not with `OMNIA_THREAT_NEWS=off`). With mode `off`

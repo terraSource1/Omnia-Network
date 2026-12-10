@@ -27,6 +27,7 @@ pub const MAX_LINES: usize = 500;
 const MESSAGE_MAX: usize = 1024;
 /// Output read per command / file read at most.
 const MAX_READ_BYTES: usize = 1024 * 1024;
+#[cfg(target_os = "linux")]
 const FILE_FIRST_READ: u64 = 64 * 1024;
 const MAX_CURSOR_CHARS: usize = 512;
 

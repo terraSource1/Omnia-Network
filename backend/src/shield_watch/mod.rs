@@ -273,7 +273,7 @@ pub async fn run_once(ctx: &AppContext, state: &mut State, now: i64) {
 
 /// Starts the loop unless `OMNIA_SHIELD_WATCH=off`.
 pub fn spawn(ctx: AppContext) {
-    if !crate::util_parse::switch_is_on(std::env::var(ENV).ok().as_deref()) {
+    if !crate::util_parse::switch_env(ENV, true) {
         tracing::info!("shield watch off ({ENV})");
         return;
     }

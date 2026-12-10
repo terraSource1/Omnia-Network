@@ -272,12 +272,13 @@ pub async fn fetch_https(url: String, dest: PathBuf, max_bytes: u64) -> Result<(
     if !allowed_url(&url) {
         return Err("host not allowed".into());
     }
+    if !crate::egress::allowed(crate::egress::Group::VulnLists) {
+        return Err("outbound traffic for vulnerability lists is not allowed".into());
+    }
     if let Some(answer) = test_download(&url, &dest, max_bytes) {
         return answer;
     }
-    let client = reqwest::Client::builder()
-        .https_only(true)
-        .redirect(reqwest::redirect::Policy::none())
+    let client = crate::http_client::internet()
         .timeout(std::time::Duration::from_secs(15 * 60))
         .connect_timeout(std::time::Duration::from_secs(30))
         .user_agent("Omnia-Network vulnerability list updater")

@@ -73,6 +73,8 @@ fn bad_downloads_keep_the_last_good_copy() {
 #[tokio::test]
 async fn lookups_name_the_real_source_and_builtin_is_only_a_fallback() {
     let _turn = FEEDS.lock().await;
+    // downloads are allowed without a stored egress policy only in a test run (egress::allowed)
+    std::env::set_var("OMNIA_TESTING", "1");
     let dir = temp_dir("lookup");
     // no copies yet: the builtin entries answer, labelled as such
     threat_feeds::configure(dir.clone());
@@ -119,6 +121,8 @@ async fn lookups_name_the_real_source_and_builtin_is_only_a_fallback() {
 #[tokio::test]
 async fn status_route_lists_each_source_with_its_licence() {
     let _turn = FEEDS.lock().await;
+    // downloads are allowed without a stored egress policy only in a test run (egress::allowed)
+    std::env::set_var("OMNIA_TESTING", "1");
     common::fake_iptables(false);
     let app = TestApp::new("feeds-status").await;
     let feeds = app.root.join("data/feeds");
@@ -159,9 +163,12 @@ async fn status_route_lists_each_source_with_its_licence() {
 #[tokio::test]
 async fn quarantine_rows_stay_recorded_only_without_a_firewall() {
     let _turn = FEEDS.lock().await;
+    // downloads are allowed without a stored egress policy only in a test run (egress::allowed)
+    std::env::set_var("OMNIA_TESTING", "1");
     common::fake_iptables(false);
     let app = TestApp::new("feeds-reapply").await;
-    sqlx::query("CREATE TABLE Quarantined_Devices (mac_address TEXT PRIMARY KEY, ip_address TEXT, isolated_by TEXT)").execute(&app.pool).await.unwrap();
+    sqlx::query("CREATE TABLE Quarantined_Devices (mac_address TEXT PRIMARY KEY, ip_address TEXT, reason TEXT, isolated_by TEXT)").execute(&app.pool).await.unwrap();
+    sqlx::query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('host_firewall_mode', 'own_chain')").execute(&app.pool).await.unwrap();
     for (mac, ip) in [("AA:00:00:00:00:01", "203.0.113.9"), ("IP-198.51.100.4", "198.51.100.4"), ("AA:00:00:00:00:03", "")] {
         sqlx::query("INSERT INTO Quarantined_Devices (mac_address, ip_address) VALUES (?, ?)").bind(mac).bind(ip).execute(&app.pool).await.unwrap();
     }
@@ -174,14 +181,6 @@ async fn quarantine_rows_stay_recorded_only_without_a_firewall() {
     assert_eq!(body["quarantine_reapply"]["devices"], 2);
     let rows: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM Quarantined_Devices").fetch_one(&app.pool).await.unwrap();
     assert_eq!(rows, 3, "the rows are kept");
-}
-
-#[test]
-fn reapply_plan_is_check_then_insert_per_chain() {
-    let plan = host_firewall::reapply_plan([Some("203.0.113.9"), Some("203.0.113.9"), Some("0.0.0.0"), None]);
-    assert_eq!(plan.len(), 2);
-    assert!(plan.iter().all(|s| s.check[0] == "-C" && s.add[0] == "-I" && s.check[1..] == s.add[1..]));
-    assert_eq!(plan.iter().map(|s| s.check[1].as_str()).collect::<Vec<_>>(), ["INPUT", "FORWARD"]);
 }
 
 fn table(rows: &[(&str, &str)]) -> Vec<(String, String)> {

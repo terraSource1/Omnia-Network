@@ -82,10 +82,8 @@ pub async fn enrolment(State(ctx): State<AppContext>, ConnectInfo(peer): Connect
     if is_initialized(&ctx.pool).await {
         return sealed_refusal(&ctx, &ip);
     }
-    if !crate::access_control::is_local_console(peer.ip(), &headers) {
-        if let Err(response) = check_setup_code(&ctx, &ip, &text(&body, "setup_code")) {
-            return response;
-        }
+    if let Err(response) = check_setup_code(&ctx, &ip, &text(&body, "setup_code")) {
+        return response;
     }
     let username = text(&body, "username").trim().to_string();
     if !valid_username(&username) {

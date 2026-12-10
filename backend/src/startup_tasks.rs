@@ -7,6 +7,10 @@
 //!
 //! `OMNIA_STARTUP_TASKS=off` skips them (for tests); any other value, the old "python" and
 //! "both" included (see legacy_switches.rs), or none, runs them in this process.
+//!
+//! Release 0.3.0: log rotation, the quarantine re-apply and the login-ban sweep always run, they open
+//! no socket. `OMNIA_STARTUP_TASKS=off` (tests) only keeps the network-facing part away: the decoy
+//! ports (also closed unless the setting `decoy_ports_enabled` is on) and the firewall-log follower.
 
 use crate::context::AppContext;
 use crate::port_scan_detector::{self, PortScanDetector};
@@ -25,7 +29,7 @@ pub fn enabled() -> bool {
 }
 
 fn enabled_for(value: Option<&str>) -> bool {
-    !matches!(value.map(|v| v.trim().to_lowercase()).as_deref(), Some("off"))
+    crate::util_parse::switch_value(ENV, value, true)
 }
 
 fn rotate_one(log_dir: &Path, name: &str, log: &Path) -> std::io::Result<()> {
@@ -71,23 +75,24 @@ pub fn rotate_logs(log_dir: &Path) -> Vec<String> {
 
 /// Starts what Python's `lifespan` started besides the scheduler and the network monitor.
 pub async fn start(ctx: &AppContext) {
-    if !enabled() {
-        tracing::info!("Startup tasks left to the other process ({ENV}={})", std::env::var(ENV).unwrap_or_default());
-        return;
-    }
     let log_dir = ctx.settings.project_root.join("logs");
     let rotated = tokio::task::spawn_blocking(move || rotate_logs(&log_dir)).await.unwrap_or_default();
     if !rotated.is_empty() {
         tracing::info!("Rotated logs: {}", rotated.join(", "));
     }
-    // quarantine drop rules do not survive a reboot: put them back (recorded only without a firewall)
-    let pool = ctx.pool.clone();
-    tokio::spawn(async move { crate::host_firewall::reapply_quarantine(&pool).await });
+    // blocks and quarantines still valid go through the one block path again (by mode), then
+    // expired blocks, proposals, chain rules and quarantines are swept every minute
+    tokio::spawn(crate::host_firewall::start(ctx.pool.clone()));
     // login bans: expired ones lifted, the firewall rules of the others put back, then a sweep every minute
     tokio::spawn(crate::login_defense::run(ctx.clone()));
+    if !enabled() {
+        tracing::info!("Decoy ports and firewall-log monitor left out ({ENV}={})", std::env::var(ENV).unwrap_or_default());
+        return;
+    }
     let detector = Arc::new(PortScanDetector::default());
     // the traps' switch (self_defense_traps.rs) can close and reopen the decoy listeners
     ctx.traps.start_decoys(ctx, detector.clone(), port_scan_detector::canary_ports(ctx)).await;
+    // runs only when the host has a readable firewall log; polls every 2 s (was 200 ms)
     port_scan_detector::start_ufw_log_monitor(ctx.clone(), detector, port_scan_detector::ufw_log_path());
 }
 

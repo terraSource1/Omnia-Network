@@ -103,8 +103,8 @@
     };
 
     // The commands shown to start the server agent (backend/tools/omnia_server_agent.py). The
-    // agent adds the telemetry path to --omnia-url itself and sends --token as X-Server-Token,
-    // which must equal the server's agent token. backend/tests/test_server_agent_command.py
+    // agent adds the telemetry path to --omnia-url itself and sends --token as X-Server-Token:
+    // the server's own token (Server agent tokens, T-013). backend/tests/test_server_agent_command.py
     // parses the start command with the script's own parser.
     Omnia.serverAgent = {
         downloadCommand(origin) {

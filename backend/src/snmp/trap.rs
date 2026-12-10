@@ -44,7 +44,7 @@ const SNMP_TRAPS: &str = "1.3.6.1.6.3.1.1.5";
 pub static WAKE: LazyLock<tokio::sync::Notify> = LazyLock::new(tokio::sync::Notify::new);
 
 pub fn env_enabled() -> bool {
-    crate::util_parse::switch_is_on(std::env::var(ENV).ok().as_deref())
+    crate::util_parse::switch_env(ENV, true)
 }
 
 pub fn queue_cap(lite: bool) -> usize {

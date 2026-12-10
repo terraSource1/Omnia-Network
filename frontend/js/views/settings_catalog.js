@@ -7,7 +7,7 @@
 // role level (window.canDo); 'wide' hides a section that reads data of the whole network from a
 // Local user (one site), whom the server refuses it (Omnia.access.reachesWholeNetwork). At home
 // (install kind "private", Omnia.setupHome) the multi-site parts are left out: sites and departments,
-// assignment rules, external AI agents and NIS2. The server stays the authority on every save.
+// assignment rules and NIS2. The server stays the authority on every save.
 // Architecture: Modular Javascript Architecture (<= 500 lines per module)
 
 (function(window) {
@@ -42,13 +42,15 @@
             ['automations', 'automations-settings-card', null],
             ['baseline', 'defence-watch-card', 'wide'],
             ['privacy', 'settings-tab-privacy', 'admin'],
-            ['mcp', 'settings-tab-mcp', 'admin']
+            ['mcp', 'settings-tab-mcp', 'admin'],
+            ['neighbour', 'cfg-neighbour-card', 'admin']
         ] },
         { id: 'system', icon: '💾', sections: [
             ['backup', 'cfg-backup-card', 'admin'],
             ['updates', 'settings-tab-updates', 'admin'],
             ['https', 'cfg-https-card', 'admin'],
-            ['maintenance', 'cfg-maintenance-card', null]
+            ['maintenance', 'cfg-maintenance-card', null],
+            ['edition', 'cfg-edition-card', 'admin']
         ] },
         { id: 'modules', icon: '🧩', sections: [
             // central configuration of the Omnia agents (moved here from the Endpoint page, session 4m)
@@ -114,6 +116,8 @@
         desktop: 'notification desktop pwa app push',
         twofa_policy: '2fa totp mfa',
         mcp: 'mcp ai token',
+        neighbour: 'crowdsec fail2ban wazuh firewall egress outbound feed proxy',
+        edition: 'private company home casa azienda',
         privacy: 'gdpr dsgvo rgpd',
         backup: 'backup',
         updates: 'update',
@@ -153,7 +157,9 @@
     };
 
     // left out of a home install (install kind "private")
-    const PRIVATE_HIDDEN = ['sites', 'assign', 'mcp', 'compliance'];
+    // (the MCP page stays: it explains itself in private use, ADR 0001 section 10; the way back from
+    // company to private use is a company-only card)
+    const PRIVATE_HIDDEN = ['sites', 'assign', 'compliance', 'edition'];
     let home = false;
     // settings.js says once per page whether this is a home install
     function setPrivate(on) {

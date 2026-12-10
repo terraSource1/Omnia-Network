@@ -215,7 +215,7 @@ mod tests {
         std::fs::write(site.join("robots.txt"), b"x").unwrap();
         let web = snapshot(std::slice::from_ref(&site));
         assert_eq!(web.len(), MAX_DEPTH, "robots.txt and the index.php of levels 1..{}", MAX_DEPTH - 1);
-        assert!(web.keys().any(|p| p.ends_with("d1/d2/index.php")));
+        assert!(web.keys().any(|p| p.replace('\\', "/").ends_with("d1/d2/index.php")));
         #[cfg(unix)]
         {
             std::os::unix::fs::symlink(&root, site.join("loop")).unwrap();

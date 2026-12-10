@@ -1728,7 +1728,7 @@
   },
   {
     "file": "views/settings_self_defense.js",
-    "reason": "args() is escapeHTML(JSON.stringify(...)); helpHtml(), cardBody(), cardHtml() and the field helpers are this module's templates where every server value goes through esc(); lists/audit/extra are the html() of settings_self_defense_lists.js and settings_self_defense_audit.js, which escape every server value.",
+    "reason": "args() is escapeHTML(JSON.stringify(...)); helpHtml(), cardBody(), cardHtml() and the field helpers are this module's templates where every server value goes through esc(); lists/audit/extra are the html() of settings_self_defense_lists.js and settings_self_defense_audit.js, which escape every server value. Release 0.3.0: firewall is Omnia.selfDefense.firewall.html() (settings_host_firewall.js), a template covered by this check.",
     "exprs": [
       "args([section, field.key, '$checked'])",
       "helpHtml(field)",
@@ -1739,7 +1739,8 @@
       "cardBody(section)",
       "L().SECTION_ORDER.map(cardHtml).join('')",
       "lists",
-      "audit"
+      "audit",
+      "firewall"
     ]
   },
   {
@@ -1917,8 +1918,18 @@
     ]
   },
   {
+    "file": "views/server_agent_tokens.js",
+    "reason": "markup built by this module's own templates, whose every value (labels, server ids, the new token, translated texts) goes through esc() (escapeHTML): row(), createdBox(), legacyLine(); list is the joined row() output.",
+    "exprs": [
+      "state.tokens.map(row).join('')",
+      "createdBox()",
+      "list",
+      "legacyLine()"
+    ]
+  },
+  {
     "file": "views/servers_overview.js",
-    "reason": "markup built by this module's own templates, whose every server value goes through esc() (escapeHTML): meter/bar(), card(), options(), siteOptions(), renderToolbar(); args and remove hold JSON already passed through esc(); updates is the badge of server_updates_badge.js, an escaped translated text with a Number() count.",
+    "reason": "markup built by this module's own templates, whose every server value goes through esc() (escapeHTML): meter/bar(), card(), options(), siteOptions(), renderToolbar(); args and remove hold JSON already passed through esc(); updates is the badge of server_updates_badge.js, an escaped translated text with a Number() count. legacy is the badge of server_agent_tokens.js, an escaped translated text.",
     "exprs": [
       "updates",
       "meter",
@@ -1933,7 +1944,8 @@
       "siteOptions()",
       "options(Object.keys(SORT_KEYS), state.sort, v => t(SORT_KEYS[v]))",
       "rows.map(card).join('')",
-      "renderToolbar()"
+      "renderToolbar()",
+      "legacy"
     ]
   },
   {
@@ -2001,9 +2013,8 @@
   },
   {
     "file": "views/agent_updates.js",
-    "reason": "Session 20b-conn C: args() is esc(JSON.stringify(...)) of numeric ids; EVENT_CLASS[...] is a constant class name or ''; stateCell(), lastCell, update, history, rows and body are this module's templates where every server value goes through esc() (escapeHTML) and codes only through fixed key tables. Session 4m: shown.map(renderRow) is the same row template over the filtered list; args([f]) is esc(JSON.stringify(...)) of a fixed filter name.",
+    "reason": "Session 20b-conn C: args() is esc(JSON.stringify(...)) of numeric ids; EVENT_CLASS[...] is a constant class name or ''; stateCell(), lastCell, update, history, rows and body are this module's templates where every server value goes through esc() (escapeHTML) and codes only through fixed key tables. Session 4m: shown.map(renderRow) is the same row template over the filtered list; args([f]) is esc(JSON.stringify(...)) of a fixed filter name. Release 0.3.0: eventClass() and RELEASE_SIG_CLASS[...] return constant class names (the status is checked against RELEASE_SIG_KEYS first); releaseSigNote() and items are this module's templates whose texts go through esc().",
     "exprs": [
-      "EVENT_CLASS[last.event]",
       "args([a.id])",
       "stateCell(a)",
       "lastCell",
@@ -2013,7 +2024,12 @@
       "rows",
       "body",
       "shown.map(renderRow).join('')",
-      "args([f])"
+      "args([f])",
+      "RELEASE_SIG_CLASS[status]",
+      "releaseSigNote(r)",
+      "items",
+      "eventClass(last)",
+      "eventClass(e)"
     ]
   },
   {
@@ -2289,6 +2305,46 @@
       "badge(r.exists)",
       "content",
       "planList(p)"
+    ]
+  },
+  {
+    "file": "views/neighbour_panels.js",
+    "reason": "toolHtml()/groupHtml() escape every server value (name, evidence, hosts) and body is a ternary of such templates.",
+    "exprs": [
+      "stack.tools.map(toolHtml).join('')",
+      "body",
+      "egress.groups.map(groupHtml).join('')"
+    ]
+  },
+  {
+    "file": "views/mcp_settings.js",
+    "reason": "privateNoteHtml()/listenerWarningHtml() return templates made of locale texts only.",
+    "exprs": [
+      "privateNoteHtml()",
+      "listenerWarningHtml()"
+    ]
+  },
+  {
+    "file": "views/mcp_token_form.js",
+    "reason": "listenerWarningHtml() returns a template made of locale texts only.",
+    "exprs": [
+      "S().listenerWarningHtml()"
+    ]
+  },
+  {
+    "file": "views/settings_host_firewall.js",
+    "reason": "Release 0.3.0: args() is esc(JSON.stringify(...)) of fixed mode names, '$value' or a list index; items, modeHtml(), hoursHtml(), stackHtml(), proposalsHtml(), blocksHtml() and bodyHtml() are this module's templates where every server value (addresses, tool names, reasons, commands, evidence lines) goes through esc() (escapeHTML).",
+    "exprs": [
+      "args([mode])",
+      "args(['$value'])",
+      "items",
+      "args([index])",
+      "modeHtml(data.mode)",
+      "hoursHtml(data)",
+      "stackHtml()",
+      "proposalsHtml(rowsOf(data.proposals))",
+      "blocksHtml(rowsOf(data.blocks))",
+      "bodyHtml()"
     ]
   }
 ]

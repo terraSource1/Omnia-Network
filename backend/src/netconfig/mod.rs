@@ -35,7 +35,7 @@ pub const KNOWN_HOSTS_DIR: &str = "data/netconfig";
 pub const KNOWN_HOSTS_FILE: &str = "known_hosts";
 
 pub fn env_enabled() -> bool {
-    crate::util_parse::switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    crate::util_parse::switch_env(ENABLE_ENV, true)
 }
 
 pub fn known_hosts_path(project_root: &std::path::Path) -> std::path::PathBuf {

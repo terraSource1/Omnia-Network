@@ -133,7 +133,7 @@ mod tests {
         assert_eq!(parse_default_route("default via 192.168.50.1 dev enp3s0 proto dhcp metric 100\n"), Some((gw("192.168.50.1"), "enp3s0".into())));
         assert_eq!(parse_default_route("default via 10.0.0.1 proto static\n"), Some((gw("10.0.0.1"), String::new())));
         assert_eq!(parse_default_route(""), None);
-        let route = "Iface\tDestination\tGateway\nenp3s0\t00000000\t0100A8C0\t0003\n";
+        let route = "Iface\tDestination\tGateway\nenp3s0\t00000000\t0132A8C0\t0003\n";
         assert_eq!(parse_proc_route(route), Some((gw("192.168.50.1"), "enp3s0".into())));
     }
 

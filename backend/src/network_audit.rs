@@ -119,8 +119,10 @@ fn resolve_ipv4_system(host: &str) -> Result<Ipv4Addr, String> {
 }
 
 /// getaddrinfo's messages and the EAI_* numbers Python shows with them.
-const RESOLVER_ERRORS: [(&str, i32); 4] = [
+const RESOLVER_ERRORS: [(&str, i32); 5] = [
     ("Name or service not known", -2),
+    // macOS spelling of the same failure (EAI_NONAME is 8 there)
+    ("nodename nor servname provided, or not known", 8),
     ("Temporary failure in name resolution", -3),
     ("No address associated with hostname", -5),
     ("Servname not supported for ai_socktype", -8),
@@ -631,7 +633,8 @@ mod tests {
     #[test]
     fn resolver_errors_read_like_python() {
         let e = resolve("nonexistent.invalid", 80).unwrap_err();
-        assert_eq!(error_text(&e), "[Errno -2] Name or service not known");
+        let expected = if cfg!(target_os = "macos") { "[Errno 8] nodename nor servname provided, or not known" } else { "[Errno -2] Name or service not known" };
+        assert_eq!(error_text(&e), expected);
     }
 
     #[tokio::test]

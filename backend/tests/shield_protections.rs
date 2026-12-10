@@ -2,7 +2,8 @@
 // Copyright (C) 2026 Salvatore Lombardo (TerraSource)
 //! Omnia Shield protections (session 12, VP3) with a firewall Omnia may change: iptables is a
 //! fake that records its arguments (the real firewall is never touched). Apply needs an Admin and
-//! a confirm, puts the rules in FORWARD in the right order, remove takes exactly them out, the
+//! a confirm, puts the rules in Omnia's own chain OMNIA-FORWARD (host firewall mode `own_chain`,
+//! an ACCEPT becomes a RETURN) in the right order, remove takes exactly them out, the
 //! expiry job removes expired protections and the ones whose finding is gone, Worker sessions
 //! cannot write, and a proposal names only a finding Omnia knows.
 
@@ -28,7 +29,7 @@ fn recording_iptables() -> PathBuf {
         std::fs::create_dir_all(&dir).unwrap();
         let log = dir.join("calls.log");
         let script = dir.join("iptables");
-        let body = format!("#!/bin/sh\necho \"$*\" >> '{}'\n[ \"$1\" = \"-C\" ] && exit 1\nexit 0\n", log.display());
+        let body = format!("#!/bin/sh\n[ \"$1\" = -w ] && shift\necho \"$*\" >> '{}'\n[ \"$1\" = \"-C\" ] && exit 1\nexit 0\n", log.display());
         std::fs::write(&script, body).unwrap();
         // the fake is a shell script: executable on Unix (its tests are Linux-only at run time)
         #[cfg(unix)]
@@ -65,6 +66,7 @@ async fn setup(name: &str, first_id: i64) -> (TestApp, String) {
     recording_iptables();
     let app = TestApp::new(name).await;
     store::ensure_table(&app.pool).await.unwrap();
+    sqlx::query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('host_firewall_mode', 'own_chain')").execute(&app.pool).await.unwrap();
     sqlx::query("INSERT INTO sqlite_sequence (name, seq) VALUES ('shield_protections', ?)").bind(first_id - 1).execute(&app.pool).await.unwrap();
     omnia_backend_rust::vuln::store::ensure_tables(&app.pool).await.unwrap();
     let admin = sessions::create(&app.pool, "boss", "Administrator", "10.99.0.7").await.unwrap();
@@ -92,6 +94,8 @@ async fn proposal(app: &TestApp, kind: &str, sources: &[&str], cve: &str) -> i64
     store::insert(&app.pool, &new).await.unwrap()
 }
 
+// drives the Linux iptables backend through a fake script (macOS uses pf, Windows netsh)
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn apply_needs_a_confirm_and_puts_the_drop_below_the_accepts() {
     let (app, admin) = setup("shield-apply", 100).await;
@@ -119,8 +123,8 @@ async fn apply_needs_a_confirm_and_puts_the_drop_below_the_accepts() {
     assert_eq!(
         inserted,
         [
-            "-I FORWARD -d 10.55.0.5 -p tcp --dport 445 -m comment --comment omnia-shield-100 -j DROP",
-            "-I FORWARD -d 10.55.0.5 -s 10.55.1.0/24 -p tcp --dport 445 -m comment --comment omnia-shield-100 -j ACCEPT",
+            "-I OMNIA-FORWARD -d 10.55.0.5 -p tcp --dport 445 -m comment --comment omnia-shield-100 -j DROP",
+            "-I OMNIA-FORWARD -d 10.55.0.5 -s 10.55.1.0/24 -p tcp --dport 445 -m comment --comment omnia-shield-100 -j RETURN",
         ]
     );
 
@@ -137,7 +141,7 @@ async fn apply_needs_a_confirm_and_puts_the_drop_below_the_accepts() {
     assert_eq!((body["protection"]["state"].as_str(), body["protection"]["removed_reason"].as_str()), (Some("removed"), Some("admin")));
     let deleted: Vec<String> = calls(id).into_iter().filter(|c| c.starts_with("-D ")).collect();
     assert_eq!(deleted.len(), 2, "{deleted:?}");
-    assert!(deleted.iter().all(|c| c.starts_with("-D FORWARD -d 10.55.0.5 ")));
+    assert!(deleted.iter().all(|c| c.starts_with("-D OMNIA-FORWARD -d 10.55.0.5 ")));
     let response = send(&app, &admin, "DELETE", &format!("/api/shield/protections/{id}"), None).await;
     assert_eq!(response.status(), StatusCode::CONFLICT);
     let audit = std::fs::read_to_string(app.root.join("logs/security_audit.log")).unwrap();
@@ -194,6 +198,8 @@ async fn workers_cannot_write_and_proposals_need_a_known_finding() {
     }
 }
 
+// drives the Linux iptables backend through a fake script (macOS uses pf, Windows netsh)
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn expiry_removes_expired_and_patched_protections_only() {
     let (app, admin) = setup("shield-expiry", 400).await;
@@ -223,7 +229,7 @@ async fn expiry_removes_expired_and_patched_protections_only() {
     assert_eq!(state(patched).await, ("removed".into(), "finding_gone".into()));
     assert_eq!(state(kept).await, ("applied".into(), String::new()));
     for id in [expired, patched] {
-        assert!(calls(id).iter().any(|c| c.starts_with("-D FORWARD -d 10.55.0.5 -p tcp --dport 445")), "{id}");
+        assert!(calls(id).iter().any(|c| c.starts_with("-D OMNIA-FORWARD -d 10.55.0.5 -p tcp --dport 445")), "{id}");
     }
     // the kept one is checked (-C) and, missing in this fake, put back
     assert!(calls(kept).iter().filter(|c| c.starts_with("-I ")).count() >= 2);

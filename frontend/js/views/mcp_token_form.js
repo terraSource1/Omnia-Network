@@ -16,11 +16,15 @@
     const API = '/api/mcp/tokens';
     const DEFAULT_ROLE = 'Viewer';
     const NAME_MAX = 64;
+    // a new token lives 90 days unless the date is changed or cleared (the server's own default)
+    const DEFAULT_EXPIRY_DAYS = 90;
+    // what the server stores for an explicit "any address" choice
+    const ANY_ADDRESS = ['0.0.0.0/0', '::/0'];
     const L = () => Omnia.mcp.labels;
     const S = () => Omnia.mcp.settings;
     const esc = (value) => L().esc(value);
 
-    // the open form: {mode, id, name, role, tools: Set, unticked: Set, allowedIps, rate, expires, error, busy}
+    // the open form: {mode, id, name, role, tools: Set, unticked: Set, allowedIps, anyAddress, legacyOpen, rate, expires, error, busy}
     let form = null;
     let wipeWatch = null;
 
@@ -68,14 +72,28 @@
     }
 
     function payload() {
-        return {
+        const body = {
             name: form.name.trim(),
             role: form.role,
             tools: tools().map(tool => tool.name).filter(name => form.tools.has(name)),
-            allowed_ips: splitAddresses(form.allowedIps),
             rate_per_minute: Number(form.rate),
             expires_at: expiryValue(form.expires)
         };
+        const addresses = splitAddresses(form.allowedIps);
+        if (form.anyAddress) {
+            // an explicit "any address": no list
+            body.allowed_ips = [];
+            body.any_address = true;
+        } else if (addresses.length || form.mode === 'new' || !form.legacyOpen) {
+            body.allowed_ips = addresses;
+        }
+        // else: a token made before addresses were required keeps its empty list until the Admin lists some
+        return body;
+    }
+
+    // today + 90 days, for the date field of a new token
+    function defaultExpiry() {
+        return dateValue(new Date(Date.now() + DEFAULT_EXPIRY_DAYS * 86400000).toISOString());
     }
 
     // Client-side checks before the server's own (which decide)
@@ -86,6 +104,7 @@
         const rate = body.rate_per_minute;
         if (!Number.isInteger(rate) || rate < (Number(l.rate_min) || 10) || rate > (Number(l.rate_max) || 600)) return 'invalid_rate';
         if (body.expires_at && new Date(body.expires_at).getTime() <= Date.now()) return 'invalid_expiry';
+        if (Array.isArray(body.allowed_ips) && !body.allowed_ips.length && !body.any_address) return 'addresses_required';
         return '';
     }
 
@@ -141,12 +160,21 @@
                     ${groupHtml(false)}
                     ${groupHtml(true)}
                 </div>
-                <label class="mcp-field">
-                    <span>${esc(t('mcp.form.allowed_ips'))}</span>
-                    <textarea class="panel-search-input mcp-ips" rows="3" autocomplete="off" spellcheck="false" placeholder="192.0.2.50"
+                <div class="mcp-field">
+                    <label for="mcp-allowed-ips"><span>${esc(t('mcp.form.allowed_ips'))}</span></label>
+                    ${S().listenerWarningHtml()}
+                    <textarea id="mcp-allowed-ips" class="panel-search-input mcp-ips" rows="3" autocomplete="off" spellcheck="false" placeholder="192.0.2.50"
+                              ${form.anyAddress ? 'disabled' : ''}
                               data-on-input="Omnia.mcp.form.setField" data-args='["allowedIps","$value"]'>${esc(form.allowedIps)}</textarea>
                     <small>${esc(t('mcp.form.allowed_ips_help'))}</small>
-                </label>
+                    <label class="mcp-any-address">
+                        <input type="checkbox" ${form.anyAddress ? 'checked' : ''}
+                               data-on-change="Omnia.mcp.form.setAnyAddress" data-args='["$checked"]'>
+                        <span>${esc(t('mcp.form.any_address'))}</span>
+                    </label>
+                    <small>${esc(t('mcp.form.any_address_help'))}</small>
+                    ${form.legacyOpen ? `<small class="mcp-legacy-note">${esc(t('mcp.legacy_open_hint'))}</small>` : ''}
+                </div>
                 <div class="mcp-field-row">
                     <label class="mcp-field">
                         <span>${esc(t('mcp.form.rate'))}</span>
@@ -222,10 +250,16 @@
     function openNew() {
         form = {
             mode: 'new', id: null, name: '', originalName: '', role: DEFAULT_ROLE, tools: new Set(), unticked: new Set(),
-            allowedIps: '', rate: String(Number(limits().rate_default) || 60), expires: '', error: '', busy: false
+            allowedIps: '', anyAddress: false, legacyOpen: false, rate: String(Number(limits().rate_default) || 60), expires: defaultExpiry(), error: '', busy: false
         };
         fitToRole();
         show(formHtml());
+    }
+
+    // the explicit "any address" choice as the server stores it
+    function isAnyAddress(token) {
+        const list = Array.isArray(token.allowed_ips) ? token.allowed_ips : [];
+        return ANY_ADDRESS.every(entry => list.includes(entry)) && list.length === ANY_ADDRESS.length;
     }
 
     function openEdit(id) {
@@ -235,7 +269,8 @@
             mode: 'edit', id: Number(token.id), name: String(token.name || ''), originalName: String(token.name || ''),
             role: L().ROLES.includes(token.role) ? token.role : DEFAULT_ROLE,
             tools: new Set(Array.isArray(token.tools) ? token.tools : []), unticked: new Set(),
-            allowedIps: (Array.isArray(token.allowed_ips) ? token.allowed_ips : []).join('\n'),
+            allowedIps: isAnyAddress(token) ? '' : (Array.isArray(token.allowed_ips) ? token.allowed_ips : []).join('\n'),
+            anyAddress: isAnyAddress(token), legacyOpen: !!token.legacy_open,
             rate: String(Number(token.rate_per_minute) || Number(limits().rate_default) || 60),
             expires: dateValue(token.expires_at), error: '', busy: false
         };
@@ -247,6 +282,12 @@
     function setField(field, value) {
         if (!form || !['name', 'allowedIps', 'rate', 'expires'].includes(field)) return;
         form[field] = String(value === null || value === undefined ? '' : value);
+    }
+
+    function setAnyAddress(checked) {
+        if (!form) return;
+        form.anyAddress = !!checked;
+        render();
     }
 
     function setRole(role) {
@@ -353,7 +394,7 @@
 
     Omnia.mcp = Omnia.mcp || {};
     Omnia.mcp.form = {
-        openNew, openEdit, setField, setRole, toggleTool, submit, close, copy,
+        openNew, openEdit, setField, setRole, setAnyAddress, toggleTool, submit, close, copy,
         payload, formHtml, tokenHtml, expiryValue, current: () => form
     };
 })(window);

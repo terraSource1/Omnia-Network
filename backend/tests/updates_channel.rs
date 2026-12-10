@@ -595,20 +595,63 @@ fn guard_counts_starts_then_rolls_back() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+/// A hand-written state file the guard trusts: owner-only, in an owner-only folder.
+#[cfg(unix)]
+fn trusted_state(root: &Path, text: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    let file = root.join("data/updates/state");
+    write(&file, text.as_bytes());
+    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o600)).unwrap();
+    std::fs::set_permissions(file.parent().unwrap(), std::fs::Permissions::from_mode(0o700)).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn guard_refuses_a_state_file_others_could_have_written() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = guard_root("untrusted");
+    let text = "state=installed\nfrom=1.0.0\nto=1.1.0\nattempts=3\n";
+    write(&root.join("omnia_backend_rust"), b"new-binary");
+    write(&root.join("data/updates/previous/1.0.0/omnia_backend_rust"), b"old-binary");
+    let state_file = root.join("data/updates/state");
+    let run = || std::process::Command::new("sh").arg(guard_script()).env("OMNIA_PROJECT_ROOT", &root).output().unwrap();
+    let set = |path: &Path, mode: u32| std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).unwrap();
+
+    // group-writable file, then a world-writable folder: refused with a log line, nothing restored
+    for (file_mode, dir_mode) in [(0o660, 0o700), (0o600, 0o707)] {
+        trusted_state(&root, text);
+        set(&state_file, file_mode);
+        set(state_file.parent().unwrap(), dir_mode);
+        let out = run();
+        assert!(out.status.success(), "a refusing guard still lets Omnia start");
+        let log = String::from_utf8_lossy(&out.stderr);
+        assert!(log.contains("refusing") && log.contains("writable by group or others"), "{log}");
+        assert_eq!(std::fs::read_to_string(&state_file).unwrap(), text, "state left as it was");
+        assert_eq!(std::fs::read(root.join("omnia_backend_rust")).unwrap(), b"new-binary");
+    }
+
+    // the same state, owner-only, is used
+    trusted_state(&root, text);
+    let out = run();
+    assert!(String::from_utf8_lossy(&out.stderr).contains("restoring 1.0.0"), "{}", String::from_utf8_lossy(&out.stderr));
+    assert_eq!(std::fs::read(root.join("omnia_backend_rust")).unwrap(), b"old-binary");
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[cfg(unix)]
 #[test]
 fn guard_does_nothing_without_an_install_and_refuses_odd_paths() {
     let root = guard_root("idle");
     run_guard(&root); // no state file at all
     assert!(!root.join("data").exists());
-    write(&root.join("data/updates/state"), b"state=healthy\nfrom=1.0.0\nto=1.1.0\nattempts=0\n");
+    trusted_state(&root, "state=healthy\nfrom=1.0.0\nto=1.1.0\nattempts=0\n");
     run_guard(&root);
     assert_eq!(std::fs::read_to_string(root.join("data/updates/state")).unwrap(), "state=healthy\nfrom=1.0.0\nto=1.1.0\nattempts=0\n");
 
     // a state file pointing outside the project: the database is not touched, nothing escapes
     write(&root.join("data/omnia_database.db"), b"LIVE");
     write(&root.join("outside/pre_update_x.db"), b"EVIL");
-    write(&root.join("data/updates/state"), b"state=installed\nfrom=1.0.0\nto=1.1.0\nattempts=3\nbackup=data/../outside/pre_update_x.db\ndb=data/omnia_database.db\n");
+    trusted_state(&root, "state=installed\nfrom=1.0.0\nto=1.1.0\nattempts=3\nbackup=data/../outside/pre_update_x.db\ndb=data/omnia_database.db\n");
     run_guard(&root);
     assert_eq!(state::read(&root).unwrap().state, "rolled_back");
     assert_eq!(std::fs::read(root.join("data/omnia_database.db")).unwrap(), b"LIVE");

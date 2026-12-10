@@ -1,29 +1,58 @@
 # Firewall permission for device isolation
 
 Documentation only: nothing in this folder installs or changes a capability, a service account
-or a firewall configuration. Granting the permission is the owner's decision. Omnia never blocks
-on its own: every rule below is added only after an Admin confirmed an isolation (or an Omnia
-Shield "apply on this server"), exactly as on Linux.
+or a firewall configuration. Granting the permission is the owner's decision.
+
+## The firewall belongs to the host (0.3.0, ADR 0001)
+
+Every block (a canary hit, a failed-login ban, an isolation, the re-apply at boot) goes through
+one function, `host_firewall::blocks::block`, and the setting `host_firewall_mode`
+(Settings → Self-defence → Host firewall, `GET/PUT /api/security/firewall`, Admin only):
+
+| mode        | what a block of `<ip>` does |
+|-------------|-----------------------------|
+| `off`       | Omnia refuses `<ip>` itself (HTTP 403 `ip_banned`); the host firewall is not touched |
+| `propose`   | the default (also when the setting is absent): the refusal, plus the exact command for the tool this host already has (CrowdSec `cscli decisions add`, fail2ban `banip`, `ufw insert 1 deny from`, `firewall-cmd --add-rich-rule`, `nft add rule`, else iptables in `OMNIA-INPUT`). Omnia never runs it |
+| `own_chain` | admin opt-in: the refusal, plus `-s <ip> -j DROP` in Omnia's own chain `OMNIA-INPUT` (`ip6tables` for IPv6), with ONE jump `-I INPUT 1 -j OMNIA-INPUT` added when missing |
+
+Omnia never writes a rule into `INPUT` or `FORWARD` directly. Inside its chain a packet is dropped
+or returned, so ufw, firewalld or CrowdSec still decide about everything else. Omnia Shield's
+protections of routed traffic use the twin chain `OMNIA-FORWARD` the same way (an allowed source is
+a `RETURN`, never an `ACCEPT`). Every block, proposal, rule and quarantine expires
+(`host_firewall_block_hours`, default 24); a sweep removes expired ones every minute, and at boot
+only quarantines still valid are put back. Addresses are parsed once, as unicast IPv4 or IPv6:
+broadcast, multicast, loopback, unspecified, link-local and this server's own addresses are refused.
+
+To remove everything Omnia put in the firewall:
+
+```
+omnia_backend_rust firewall clear    # jumps, OMNIA-INPUT and OMNIA-FORWARD (iptables and ip6tables), stored rules
+```
+
+Switching away from `own_chain` in the UI does the same at once. `GET /api/security/stack` lists
+the security tools found on this host (read-only: programs, systemd units, process names).
+
+The rest of this page is about the permission `own_chain` needs.
 
 The binary drives the firewall of the system it was built for (`host_firewall.rs`):
 
 | system  | program                    | what a quarantine of `<ip>` adds |
 |---------|----------------------------|----------------------------------|
-| Linux   | `iptables`                 | `INPUT` and `FORWARD` rules `-s <ip> -j DROP` |
+| Linux   | `iptables` / `ip6tables`   | `-s <ip> -j DROP` in the chain `OMNIA-INPUT` |
 | Windows | `netsh advfirewall`        | two block rules named `Omnia quarantine <ip>` (`dir=in` and `dir=out`, `remoteip=<ip>`) |
 | macOS   | `pfctl`                    | `<ip>` in the table `omnia_quarantine` of the anchor `omnia` |
 
-Programs run with argument lists (never a shell) and only with a validated plain IPv4 address.
+Programs run with argument lists (never a shell) and only with a parsed address (Windows and
+macOS: IPv4 only).
 
 ## What isolation does
 
 `POST /api/security/threats/isolate` (and the remediation, the rule-based copilot quarantine command, the canary
 containment and the Autopilot `device_quarantine`) blocks the device on **this server**. On
-Linux:
+Linux, in `own_chain` mode:
 
 ```
-iptables -I INPUT   -s <ip> -j DROP   # traffic to Omnia's host
-iptables -I FORWARD -s <ip> -j DROP   # traffic routed through Omnia's host
+iptables -I OMNIA-INPUT -s <ip> -j DROP   # traffic to Omnia's host
 ```
 
 Devices that talk to each other on the same switch never pass through this server: Omnia does
@@ -35,7 +64,7 @@ The answer says what really happened:
 | `enforcement`   | meaning |
 |-----------------|---------|
 | `firewall`      | the rules are in place (`firewall_applied: true`) |
-| `recorded_only` | only the `Quarantined_Devices` row was written: no permission, firewall tool missing or no valid IPv4 address. Traffic is **not** blocked |
+| `recorded_only` | the `Quarantined_Devices` row and Omnia's own refusal only: mode `off` or `propose`, no permission, firewall tool missing or no valid address. Traffic to other services of the host is **not** blocked |
 
 `GET /api/security/enforcement` answers `{"firewall_available": bool, "reason": ...}` (cached
 60 s; every probe only reads). `?refresh=1` skips that cache and probes again (at most one new probe
@@ -44,14 +73,16 @@ every 2 s). The UI shows a banner while it is false, with a "Check again" button
 
 | `reason`            | system  | meaning |
 |---------------------|---------|---------|
-| `available`         | all     | Omnia can change this host's firewall |
+| `available`         | all     | Omnia can change this host's firewall (`own_chain` mode) |
+| `mode_off`          | all     | the mode is `off`: nothing is probed or changed |
+| `mode_propose`      | all     | the mode is `propose`: nothing is probed or changed |
 | `no_permission`     | all     | the tool runs but Omnia may not change the firewall |
 | `iptables_missing`  | Linux   | `iptables` is not installed |
 | `netsh_missing`     | Windows | `netsh` was not found |
 | `pf_missing`        | macOS   | `pfctl` was not found |
 | `pf_anchor_missing` | macOS   | pf is off, or pf.conf does not hook the `omnia` anchor, or the anchor is not loaded |
 
-At startup Omnia puts the quarantine rules back for every `Quarantined_Devices` row (iptables
+At startup Omnia puts the block back for every `Quarantined_Devices` row still valid (iptables
 rules and pf table entries live in the kernel only and are gone after a reboot; Windows Firewall
 rules persist and are found in place).
 

@@ -215,24 +215,41 @@ fn record_remote(series: &mut RemoteSeries, payload: &mut Map<String, Value>, no
     }
 }
 
-/// Reached only with the agent token (access_control's agent paths). The token is shared by every
-/// server agent, so its holder may write any node by its `server_id`, another server's included:
-/// a known limit until each node has a token of its own (security test 2026-11-17, B13; the token
-/// is at least 32 characters and wrong ones are limited per address). A push that also carries a
-/// valid endpoint agent token (`X-Omnia-Agent-Token`, the one of `--report-network`) links the node
-/// to that agent's inventory (`server_node.inventory`); without it the node has no link.
+/// Reached only with a server agent token (access_control's agent paths): a per-server token
+/// writes only the server it was created for (named by the Admin); the shared `AGENT_TOKEN`
+/// only servers already known and not bound to a token of their own (threat model 2026-12-10,
+/// T-013, see `server_agent_tokens.rs`). A push that also carries a valid endpoint agent token
+/// (`X-Omnia-Agent-Token`, the one of `--report-network`) links the node to that agent's inventory
+/// (`server_node.inventory`); without it the node has no link.
 pub async fn telemetry_push(State(ctx): State<AppContext>, headers: HeaderMap, body: Bytes) -> Response {
     let mut payload = match dict_body(&body) {
         Ok(p) => p,
         Err(response) => return response,
     };
-    let inventory_agent = crate::endpoint_agents::active_agent_id(&ctx.pool, &headers).await;
+    let credential = if crate::access_control::has_agent_token(&ctx.settings, &headers) {
+        crate::server_agent_tokens::Credential::Shared
+    } else {
+        match crate::server_agent_tokens::find(&ctx.pool, &crate::access_control::supplied_agent_token(&headers)).await {
+            Some(credential) => credential,
+            None => return refuse(StatusCode::UNAUTHORIZED, "server_token_required"),
+        }
+    };
     let server_id = or_default(&payload, "server_id", "remote-server");
+    let key = key_of(&server_id);
+    // this machine is never written by a push
+    if key == "local" {
+        return refuse(StatusCode::FORBIDDEN, "local_node");
+    }
+    if let Err(code) = crate::server_agent_tokens::admit(&ctx.pool, &credential, &key, now()).await {
+        let shown = crate::endpoint_agents::clean_text(&key, crate::server_nodes::MAX_ID);
+        tracing::warn!("telemetry push for server '{shown}' refused: {code}");
+        return refuse(StatusCode::FORBIDDEN, code);
+    }
+    let inventory_agent = crate::endpoint_agents::active_agent_id(&ctx.pool, &headers).await;
     let site = or_default(&payload, "site_name", "Sede Remota");
     let default_name = format!("Server ({})", key_of(&site));
     let name = or_default(&payload, "server_name", &default_name);
     let ip = or_default(&payload, "ip", "Remote IP");
-    let key = key_of(&server_id);
     let mut node = json!({
         "id": server_id, "name": name, "site": site, "type": "remote", "last_seen": now(), "status": "online", "ip": ip,
     });

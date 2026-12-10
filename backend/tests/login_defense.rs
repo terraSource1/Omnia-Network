@@ -29,7 +29,7 @@ fn fake_iptables() -> PathBuf {
         let log = dir.join("calls.log");
         let script = dir.join("iptables");
         let body = format!(
-            "#!/bin/sh\necho \"$*\" >> '{}'\ncase \"$*\" in *{NO_FIREWALL_IP}*) echo 'Permission denied (you must be root)' >&2; exit 4;; esac\n\
+            "#!/bin/sh\n[ \"$1\" = -w ] && shift\necho \"$*\" >> '{}'\ncase \"$*\" in *{NO_FIREWALL_IP}*) echo 'Permission denied (you must be root)' >&2; exit 4;; esac\n\
              case \"$1\" in -C) exit 1;; esac\nexit 0\n",
             log.display()
         );
@@ -54,6 +54,8 @@ async fn app(name: &str) -> TestApp {
     fake_iptables();
     let app = TestApp::new(name).await;
     sqlx::query("CREATE TABLE Quarantined_Devices (mac_address TEXT, ip_address TEXT)").execute(&app.pool).await.unwrap();
+    // Omnia may write its own chain (0.3.0 `own_chain`)
+    sqlx::query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('host_firewall_mode', 'own_chain')").execute(&app.pool).await.unwrap();
     app
 }
 
@@ -103,6 +105,8 @@ fn refused(code: &str) -> Value {
     json!({ "detail": code, "code": code, "error": code })
 }
 
+// drives the Linux iptables backend through a fake script (macOS uses pf, Windows netsh)
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn failures_ban_the_address_in_the_firewall_and_in_omnia_until_an_admin_lifts_it() {
     let app = app("ld-ban").await;
@@ -113,7 +117,7 @@ async fn failures_ban_the_address_in_the_firewall_and_in_omnia_until_an_admin_li
     assert_eq!(login(&app, peer, "nobody", "wrong").await.0, StatusCode::UNAUTHORIZED);
     assert_eq!(login(&app, peer, "nobody", "wrong").await.0, StatusCode::UNAUTHORIZED);
     assert_eq!(login(&app, peer, "nobody", "wrong").await, (StatusCode::FORBIDDEN, refused("ip_banned")));
-    assert!(firewall_calls("203.0.113.5").iter().any(|c| c == "-I INPUT -s 203.0.113.5 -j DROP"), "{:?}", firewall_calls("203.0.113.5"));
+    assert!(firewall_calls("203.0.113.5").iter().any(|c| c == "-I OMNIA-INPUT -s 203.0.113.5 -j DROP"), "{:?}", firewall_calls("203.0.113.5"));
 
     // every request of the address is refused, pages included; others are not
     for uri in ["/api/status", "/", "/index.html"] {
@@ -135,7 +139,7 @@ async fn failures_ban_the_address_in_the_firewall_and_in_omnia_until_an_admin_li
 
     let (status, body) = send(&app, &token, Method::DELETE, "/api/security/self-defense/bans/203.0.113.5", None).await;
     assert_eq!((status, body), (StatusCode::OK, json!({ "status": "removed" })));
-    assert!(firewall_calls("203.0.113.5").iter().any(|c| c == "-D INPUT -s 203.0.113.5 -j DROP"));
+    assert!(firewall_calls("203.0.113.5").iter().any(|c| c == "-D OMNIA-INPUT -s 203.0.113.5 -j DROP"));
     assert_eq!(login(&app, peer, "nobody", "wrong").await.0, StatusCode::UNAUTHORIZED, "lifted, and the count starts again");
     let (status, body) = send(&app, &token, Method::DELETE, "/api/security/self-defense/bans/203.0.113.5", None).await;
     assert_eq!((status, body), (StatusCode::NOT_FOUND, refused("not_found")));
@@ -173,6 +177,8 @@ async fn loopback_and_trusted_networks_are_never_banned() {
     assert!(firewall_calls("192.0.2.9").is_empty() && firewall_calls("127.0.0.1").is_empty());
 }
 
+// drives the Linux iptables backend through a fake script (macOS uses pf, Windows netsh)
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn a_ban_survives_a_restart_and_is_lifted_when_it_expires() {
     let app = app("ld-restart").await;
@@ -194,7 +200,7 @@ async fn a_ban_survives_a_restart_and_is_lifted_when_it_expires() {
     // the startup job puts the firewall rule back
     let before = firewall_calls("203.0.113.20").len();
     login_defense::restore_firewall(&restarted, omnia_backend_rust::util_time::now_secs()).await;
-    assert!(firewall_calls("203.0.113.20")[before..].iter().any(|c| c == "-I INPUT -s 203.0.113.20 -j DROP"));
+    assert!(firewall_calls("203.0.113.20")[before..].iter().any(|c| c == "-I OMNIA-INPUT -s 203.0.113.20 -j DROP"));
 
     // not yet expired: the sweep keeps it; after 30 minutes it is lifted with its rule
     let now = omnia_backend_rust::util_time::now_secs();
@@ -202,7 +208,7 @@ async fn a_ban_survives_a_restart_and_is_lifted_when_it_expires() {
     assert!(restarted.login_defense.is_banned("203.0.113.20"));
     login_defense::sweep(&restarted, now + 31.0 * 60.0).await;
     assert!(!restarted.login_defense.is_banned("203.0.113.20"));
-    assert!(firewall_calls("203.0.113.20").iter().any(|c| c == "-D FORWARD -s 203.0.113.20 -j DROP"));
+    assert!(firewall_calls("203.0.113.20").iter().any(|c| c == "-D OMNIA-INPUT -s 203.0.113.20 -j DROP"));
     let rows: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM login_bans").fetch_one(&app.pool).await.unwrap();
     assert_eq!(rows, 0);
     let response = router.oneshot(Request::get("/api/status").header("host", "omnia.lan").body(Body::empty()).unwrap()).await.unwrap();

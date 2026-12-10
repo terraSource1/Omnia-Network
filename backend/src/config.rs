@@ -8,12 +8,57 @@ use std::net::{AddrParseError, SocketAddr};
 use std::path::{Path, PathBuf};
 
 /// Public address of Omnia (browsers, agents and probes connect here).
-const DEFAULT_LISTEN_ADDR: &str = "0.0.0.0:8000";
+/// Loopback unless the operator chooses another address (`OMNIA_GATEWAY_ADDR`, or `gateway_addr` in the config file).
+pub const DEFAULT_LISTEN_ADDR: &str = "127.0.0.1:8000";
+/// What every version before 0.3.0 listened on when nothing was set: an install upgraded from one
+/// keeps it (ADR 0001, section 2) until the operator sets `gateway_addr`.
+pub const LEGACY_LISTEN_ADDR: &str = "0.0.0.0:8000";
 const LISTEN_ADDR_ENV: &str = "OMNIA_GATEWAY_ADDR";
 
-/// The address the server listens on: `OMNIA_GATEWAY_ADDR`, else 0.0.0.0:8000.
+/// The address chosen at startup ([`set_listen_addr`]), for the callers that ask later.
+static EFFECTIVE_LISTEN: std::sync::OnceLock<SocketAddr> = std::sync::OnceLock::new();
+
+/// The address the server listens on: the one chosen at startup; before that (and in tools that
+/// never start the server) `OMNIA_GATEWAY_ADDR` from the environment or the project's `.env`,
+/// else 127.0.0.1:8000.
 pub fn listen_addr() -> Result<SocketAddr, AddrParseError> {
-    std::env::var(LISTEN_ADDR_ENV).unwrap_or_else(|_| DEFAULT_LISTEN_ADDR.to_string()).parse()
+    if let Some(addr) = EFFECTIVE_LISTEN.get() {
+        return Ok(*addr);
+    }
+    listen_addr_from(explicit_listen_addr().as_deref())
+}
+
+/// `OMNIA_GATEWAY_ADDR` as the operator set it: the environment (the config file's
+/// `gateway_addr` included, applied to it at start), else the project's `.env`. None when unset.
+pub fn explicit_listen_addr() -> Option<String> {
+    explicit_listen_addr_in(std::env::var(LISTEN_ADDR_ENV).ok(), &project_root())
+}
+
+fn explicit_listen_addr_in(from_env: Option<String>, root: &Path) -> Option<String> {
+    let value = from_env.or_else(|| read_dotenv(&root.join(".env")).get(LISTEN_ADDR_ENV).cloned());
+    value.map(|v| v.trim().to_string()).filter(|v| !v.is_empty())
+}
+
+/// Where the server listens: an explicit address always wins; without one, the default the
+/// database recorded (`good_neighbour`: 0.0.0.0:8000 for an install upgraded from before 0.3.0,
+/// 127.0.0.1:8000 for a fresh one); nothing recorded means loopback. The flag says that the
+/// legacy all-interfaces default was chosen, so the caller warns the operator.
+pub fn choose_listen_addr(explicit: Option<&str>, recorded_default: Option<&str>) -> Result<(SocketAddr, bool), AddrParseError> {
+    if let Some(addr) = explicit.map(str::trim).filter(|v| !v.is_empty()) {
+        return Ok((addr.parse()?, false));
+    }
+    let legacy = recorded_default.map(str::trim) == Some(LEGACY_LISTEN_ADDR);
+    let addr = if legacy { LEGACY_LISTEN_ADDR } else { DEFAULT_LISTEN_ADDR };
+    Ok((addr.parse()?, legacy))
+}
+
+/// Fixes the address [`listen_addr`] answers for the rest of the process (once, at startup).
+pub fn set_listen_addr(addr: SocketAddr) {
+    let _ = EFFECTIVE_LISTEN.set(addr);
+}
+
+fn listen_addr_from(value: Option<&str>) -> Result<SocketAddr, AddrParseError> {
+    value.map(str::trim).filter(|v| !v.is_empty()).unwrap_or(DEFAULT_LISTEN_ADDR).parse()
 }
 
 const DEFAULT_DB_PATH: &str = "data/omnia_database.db";
@@ -42,16 +87,12 @@ pub struct Settings {
     /// Where Wake-on-LAN magic packets go (`WOL_BROADCAST_ADDR`, "host:port"); the default is
     /// Python's limited broadcast, the tests point it at a loopback listener.
     pub wol_broadcast: String,
-    /// `OMNIA_LOCAL_CONSOLE=trusted`: requests made on this machine (loopback, no proxy headers)
-    /// skip the login, as they always did before. Off by default: every request needs a session,
-    /// and a lost password is recovered with `omnia_backend_rust reset-admin` on the machine.
-    pub local_console_trusted: bool,
 }
 
 impl Settings {
     /// `OMNIA_PROJECT_ROOT` overrides the root; by default it is the parent of `backend/`, the repository root.
     pub fn load() -> Self {
-        let project_root = std::env::var("OMNIA_PROJECT_ROOT").map(PathBuf::from).unwrap_or_else(|_| default_project_root());
+        let project_root = project_root();
         let dotenv = read_dotenv(&project_root.join(".env"));
         let get = |name: &str| std::env::var(name).ok().or_else(|| dotenv.get(name).cloned());
 
@@ -62,13 +103,21 @@ impl Settings {
         let web_dir = if web_dir.is_absolute() { web_dir } else { project_root.join(web_dir) };
         let lite = get("OMNIA_PROFILE").is_some_and(|p| p.trim().eq_ignore_ascii_case("lite"));
         let wol_broadcast = get("WOL_BROADCAST_ADDR").unwrap_or_else(|| DEFAULT_WOL_BROADCAST.to_string());
-        let local_console_trusted = get("OMNIA_LOCAL_CONSOLE").is_some_and(|v| v.trim().eq_ignore_ascii_case("trusted"));
+        // loopback is never an implicit admin (ADR 0001, section 8): the old switch is ignored
+        if get("OMNIA_LOCAL_CONSOLE").is_some_and(|v| !v.trim().is_empty()) {
+            tracing::warn!("OMNIA_LOCAL_CONSOLE is no longer supported and is ignored: loopback needs a login like any client; a lost password is recovered with `omnia_backend_rust reset-admin`");
+        }
         // reverse proxies whose X-Forwarded-For is believed: kept by `firewall` (process-wide, its
         // `client_ip` has no app context); unset, the header is ignored
         crate::firewall::set_trusted_proxies(&get(TRUSTED_PROXY_ENV).unwrap_or_default());
         let agent_token = usable_agent_token(get("AGENT_TOKEN").unwrap_or_default());
-        Self { project_root, db_path, agent_token, cors_origins, web_dir, lite, wol_broadcast, local_console_trusted }
+        Self { project_root, db_path, agent_token, cors_origins, web_dir, lite, wol_broadcast }
     }
+}
+
+/// `OMNIA_PROJECT_ROOT`, else the default root of this system.
+fn project_root() -> PathBuf {
+    std::env::var("OMNIA_PROJECT_ROOT").map(PathBuf::from).unwrap_or_else(|_| default_project_root())
 }
 
 /// `CORS_ORIGINS`: the http(s) origins listed; `*` and anything that is not an origin are left
@@ -140,6 +189,41 @@ fn read_dotenv(path: &Path) -> HashMap<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_compiled_default_listens_on_loopback_only() {
+        let default = listen_addr_from(None).unwrap();
+        assert!(default.ip().is_loopback() && default.port() == 8000, "{default}");
+        assert_eq!(listen_addr_from(Some("")).unwrap(), default);
+        assert_eq!(listen_addr_from(Some("0.0.0.0:8000")).unwrap().to_string(), "0.0.0.0:8000");
+        assert!(listen_addr_from(Some("nonsense")).is_err());
+    }
+
+    #[test]
+    fn an_explicit_address_wins_and_only_an_upgraded_install_keeps_all_interfaces() {
+        let pick = |explicit, recorded| choose_listen_addr(explicit, recorded).map(|(a, legacy)| (a.to_string(), legacy));
+        // fresh install, or nothing recorded: loopback
+        assert_eq!(pick(None, Some(DEFAULT_LISTEN_ADDR)).unwrap(), ("127.0.0.1:8000".into(), false));
+        assert_eq!(pick(None, None).unwrap(), ("127.0.0.1:8000".into(), false));
+        assert_eq!(pick(Some("  "), Some("garbage")).unwrap(), ("127.0.0.1:8000".into(), false));
+        // an install upgraded from before 0.3.0: the old default, with the warning flag
+        assert_eq!(pick(None, Some(LEGACY_LISTEN_ADDR)).unwrap(), ("0.0.0.0:8000".into(), true));
+        // an explicit address always wins, whatever was recorded
+        assert_eq!(pick(Some("127.0.0.1:8904"), Some(LEGACY_LISTEN_ADDR)).unwrap(), ("127.0.0.1:8904".into(), false));
+        assert_eq!(pick(Some("0.0.0.0:9000"), Some(DEFAULT_LISTEN_ADDR)).unwrap(), ("0.0.0.0:9000".into(), false));
+        assert!(pick(Some("nonsense"), Some(LEGACY_LISTEN_ADDR)).is_err(), "a bad explicit address stops the start");
+    }
+
+    #[test]
+    fn the_listen_address_in_the_project_env_file_is_read() {
+        let dir = std::env::temp_dir().join(format!("omnia-listen-dotenv-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join(".env"), "OMNIA_GATEWAY_ADDR=192.0.2.10:8443\n").unwrap();
+        assert_eq!(explicit_listen_addr_in(None, &dir).as_deref(), Some("192.0.2.10:8443"));
+        assert_eq!(explicit_listen_addr_in(Some("127.0.0.1:8904".into()), &dir).as_deref(), Some("127.0.0.1:8904"), "the environment wins");
+        assert_eq!(explicit_listen_addr_in(None, &dir.join("missing")), None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn cors_origins_are_none_by_default_and_never_a_wildcard() {

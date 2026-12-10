@@ -11,7 +11,7 @@ use crate::auth_routes::detail;
 use crate::context::AppContext;
 use crate::db_json::row_to_object;
 use crate::host_firewall;
-use crate::py_compat::{internal_server_error, validate_ipv4};
+use crate::py_compat::internal_server_error;
 use crate::scope::Scope;
 use crate::threat_intel;
 use crate::threats::NewThreat;
@@ -173,13 +173,13 @@ pub const ENFORCEMENT_FIREWALL: &str = "firewall";
 /// missing or no valid IPv4 address); the device's traffic is not blocked.
 pub const ENFORCEMENT_RECORDED_ONLY: &str = "recorded_only";
 
-/// What an isolation answers: traffic is said to be blocked only when the firewall rules are in.
+/// What an isolation answers: traffic is said to be blocked only when the firewall rule is in.
 pub fn isolation_message(ip: &str, mac: &str, applied: bool) -> String {
     if applied {
         format!(
-            "Dispositivo {ip} ({mac}) isolato: regole firewall applicate su questo server (INPUT e FORWARD). Il traffico \
-             verso Omnia e quello instradato da questo server è bloccato; i dispositivi che comunicano tra loro sullo \
-             stesso switch non sono bloccati da Omnia."
+            "Dispositivo {ip} ({mac}) isolato: regola firewall applicata su questo server (catena OMNIA-INPUT). Il \
+             traffico verso questo server è bloccato; il traffico instradato e i dispositivi che comunicano tra loro \
+             sullo stesso switch non sono bloccati da Omnia."
         )
     } else {
         format!(
@@ -212,20 +212,18 @@ pub(crate) async fn isolate_with(ctx: &AppContext, ip: &str, mac: &str, reason: 
     // neutral values when nothing is known (the old rows hold German words; the browser shows both as unknown)
     let vendor = if mac.is_empty() { "unknown".to_string() } else { ctx.threats.resolve_vendor(&mac).await };
     let mut hostname = String::new();
-    let (mut applied, mut log) = (false, String::new());
-    // iptables takes `-s 0.0.0.0/0`, ranges and host names too: one plain IPv4 address only,
-    // or a single request could drop every client, the administrators included
-    if !ip.is_empty() && ip != "0.0.0.0" && !validate_ipv4(&ip) {
-        log = "Regola firewall non applicata: indirizzo IPv4 non valido".to_string();
-    } else if !use_firewall {
-        log = "firewall rule not applied: the address may come from X-Forwarded-For (trusted proxy configured)".to_string();
-    } else if !ip.is_empty() && ip != "0.0.0.0" {
-        let target = ip.clone();
-        match tokio::task::spawn_blocking(move || host_firewall::apply_drop(&target)).await {
-            Ok((ok, text)) => (applied, log) = (ok, text),
-            Err(e) => log = format!("Eccezione comando firewall: {e}"),
-        }
+    let (mut applied, mut log, mut block) = (false, String::new(), None);
+    // the one block path: one parsed unicast address (never a network, range or host name),
+    // an app-level refusal, then by mode a proposal or a rule in Omnia's own chain; behind a
+    // trusted proxy (`use_firewall` false) never the host firewall
+    if !ip.is_empty() && ip != "0.0.0.0" {
+        let source = if reason.starts_with(crate::canary::AUTO_CONTAINMENT_REASON) { host_firewall::Source::Canary } else { host_firewall::Source::Quarantine };
+        let req = host_firewall::BlockRequest { ip: &ip, reason, source, expires_at: None, firewall_allowed: use_firewall };
+        let outcome = host_firewall::block(&ctx.pool, req).await;
+        (applied, log) = (outcome.in_chain, outcome.log.clone());
+        block = Some(outcome);
     }
+    let expires_at = block.as_ref().filter(|b| b.app_block).map(|b| b.expires_at);
     let saved = async {
         if mac.is_empty() && !ip.is_empty() {
             let row: Option<(Option<String>, Option<String>)> =
@@ -237,13 +235,16 @@ pub(crate) async fn isolate_with(ctx: &AppContext, ip: &str, mac: &str, reason: 
         }
         let key = if mac.is_empty() { format!("IP-{ip}") } else { mac.clone() };
         ensure_enforcement_column(&ctx.pool).await?;
+        host_firewall::blocks::ensure_quarantine_expiry(&ctx.pool).await?;
         let enforcement = if applied { ENFORCEMENT_FIREWALL } else { ENFORCEMENT_RECORDED_ONLY };
+        // a quarantine ends with its block (default 24 h); one without an address ends then too
+        let ends = expires_at.unwrap_or_else(|| crate::util_time::now_secs() + 3600.0 * f64::from(host_firewall::mode::DEFAULT_HOURS));
         let mut tx = ctx.pool.begin().await?;
         sqlx::query(
             "INSERT OR REPLACE INTO Quarantined_Devices (mac_address, ip_address, hostname, vendor, reason, action_type, switch_port, \
-             isolated_at, isolated_by, enforcement) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?, ?)",
+             isolated_at, isolated_by, enforcement, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?, ?, ?)",
         )
-        .bind(&key).bind(&ip).bind(&hostname).bind(&vendor).bind(reason).bind(action).bind(switch_port).bind(admin).bind(enforcement)
+        .bind(&key).bind(&ip).bind(&hostname).bind(&vendor).bind(reason).bind(action).bind(switch_port).bind(admin).bind(enforcement).bind(ends)
         .execute(&mut *tx)
         .await?;
         let update = "UPDATE Network_Threats SET status = 'isolated', defense_action = ?, updated_at = CURRENT_TIMESTAMP WHERE {col} = ? AND status = 'active'";
@@ -264,6 +265,8 @@ pub(crate) async fn isolate_with(ctx: &AppContext, ip: &str, mac: &str, reason: 
     let result = json!({
         "success": true, "ip": ip, "mac": mac, "action_type": action, "firewall_applied": applied, "firewall_log": log,
         "enforcement": if applied { ENFORCEMENT_FIREWALL } else { ENFORCEMENT_RECORDED_ONLY },
+        "firewall_mode": block.as_ref().map(|b| b.mode), "app_blocked": block.as_ref().is_some_and(|b| b.app_block),
+        "proposal": block.as_ref().and_then(|b| b.proposal.clone()), "expires_at": expires_at,
         "message": isolation_message(&ip, shown_mac, applied),
     });
     ctx.threats.publish(&json!({ "event": "threat_isolated", "type": "threat_isolated", "data": &result, "device": &result }));
@@ -293,13 +296,10 @@ pub async fn isolate_device(
     Json(result).into_response()
 }
 
-/// Removes the `INPUT`/`FORWARD` drop rules `isolate` inserted; does nothing unless `ip` is one
-/// plain IPv4 address. Failures (no iptables, not root) are ignored, as in the manual unblock.
-pub(crate) async fn remove_drop_rule(ip: &str) {
-    if validate_ipv4(ip) {
-        let target = ip.to_string();
-        let _ = tokio::task::spawn_blocking(move || host_firewall::remove_drop(&target)).await;
-    }
+/// Ends the block `isolate` recorded: the app-level refusal, the proposals and the chain rule.
+/// Failures (no iptables, not root) are ignored, as in the manual unblock.
+pub(crate) async fn remove_drop_rule(ctx: &AppContext, ip: &str) {
+    host_firewall::unblock(&ctx.pool, ip).await;
 }
 
 pub async fn unblock_device(State(ctx): State<AppContext>, body: Bytes) -> Response {
@@ -322,7 +322,7 @@ pub async fn unblock_device(State(ctx): State<AppContext>, body: Bytes) -> Respo
 /// Ends an isolation: the drop rules, the quarantine row (by MAC, else by IP) and the threats of
 /// that IP/MAC, which become `resolved`. Shared with the MCP release request.
 pub(crate) async fn unblock(ctx: &AppContext, ip: &str, mac: &str) -> Result<(), sqlx::Error> {
-    remove_drop_rule(ip).await;
+    remove_drop_rule(ctx, ip).await;
     let mut tx = ctx.pool.begin().await?;
     if !mac.is_empty() {
         sqlx::query("DELETE FROM Quarantined_Devices WHERE mac_address = ?").bind(mac).execute(&mut *tx).await?;

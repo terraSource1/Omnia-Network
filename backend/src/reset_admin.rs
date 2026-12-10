@@ -13,7 +13,7 @@ use crate::{config::Settings, db, passwords, schema, setup_routes};
 use rand::seq::SliceRandom;
 use sqlx::{Row, SqlitePool};
 use std::io::{BufRead, IsTerminal, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 pub const SUBCOMMAND: &str = "reset-admin";
@@ -181,14 +181,51 @@ async fn list_users(pool: &SqlitePool) -> Result<String, sqlx::Error> {
     Ok(out)
 }
 
-/// What the summary says of the new password: a generated one is shown (nobody knows it yet), one
-/// the operator typed or piped is not printed back into the terminal or a log (security test
-/// 2026-11-17).
-fn password_line(password: &str, generated: bool) -> String {
+/// Where a secret goes: a terminal sees it; anything else (a pipe, a log collector, a CI job)
+/// gets a `0600` file next to the database and only its path is printed.
+fn reveal_secret(secret: &str, to_terminal: bool, dir: &Path, file_name: &str) -> Result<String, String> {
+    if to_terminal {
+        return Ok(secret.to_string());
+    }
+    let path = dir.join(file_name);
+    write_private_file(&path, secret).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+    Ok(format!("(not shown: standard output is not a terminal; written to {}, readable by its owner only; read it, then delete the file)", path.display()))
+}
+
+/// Writes `content` to a new owner-only file at `path`. An old file (or a link planted there) is
+/// removed first, and the new one is created exclusively without following links, so the secret
+/// never lands in a file someone else prepared or can read.
+fn write_private_file(path: &Path, content: &str) -> std::io::Result<()> {
+    use std::io::Write as _;
+    match std::fs::remove_file(path) {
+        Ok(()) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => return Err(e),
+    }
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600).custom_flags(libc::O_NOFOLLOW);
+    }
+    let mut file = options.open(path)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        file.set_permissions(std::fs::Permissions::from_mode(0o600))?;
+    }
+    writeln!(file, "{content}")
+}
+
+/// What the summary says of the new password: a generated one is shown on a terminal or put in a
+/// private file (nobody knows it yet); one the operator typed or piped is not printed back into
+/// the terminal or a log (security test 2026-11-17).
+fn password_line(password: &str, generated: bool, to_terminal: bool, dir: &Path) -> Result<String, String> {
     if generated {
-        password.to_string()
+        reveal_secret(password, to_terminal, dir, "reset-admin-password.txt")
     } else {
-        "(the one you gave, not shown)".to_string()
+        Ok("(the one you gave, not shown)".to_string())
     }
 }
 
@@ -309,13 +346,16 @@ async fn run(args: Args) -> Result<i32, String> {
     println!("\n[✓] Administrator Credentials Successfully Synchronized:");
     println!("    - Status:       {}", outcome.action.to_uppercase());
     println!("    - Username:     {username}");
-    println!("    - New Password: {}", password_line(&password, generated));
+    let to_terminal = std::io::stdout().is_terminal();
+    let secret_dir = db_path.parent().filter(|d| !d.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    println!("    - New Password: {}", password_line(&password, generated, to_terminal, secret_dir)?);
     println!("    - Role:         Administrator (Global Scope)");
     println!("    - 2FA:          cleared (enrol again after logging in)");
     println!("    - Lock:         lifted (if an administrator had locked the account)");
     println!("    - Sessions:     ended (every browser of this account logs in again)");
     if let Some(key) = outcome.rescue_key {
-        println!("\n[!] NEW EMERGENCY RESCUE KEY GENERATED:\n    -> {key}");
+        let shown = reveal_secret(&key, to_terminal, secret_dir, "reset-admin-rescue-key.txt")?;
+        println!("\n[!] NEW EMERGENCY RESCUE KEY GENERATED:\n    -> {shown}");
         println!("    (Please store this key in a secure offline vault/safe)");
     }
     println!("\n[*] You may now log in immediately at http://<server-ip>:8000/login.html\n{BANNER}");
@@ -327,6 +367,32 @@ async fn run(args: Args) -> Result<i32, String> {
 mod tests {
     use super::*;
     use sqlx::sqlite::SqlitePoolOptions;
+
+    #[cfg(unix)]
+    #[test]
+    fn the_secret_file_is_new_owner_only_and_never_written_through_a_link() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("omnia-reset-file-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("reset-admin-password.txt");
+        // a link planted where the secret goes, pointing at a file the attacker can read
+        let target = dir.join("attacker-readable.txt");
+        std::fs::write(&target, "before\n").unwrap();
+        std::os::unix::fs::symlink(&target, &path).unwrap();
+        write_private_file(&path, "s3cret").unwrap();
+        assert_eq!(std::fs::read_to_string(&target).unwrap(), "before\n", "the link target is untouched");
+        let meta = std::fs::symlink_metadata(&path).unwrap();
+        assert!(meta.file_type().is_file(), "a regular file replaced the link");
+        assert_eq!(meta.permissions().mode() & 0o777, 0o600);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "s3cret\n");
+        // an old readable file is replaced by a new owner-only one
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+        write_private_file(&path, "next").unwrap();
+        assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "next\n");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     async fn database() -> SqlitePool {
         let pool = SqlitePoolOptions::new().max_connections(1).connect("sqlite::memory:").await.unwrap();
@@ -428,9 +494,24 @@ mod tests {
     }
 
     #[test]
-    fn only_a_generated_password_is_printed() {
-        assert_eq!(password_line("Typed-Secret-1", false), "(the one you gave, not shown)");
-        assert_eq!(password_line("Gen-Secret-2", true), "Gen-Secret-2");
+    fn only_a_generated_password_is_printed_and_only_to_a_terminal() {
+        let dir = std::env::temp_dir().join(format!("omnia-reset-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(password_line("Typed-Secret-1", false, true, &dir).unwrap(), "(the one you gave, not shown)");
+        assert_eq!(password_line("Gen-Secret-2", true, true, &dir).unwrap(), "Gen-Secret-2");
+        assert!(!dir.join("reset-admin-password.txt").exists());
+
+        let text = password_line("Gen-Secret-3", true, false, &dir).unwrap();
+        assert!(!text.contains("Gen-Secret-3"), "{text}");
+        let file = dir.join("reset-admin-password.txt");
+        assert!(text.contains(&file.display().to_string()));
+        assert_eq!(std::fs::read_to_string(&file).unwrap().trim(), "Gen-Secret-3");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(std::fs::metadata(&file).unwrap().permissions().mode() & 0o777, 0o600);
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[tokio::test]

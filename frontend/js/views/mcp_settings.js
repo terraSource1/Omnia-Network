@@ -4,7 +4,7 @@
 // the warning while Omnia is not on HTTPS, the agents' tokens with their status, last use and calls
 // in 24 hours, and Revoke. "New agent" and Edit open the dialog of mcp_token_form.js, the call log
 // the one of mcp_calls.js. Routes (backend/src/mcp/routes.rs, Admin only):
-//   GET /api/mcp/settings   {enabled, endpoint, https, protocol_versions, limits: {tokens_max, rate_default, rate_min, rate_max, ...}}
+//   GET /api/mcp/settings   {enabled, endpoint, https, listener_loopback, protocol_versions, limits: {tokens_max, rate_default, rate_min, rate_max, ...}}
 //   PUT /api/mcp/settings   {enabled}
 //   GET /api/mcp/tools      {tools: [{name, group, min_level, action, description}]}
 //   GET /api/mcp/tokens     {tokens: [{id, name, role, tools, allowed_ips, rate_per_minute, expires_at, ...}]}
@@ -58,6 +58,22 @@
             </div>`;
     }
 
+    // The listener answers on the network, not only on this computer: a token is then reachable from outside
+    function listenerWarningHtml() {
+        if (!state.settings || state.settings.listener_loopback !== false) return '';
+        return `
+            <div class="mcp-warning mcp-listener-warning" role="note">
+                <strong>⚠️ ${esc(t('mcp.listener_warning_title'))}</strong>
+                <p>${esc(t('mcp.listener_warning'))}</p>
+            </div>`;
+    }
+
+    // Private use: what this page is, in two lines (it is not hidden there any more)
+    function privateNoteHtml() {
+        if (!(Omnia.setupHome && Omnia.setupHome.isPrivate && Omnia.setupHome.isPrivate())) return '';
+        return `<p class="mcp-hint mcp-private-note">${esc(t('mcp.private_note'))}</p>`;
+    }
+
     function lastUseText(token) {
         if (!token.last_used_at) return t('mcp.never_used');
         const time = L().formatTime(token.last_used_at);
@@ -69,7 +85,7 @@
         const id = Number(token.id);
         return `
             <tr class="mcp-token-row mcp-token-${esc(status)}">
-                <td class="mcp-token-name">${esc(token.name)}</td>
+                <td class="mcp-token-name">${esc(token.name)}${token.legacy_open ? ` <span class="mcp-badge mcp-badge-legacy" title="${esc(t('mcp.legacy_open_hint'))}">${esc(t('mcp.legacy_open'))}</span>` : ''}</td>
                 <td>${esc(L().roleName(token.role))}</td>
                 <td><span class="mcp-badge mcp-badge-${esc(status)}">${esc(L().statusText(status))}</span></td>
                 <td>${esc(lastUseText(token))}</td>
@@ -136,8 +152,10 @@
                     <li>✋ ${esc(t('mcp.can_request'))}</li>
                     <li>🔒 ${esc(t('mcp.cannot'))}</li>
                 </ul>
+                ${privateNoteHtml()}
                 ${switchHtml()}
                 ${httpsWarningHtml()}
+                ${listenerWarningHtml()}
                 <p class="mcp-endpoint">${esc(t('mcp.endpoint'))} <code>${esc(endpointUrl())}</code></p>
                 ${tokensHtml()}
             </div>`;
@@ -240,5 +258,5 @@
     Omnia.settings = Omnia.settings || {};
     Omnia.settings.renderSettingsMcpTab = renderTab;
     Omnia.mcp = Omnia.mcp || {};
-    Omnia.mcp.settings = { mount, reload, refreshTokens, setEnabled, revoke, html, endpointUrl, limits, state };
+    Omnia.mcp.settings = { mount, reload, refreshTokens, setEnabled, revoke, html, endpointUrl, limits, listenerWarningHtml, state };
 })(window);

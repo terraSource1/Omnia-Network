@@ -313,7 +313,7 @@ fn parse_kev(feed: &Value, max_cves: i64) -> Option<Vec<Value>> {
 /// The KEV document: `Ok(None)` for an answer other than 200 (Python then harvests
 /// nothing), `Err` where httpx raises.
 async fn fetch_kev() -> Result<Option<Vec<u8>>, String> {
-    let client = reqwest::Client::builder().timeout(FEED_TIMEOUT).user_agent(USER_AGENT).build().map_err(|e| e.to_string())?;
+    let client = crate::http_client::internet().timeout(FEED_TIMEOUT).user_agent(USER_AGENT).build().map_err(|e| e.to_string())?;
     let mut response = client.get(CISA_KEV_URL).send().await.map_err(|e| e.to_string())?;
     if response.status() != reqwest::StatusCode::OK {
         return Ok(None);

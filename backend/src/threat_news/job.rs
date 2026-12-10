@@ -9,7 +9,7 @@
 use super::import::{self, Retention, SourceState};
 use super::sources::{self, Format, Source};
 use crate::context::AppContext;
-use crate::util_parse::switch_is_on;
+use crate::util_parse::switch_env;
 use sqlx::SqlitePool;
 use std::future::Future;
 use std::path::{Path, PathBuf};
@@ -26,7 +26,7 @@ pub const MANUAL_GAP_SECS: i64 = 15 * 60;
 
 /// Whether the environment allows downloads (`OMNIA_THREAT_NEWS=off` forbids them).
 pub fn env_enabled() -> bool {
-    switch_is_on(std::env::var(ENABLE_ENV).ok().as_deref())
+    switch_env(ENABLE_ENV, true)
 }
 
 static RUNNING: AtomicBool = AtomicBool::new(false);
@@ -179,6 +179,15 @@ where
     for source in sources::SOURCES {
         let Some(state) = states.iter().find(|s| s.id == source.id) else { continue };
         if !is_due(source, state, now, manual) {
+            continue;
+        }
+        // no consent or the group is off: no attempt, the downloaders are never called. The KEV
+        // catalogue follows the vulnerability lists, and their Admin switch too.
+        let permitted = match source.format {
+            Format::Kev => crate::egress::allowed(crate::egress::Group::VulnLists) && crate::vuln::admin_enabled(pool).await,
+            _ => crate::egress::allowed(crate::egress::Group::ThreatNews),
+        };
+        if !permitted {
             continue;
         }
         let outcome = match source.format {

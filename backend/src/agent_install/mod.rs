@@ -588,6 +588,7 @@ mod tests {
     }
 
     /// The removal helper the Linux script leaves (heredoc UNINSTALL_EOF in install.sh.tmpl).
+    #[cfg(unix)]
     fn linux_uninstaller() -> &'static str {
         let start = LINUX_TEMPLATE.find("<<'UNINSTALL_EOF'\n").unwrap() + "<<'UNINSTALL_EOF'\n".len();
         let len = LINUX_TEMPLATE[start..].find("\nUNINSTALL_EOF\n").unwrap();
@@ -597,6 +598,7 @@ mod tests {
     /// Debian test 2026-11-18: the long `systemctl disable --now ... && rm -rf ...` line was
     /// mistyped. The script now prints one short command for a root-only helper that removes what
     /// the remote uninstall removes (remote.rs uninstall_plan): service, program, three folders.
+    #[cfg(unix)]
     #[test]
     fn the_linux_script_leaves_a_short_uninstall_command() {
         let l = LINUX_TEMPLATE;

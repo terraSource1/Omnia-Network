@@ -69,7 +69,12 @@ async fn a_state_changing_request_from_another_origin_is_refused() {
     assert_eq!(post(&[("referer", "http://omnia.lan:8000/index.html#x")]).await, StatusCode::OK);
     // security test 2026-11-17 (M5): a configured CORS origin never writes with the session cookie
     assert_eq!(post(&[("origin", "http://localhost:8000")]).await, StatusCode::FORBIDDEN, "a configured CORS origin, with the cookie");
-    assert_eq!(post(&[]).await, StatusCode::OK, "agents, scripts and curl send neither header");
+    // T-015: a cookie write that names no page is refused (a browser always sends Origin) ...
+    let bare = app.script_from(LAN_CLIENT).oneshot(request("POST", DISMISS_ALL, &token, &[], Body::empty())).await.unwrap();
+    assert_eq!(bare.status(), StatusCode::FORBIDDEN, "the session cookie without Origin or Referer");
+    // ... a client without the cookie (agents, scripts, curl) sends neither header and meets the session check
+    let anonymous = Request::post(DISMISS_ALL).header("host", HOST).body(Body::empty()).unwrap();
+    assert_eq!(app.script_from(LAN_CLIENT).oneshot(anonymous).await.unwrap().status(), StatusCode::UNAUTHORIZED);
 
     // behind Caddy: Host without port, the page's origin is https on the default port
     let behind_proxy = |origin: &'static str| {
@@ -83,6 +88,28 @@ async fn a_state_changing_request_from_another_origin_is_refused() {
     };
     assert_eq!(behind_proxy("https://192.0.2.251").await.status(), StatusCode::OK);
     assert_eq!(behind_proxy("https://192.0.2.251:8443").await.status(), StatusCode::FORBIDDEN);
+
+    // a trusted proxy (OMNIA_TRUSTED_PROXY) names the browser's address in X-Forwarded-Host and -Proto
+    // (process-wide: an address no other test of this binary uses, never unset)
+    omnia_backend_rust::firewall::set_trusted_proxies("127.0.0.9");
+    let via_caddy = |peer: &'static str, origin: Option<&'static str>, forwarded_proto: &'static str| {
+        let mut builder = Request::post(DISMISS_ALL)
+            .header("host", "127.0.0.9:8000")
+            .header("x-forwarded-host", "192.0.2.251")
+            .header("x-forwarded-proto", forwarded_proto)
+            .header("x-forwarded-for", "192.0.2.40")
+            .header("cookie", format!("omnia_session={token}"));
+        if let Some(origin) = origin {
+            builder = builder.header("origin", origin);
+        }
+        app.script_from(peer).oneshot(builder.body(Body::empty()).unwrap())
+    };
+    assert_eq!(via_caddy("127.0.0.9:40000", Some("https://192.0.2.251"), "https").await.unwrap().status(), StatusCode::OK);
+    assert_eq!(via_caddy("127.0.0.9:40000", None, "https").await.unwrap().status(), StatusCode::FORBIDDEN, "no page named, behind the proxy too");
+    assert_eq!(via_caddy("127.0.0.9:40000", Some("http://192.0.2.251"), "https").await.unwrap().status(), StatusCode::FORBIDDEN, "an http page for an https address");
+    assert_eq!(via_caddy("127.0.0.9:40000", Some("http://127.0.0.9:8000"), "https").await.unwrap().status(), StatusCode::FORBIDDEN, "the proxy's upstream is not the page");
+    // the same forwarded headers from a peer that is not trusted are ignored: the Host counts
+    assert_eq!(via_caddy("127.0.0.10:40000", Some("https://192.0.2.251"), "https").await.unwrap().status(), StatusCode::FORBIDDEN);
 
     // reads are left alone
     assert_eq!(status(&app, "GET", "/api/system/branding", &token, &[("origin", "http://evil.example")]).await, StatusCode::OK);
@@ -181,7 +208,7 @@ async fn an_open_websocket_closes_after_logout() {
     let mut stream = tokio::net::TcpStream::connect(addr).await.unwrap();
     // a non-loopback Host: the local console would not need the session at all
     let handshake = format!(
-        "GET /ws/it-assets HTTP/1.1\r\nHost: omnia.lan\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\
+        "GET /ws/it-assets HTTP/1.1\r\nHost: omnia.lan\r\nOrigin: http://omnia.lan\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\
          Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nCookie: omnia_session={token}\r\n\r\n"
     );
     stream.write_all(handshake.as_bytes()).await.unwrap();

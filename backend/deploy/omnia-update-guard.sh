@@ -23,9 +23,36 @@ UPDATES=data/updates
 STATE="$UPDATES/state"
 [ -f "$STATE" ] || exit 0
 
+# Everything this script writes (the state file) stays private to its owner.
+umask 077
+
 log() {
     echo "omnia-update-guard: $*" >&2
 }
+
+# The state file decides which payload is put back over the live program, so it counts only when
+# nobody but root or the service user (the user this script runs as) could have written it:
+# the file and its folder must belong to one of them and must not be group- or world-writable.
+# Anything else is refused and left untouched for the Admin to look at.
+trusted() {
+    # shellcheck disable=SC2046
+    set -- $(ls -ldn "$1" 2>/dev/null) || return 1
+    mode=$1
+    owner=$3
+    case "$owner" in
+        0 | "$(id -u)") ;;
+        *) return 1 ;;
+    esac
+    case "$mode" in
+        ?????w* | ????????w*) return 1 ;;
+    esac
+    return 0
+}
+
+if ! trusted "$STATE" || ! trusted "$UPDATES"; then
+    log "refusing $STATE: it and $UPDATES must belong to root or to user $(id -un) and must not be writable by group or others (chmod go-w), nothing restored"
+    exit 0
+fi
 
 # The value of one key (first line wins); empty when missing.
 get() {

@@ -18,8 +18,8 @@ _TEST_DATA_DIR = Path(tempfile.mkdtemp(prefix="omnia-tests-"))
 os.environ["DB_PATH"] = str(_TEST_DATA_DIR / "omnia_test.db")
 # No background calendar scheduler picks up the items tests create; the scheduler tests start their own.
 os.environ.setdefault("OMNIA_CALENDAR_SCHEDULER", "off")
-# the parity tests drive the binary from this machine without logging in (the old Python behaviour)
-os.environ.setdefault("OMNIA_LOCAL_CONSOLE", "trusted")
+# OMNIA_LOCAL_CONSOLE=trusted is gone (ADR 0001, section 8): loopback needs a session like every client.
+# The parity tests below that still call the binary without logging in are known to need a session.
 # the tests play LAN clients behind a local proxy with X-Forwarded-For: believed only from a trusted proxy
 os.environ.setdefault("OMNIA_TRUSTED_PROXY", "127.0.0.1")
 os.environ.setdefault("OMNIA_DIGESTS", "off")

@@ -31,6 +31,18 @@ use std::time::Duration;
 pub const SWITCH_ENV: &str = "OMNIA_ANOMALY_DETECTOR";
 /// The pinger's cycle.
 pub const FEED_INTERVAL: Duration = Duration::from_secs(3);
+/// The wait while no device answered (nothing to watch): release 0.3.0 keeps the CPU quiet.
+pub const IDLE_FEED_INTERVAL: Duration = Duration::from_secs(30);
+
+/// How long to wait before the next read: the pinger's cycle while devices answer, the idle wait
+/// when the last read found nothing new (the first read only takes note, so it never counts).
+pub fn next_feed_wait(interval: Duration, fresh: usize, first: bool) -> Duration {
+    if !first && fresh == 0 {
+        interval.max(IDLE_FEED_INTERVAL)
+    } else {
+        interval
+    }
+}
 const CONTAMINATION: f64 = 0.03;
 const MAX_HISTORY_PER_DEVICE: usize = 200;
 const MIN_TRAINING_SAMPLES: usize = 20;
@@ -50,9 +62,10 @@ pub fn owner() -> Owner {
 }
 
 fn owner_for(value: Option<&str>) -> Owner {
-    match value.map(|v| v.trim().to_lowercase()).as_deref() {
-        Some("off") => Owner::Off,
-        _ => Owner::Rust,
+    if crate::util_parse::switch_value(SWITCH_ENV, value, true) {
+        Owner::Rust
+    } else {
+        Owner::Off
     }
 }
 
@@ -317,11 +330,15 @@ pub async fn run_feed(ctx: AppContext, interval: Duration) {
         tracing::warn!("anomaly baseline not loaded at start: {e}");
     }
     loop {
+        let mut wait = interval;
         match feed_once(&ctx, &mut seen, first).await {
-            Ok(_) => first = false,
+            Ok(fresh) => {
+                wait = next_feed_wait(interval, fresh, first);
+                first = false;
+            }
             Err(e) => tracing::debug!("anomaly feed: {e}"),
         }
-        tokio::time::sleep(interval).await;
+        tokio::time::sleep(wait).await;
     }
 }
 
@@ -331,6 +348,14 @@ mod tests {
 
     fn obs(latency_ms: f64) -> Observation {
         Observation { latency_ms, packet_loss: 0.0, drops: 0, probes: 0, timestamp: 1_760_000_000.0 }
+    }
+
+    #[test]
+    fn the_feed_backs_off_to_30_seconds_when_nothing_answers() {
+        assert_eq!(next_feed_wait(FEED_INTERVAL, 0, false), Duration::from_secs(30));
+        assert_eq!(next_feed_wait(FEED_INTERVAL, 4, false), FEED_INTERVAL);
+        assert_eq!(next_feed_wait(FEED_INTERVAL, 0, true), FEED_INTERVAL, "the first read never counts as idle");
+        assert_eq!(next_feed_wait(Duration::from_secs(60), 0, false), Duration::from_secs(60));
     }
 
     #[test]

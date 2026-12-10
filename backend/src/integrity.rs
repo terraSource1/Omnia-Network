@@ -331,7 +331,7 @@ pub async fn accept_after_update(pool: &SqlitePool, version: &str) {
 }
 
 fn job_enabled() -> bool {
-    !crate::threats::is_test_env() && !std::env::var(ENV).is_ok_and(|v| v.trim().eq_ignore_ascii_case("off"))
+    !crate::threats::is_test_env() && crate::util_parse::switch_env(ENV, true)
 }
 
 /// The periodic check (server start): at once, then every `interval_minutes` while enabled.
