@@ -388,11 +388,17 @@ RUST_STARTUP_TABLES = ("login_bans", "login_account_locks", "login_known_ips")
 NEUTRAL_DEFAULTS = ("'Hannover'", "'Logistica'", "'Staplergang'", "'\U0001F69C'", "'Zebra ZPL'", "'Etichetta Barcode'")
 
 
+# Rust-only column added at startup (schema::ensure_threat_msg_column); Python never had it.
+RUST_ONLY_COLUMNS = ("details_msg",)
+
+
 def _neutral(text):
     if text is None:
         return None
     for value in NEUTRAL_DEFAULTS:
         text = text.replace(f"DEFAULT {value}", "DEFAULT ''")
+    for column in RUST_ONLY_COLUMNS:
+        text = text.replace(f", {column} TEXT", "")
     return text
 
 
@@ -422,7 +428,8 @@ def _columns(db: Path):
     with sqlite3.connect(db) as conn:
         tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
                   if r[0] not in FLOOR_PLAN and r[0] not in RUST_STARTUP_TABLES]
-        return {t: [(*c[:4], "''" if c[4] in NEUTRAL_DEFAULTS else c[4], c[5]) for c in conn.execute(f"PRAGMA table_info('{t}')").fetchall()]
+        return {t: [(*c[:4], "''" if c[4] in NEUTRAL_DEFAULTS else c[4], c[5]) for c in conn.execute(f"PRAGMA table_info('{t}')").fetchall()
+                    if c[1] not in RUST_ONLY_COLUMNS]
                 for t in tables}
 
 

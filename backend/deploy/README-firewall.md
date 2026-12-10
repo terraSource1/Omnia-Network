@@ -65,6 +65,9 @@ user service manager cannot hand out capabilities, so every iptables call ends w
 
 ### Supported way: system service with an ambient capability
 
+With the Debian package the system service already exists: add the capability with the drop-in in
+[README-platforms.md](README-platforms.md#the-debian-package-runs-without-root). For a checkout:
+
 Run the binary as a **system** service (`/etc/systemd/system/`, not `~/.config/systemd/user/`)
 under the same unprivileged user, with only these two capabilities (replace `omnia` with the account
 that runs Omnia today):

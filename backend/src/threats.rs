@@ -5,7 +5,7 @@
 //! real-time alert and e-mail. Rows go to the same `Network_Threats` table.
 //!
 //! The details text stays as before; next to it a new row stores the same text as a code
-//! (`details_msg`, JSON of a `server_msg::Msg`) in a nullable column added on first use, so the
+//! (`details_msg`, JSON of a `server_msg::Msg`) in a nullable column added at startup, so the
 //! screens show it in the user's language. Old rows keep only their text.
 
 use crate::context::AppContext;
@@ -110,21 +110,10 @@ impl ThreatEngine {
         Self { pool, hub, vendors, host: HostIdentityCache::default(), auth_failures: Mutex::new(HashMap::new()), ctx: OnceLock::new() }
     }
 
-    /// Adds the nullable `Network_Threats.details_msg` column when it is missing (Rust-only, no
-    /// rewrite of old rows). Readers of the column call it too. Checked on every call, not cached:
-    /// a backup restore can swap in a database file without the column.
+    /// `schema::ensure_threat_msg_column`, called by the readers of the column too. Checked on every
+    /// call, not cached: a backup restore can swap in a database file without the column.
     pub async fn ensure_msg_column(&self) -> Result<(), sqlx::Error> {
-        let columns: Vec<(String,)> = sqlx::query_as("SELECT name FROM pragma_table_info('Network_Threats')").fetch_all(&self.pool).await?;
-        if columns.iter().any(|(name,)| name == "details_msg") {
-            return Ok(());
-        }
-        match sqlx::query("ALTER TABLE Network_Threats ADD COLUMN details_msg TEXT").execute(&self.pool).await {
-            Ok(_) => tracing::info!("Network_Threats: added the details_msg column"),
-            // another request or process added it meanwhile
-            Err(e) if e.to_string().contains("duplicate column") => {}
-            Err(e) => return Err(e),
-        }
-        Ok(())
+        crate::schema::ensure_threat_msg_column(&self.pool).await
     }
 
     /// Gives the engine its context (only the first call counts).

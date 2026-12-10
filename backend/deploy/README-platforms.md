@@ -13,13 +13,47 @@ The CI workflow `.github/workflows/cross_platform.yml` builds and tests the bina
 | System | Package | Service | Project folder (data, logs, `.env`) | Listens on |
 |---|---|---|---|---|
 | Linux (Debian/Ubuntu) | `cargo deb` in `backend/` → `omnia_*.deb` | systemd `omnia.service` (installed disabled: `sudo systemctl enable --now omnia`) | `/opt/omnia` | 127.0.0.1:8000 |
-| Linux (from source) | `backend/deploy/install.sh` | `omnia-gateway.service` (owner's checkout) | the repository | as configured |
+| Linux (from source) | `backend/deploy/install.sh` (needs Docker already installed) | `omnia-gateway.service` (owner's checkout) | the repository | as configured (the example unit: 127.0.0.1:8000) |
 | Windows 10/11, Server 2019+ | `backend\deploy\windows\build_msi.ps1` (cargo-wix + WiX v3) → `.msi` | `install_service.ps1` (as Administrator) registers the `Omnia` service | `%ProgramData%\Omnia` | 127.0.0.1:8000 |
 | macOS 12+ | `sudo backend/deploy/macos/install.sh` after `cargo build --release` | launchd daemon `org.omnia-network.omnia` | `/Library/Application Support/Omnia` | 127.0.0.1:8000 |
 
 Packaged installs listen on this computer only. To reach Omnia from the network set
 `OMNIA_GATEWAY_ADDR` (e.g. `0.0.0.0:8000`; Windows: `install_service.ps1 -Listen 0.0.0.0:8000`) and
 open the port in the system firewall yourself: no installer changes firewall or network settings.
+
+## The Debian package runs without root
+
+`omnia.service` runs as the account `omnia`, which the package creates. The system is read-only for
+it apart from `/opt/omnia/data`, `/opt/omnia/logs` and `/opt/omnia/.omnia_quarantine`, and it holds
+one capability, `CAP_NET_RAW`, for `ping` (network monitor and scans).
+
+- **Logs**: `journalctl -u omnia`. The setup code of a new installation is read with
+  `sudo cat /opt/omnia/data/setup_code.txt`.
+- **Own settings**: `sudo systemctl edit omnia`. A `/opt/omnia/.env` must be readable by the
+  account (`root:omnia`, mode 640).
+- **Administrator recovery**:
+  `sudo -u omnia env OMNIA_PROJECT_ROOT=/opt/omnia /opt/omnia/bin/omnia_backend_rust reset-admin`
+- **File scans on the server** see only what `omnia` may read, never `/home`; files can be moved to
+  quarantine only where Omnia may write.
+
+Off unless you add them with `sudo systemctl edit omnia`:
+
+- **Device isolation in the firewall** and the cable test need `CAP_NET_ADMIN`: without it an
+  isolation is only recorded ([README-firewall.md](README-firewall.md)).
+
+  ```ini
+  [Service]
+  AmbientCapabilities=CAP_NET_ADMIN
+  CapabilityBoundingSet=CAP_NET_ADMIN
+  ```
+
+  With the `iptables-legacy` backend add `ReadWritePaths=/run` too (its lock file).
+
+- **Port scans seen by the UFW firewall** (`/var/log/ufw.log`) need `SupplementaryGroups=adm`,
+  which also lets Omnia read the other system logs. The decoy ports work without it.
+
+Upgrading from a package that ran as root: the package hands `data/` and `logs/` to the new
+account; restart the service afterwards (`sudo systemctl restart omnia`).
 
 When `OMNIA_PROJECT_ROOT` is not set, the binary uses the repository it was built from (Linux, and
 development builds on Windows/macOS while that checkout exists); an installed copy on Windows uses

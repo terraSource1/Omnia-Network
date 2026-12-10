@@ -52,8 +52,8 @@ others.
    - *Action requests*: unticked by default; tick only those you want the agent to be able to ask for.
    - A tool the chosen role cannot use is greyed out and says which role it needs.
 5. **Allowed addresses**: the IP addresses or networks the agent connects from, one per line
-   (`192.168.1.50`, `10.0.5.0/24`). Leave empty to accept any address. **Fill this in while Omnia is
-   on plain HTTP** (see the limits below).
+   (`192.168.1.50`, `10.0.5.0/24`). Leave empty to accept any address. **Fill this in if the agent
+   connects over plain HTTP** (see the limits below).
 6. **Calls per minute**: 60 by default, from 10 to 600.
 7. **Expiry date** (optional): from that day on the token stops working.
 8. Click **Create the token**.
@@ -72,13 +72,19 @@ texts the sanitiser hid from the agent (see below). Calls are kept 90 days (at m
 
 ## Connecting an agent
 
-In the examples `http://omnia.example.lan:8000/mcp` is the address shown on the settings page and
+In the examples `https://omnia.example.lan:8000/mcp` is the address shown on the settings page and
 `omnia_mcp_...` the token you copied.
+
+Omnia's certificate is signed by its own local CA, which the agent's computer does not know yet.
+Download it from the HTTPS card in Settings (`omnia-ca.crt`) and, for clients that run on Node.js
+(Claude Code, `mcp-remote`), point `NODE_EXTRA_CA_CERTS` at that file. Do not switch certificate
+checking off instead.
 
 ### Claude Code
 
 ```bash
-claude mcp add --transport http omnia http://omnia.example.lan:8000/mcp \
+export NODE_EXTRA_CA_CERTS=/path/to/omnia-ca.crt
+claude mcp add --transport http omnia https://omnia.example.lan:8000/mcp \
   --header "Authorization: Bearer omnia_mcp_..."
 ```
 
@@ -95,15 +101,15 @@ the computer where Claude Desktop runs). In `claude_desktop_config.json`:
   "mcpServers": {
     "omnia": {
       "command": "npx",
-      "args": ["mcp-remote", "http://omnia.example.lan:8000/mcp", "--allow-http",
+      "args": ["mcp-remote", "https://omnia.example.lan:8000/mcp",
                "--header", "Authorization:${OMNIA_AUTH}"],
-      "env": { "OMNIA_AUTH": "Bearer omnia_mcp_..." }
+      "env": { "OMNIA_AUTH": "Bearer omnia_mcp_...", "NODE_EXTRA_CA_CERTS": "/path/to/omnia-ca.crt" }
     }
   }
 }
 ```
 
-`--allow-http` is needed only while Omnia is on plain HTTP; drop it once Omnia has HTTPS. Restart
+An `http://` address would need `--allow-http` and send the token unencrypted. Restart
 Claude Desktop after saving the file. The "custom connectors" of Claude Desktop and claude.ai are
 reached from the internet and sign in with OAuth: they do not fit an Omnia that lives on the LAN and
 uses fixed tokens.
@@ -120,7 +126,7 @@ Many clients accept a configuration like this one:
   "mcpServers": {
     "omnia": {
       "type": "http",
-      "url": "http://omnia.example.lan:8000/mcp",
+      "url": "https://omnia.example.lan:8000/mcp",
       "headers": { "Authorization": "Bearer omnia_mcp_..." }
     }
   }
@@ -215,10 +221,13 @@ on/off switch in the audit log and the Agent Shield audit chain.
 
 ## Honest limits
 
-- **Plain HTTP until session 20.** Omnia does not serve HTTPS yet, so the token travels unencrypted on
-  the LAN and anyone who can read the traffic could copy it. The settings page warns about this. Until
-  HTTPS arrives: set **Allowed addresses** for every token, give each token an **expiry date**, use the
-  lowest role that is enough, and revoke a token you suspect.
+- **`/mcp` still answers plain HTTP.** Omnia serves HTTPS itself (a certificate signed by its own
+  local CA) whenever it listens on an address other computers can reach, but the same port keeps
+  accepting `http://` on `/mcp`: a client set up that way sends its token unencrypted, and anyone who
+  can read the LAN traffic could copy it. Use the `https://` address (see
+  [Connecting an agent](#connecting-an-agent)). When Omnia listens on this computer only, behind a
+  reverse proxy, HTTPS is the proxy's job. In every case set **Allowed addresses** for each token,
+  give it an **expiry date**, use the lowest role that is enough, and revoke a token you suspect.
 - **A token sees every location.** Tokens have a role but no site scope: an agent reads the data of
   all locations its role can read.
 - **The sanitiser reduces the risk, it cannot remove it.** Rules catch known patterns of hidden

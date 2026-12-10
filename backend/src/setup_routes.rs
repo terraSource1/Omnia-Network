@@ -185,7 +185,7 @@ pub(crate) async fn is_initialized(pool: &SqlitePool) -> bool {
     admin_count(pool).await.map(|n| n > 0).unwrap_or(false)
 }
 
-/// The setup code in SETUP_CODE_FILE, created (owner-only) and logged when missing.
+/// The setup code in SETUP_CODE_FILE, created (owner-only) when missing; the log says only where.
 fn setup_code(root: &Path) -> std::io::Result<String> {
     use std::io::Write;
     let path = root.join(SETUP_CODE_FILE);
@@ -203,7 +203,8 @@ fn setup_code(root: &Path) -> std::io::Result<String> {
     // Windows: no file modes, an ACL limited to the owner (service account), SYSTEM and Administrators
     #[cfg(windows)]
     crate::key_protect::restrict_file(&path).map_err(std::io::Error::other)?;
-    tracing::warn!("First-run setup code, needed to set up Omnia from another computer: {code} (also in {})", path.display());
+    // never the code itself: logs reach backups and SIEMs
+    tracing::warn!("A first-run setup code is needed to set up Omnia from another computer: read it in {} (owner-only file)", path.display());
     Ok(code)
 }
 
@@ -355,7 +356,7 @@ pub(crate) fn check_setup_code(ctx: &AppContext, ip: &str, given: &str) -> Resul
     Err(coded(
         StatusCode::FORBIDDEN,
         "setup_code_invalid",
-        format!("Setup code missing or wrong. It is in {SETUP_CODE_FILE} on the server and in the server log."),
+        format!("Setup code missing or wrong. It is in {SETUP_CODE_FILE} on the server."),
     ))
 }
 
@@ -527,6 +528,32 @@ pub async fn rescue_reset(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The log reaches backups and SIEMs: it says where the setup code is, never the code.
+    #[test]
+    fn setup_code_is_not_written_to_the_log() {
+        use std::sync::{Arc, Mutex};
+        struct Sink(Arc<Mutex<Vec<u8>>>);
+        impl std::io::Write for Sink {
+            fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+                self.0.lock().unwrap().extend_from_slice(bytes);
+                Ok(bytes.len())
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        let root = std::env::temp_dir().join(format!("omnia-setup-code-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("data")).unwrap();
+        let log = Arc::new(Mutex::new(Vec::new()));
+        let sink = log.clone();
+        let subscriber = tracing_subscriber::fmt().with_writer(move || Sink(sink.clone())).finish();
+        let code = tracing::subscriber::with_default(subscriber, || setup_code(&root).unwrap());
+        let log = String::from_utf8(log.lock().unwrap().clone()).unwrap();
+        std::fs::remove_dir_all(&root).unwrap();
+        assert!(log.contains("setup_code.txt"), "the log says where the code is: {log}");
+        assert!(!log.contains(&code), "the setup code reached the log");
+    }
 
     #[test]
     fn rescue_key_format() {

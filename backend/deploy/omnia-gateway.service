@@ -9,7 +9,9 @@ Type=simple
 WorkingDirectory=%h/Omnia-Network
 # The binary otherwise looks for frontend/, data/ and .env next to the folder it was built in
 Environment=OMNIA_PROJECT_ROOT=%h/Omnia-Network
-Environment=OMNIA_GATEWAY_ADDR=0.0.0.0:8000
+# Only this computer reaches Omnia. To open it to the LAN use 0.0.0.0:8000 (Omnia then serves HTTPS
+# itself) and allow the port in your firewall.
+Environment=OMNIA_GATEWAY_ADDR=127.0.0.1:8000
 Environment=RUST_LOG=info
 # glibc keeps fewer malloc arenas: measured in session 9, peak RSS at 2,000 devices 235 MB -> 112 MB
 Environment=MALLOC_ARENA_MAX=2

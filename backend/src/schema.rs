@@ -472,6 +472,9 @@ pub async fn init_db_at_startup(pool: &SqlitePool) {
         Ok(()) => tracing::info!("Database schema checked ({} steps)", STEPS.len()),
         Err(e) => tracing::error!("Database schema initialisation failed: {e}"),
     }
+    if let Err(e) = ensure_threat_msg_column(pool).await {
+        tracing::error!("Network_Threats.details_msg not added: {e}");
+    }
     match ensure_unique_usernames_nocase(pool).await {
         Ok(true) => {}
         Ok(false) => tracing::warn!(
@@ -480,6 +483,24 @@ pub async fn init_db_at_startup(pool: &SqlitePool) {
         ),
         Err(e) => tracing::error!("Case-insensitive user name index not created: {e}"),
     }
+}
+
+/// The nullable `Network_Threats.details_msg` column (a threat's translatable message): added at
+/// startup, without rewriting old rows. Rust-only, kept out of `STEPS` like the metric tables.
+/// `ThreatEngine::ensure_msg_column` also calls it, because a backup restore can swap in a
+/// database file without the column.
+pub async fn ensure_threat_msg_column(pool: &SqlitePool) -> Result<(), sqlx::Error> {
+    let columns: Vec<(String,)> = sqlx::query_as("SELECT name FROM pragma_table_info('Network_Threats')").fetch_all(pool).await?;
+    if columns.iter().any(|(name,)| name == "details_msg") {
+        return Ok(());
+    }
+    match sqlx::query("ALTER TABLE Network_Threats ADD COLUMN details_msg TEXT").execute(pool).await {
+        Ok(_) => tracing::info!("Network_Threats: added the details_msg column"),
+        // another request or process added it meanwhile
+        Err(e) if e.to_string().contains("duplicate column") => {}
+        Err(e) => return Err(e),
+    }
+    Ok(())
 }
 
 /// A user name is unique without case (s20t B19): the index is created when the table holds no
@@ -552,6 +573,18 @@ mod tests {
         assert!(ensure_unique_usernames_nocase(&fresh).await.unwrap(), "idempotent");
         let twin = sqlx::query("INSERT INTO users (username, password) VALUES ('BOB', 'y')").execute(&fresh).await;
         assert!(matches!(twin, Err(sqlx::Error::Database(e)) if e.is_unique_violation()));
+    }
+
+    #[tokio::test]
+    async fn startup_adds_the_threat_message_column() {
+        let pool = memory_pool().await;
+        init_db_at_startup(&pool).await;
+        init_db_at_startup(&pool).await;
+        let columns: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM pragma_table_info('Network_Threats') WHERE name = 'details_msg'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(columns, 1, "added at startup, not on the first threat");
     }
 
     #[tokio::test]

@@ -1,10 +1,21 @@
 #!/bin/sh
-# Debian package (cargo deb): runtime folders of /opt/omnia, readable only by root (the service user).
+# Debian package (cargo deb): the unprivileged account the service runs as (omnia.service) and the
+# only folders of /opt/omnia it may write. Safe to run again: an upgrade from a package that ran as
+# root hands its data over to the account.
 set -e
 if [ "$1" = "configure" ]; then
-    mkdir -p /opt/omnia/data /opt/omnia/logs
-    chmod 700 /opt/omnia/data
+    getent group omnia >/dev/null || groupadd --system omnia
+    getent passwd omnia >/dev/null || useradd --system --gid omnia --home-dir /opt/omnia \
+        --no-create-home --shell /usr/sbin/nologin omnia
+    mkdir -p /opt/omnia/data /opt/omnia/logs /opt/omnia/.omnia_quarantine
+    chown -R omnia:omnia /opt/omnia/data /opt/omnia/logs /opt/omnia/.omnia_quarantine
+    chmod 700 /opt/omnia/data /opt/omnia/.omnia_quarantine
     chmod 750 /opt/omnia/logs
+    # an Admin's .env stays root's, the service only reads it
+    if [ -f /opt/omnia/.env ]; then
+        chgrp omnia /opt/omnia/.env
+        chmod 640 /opt/omnia/.env
+    fi
 fi
 #DEBHELPER#
 exit 0

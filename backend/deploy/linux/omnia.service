@@ -2,10 +2,13 @@
 Description=Omnia-Network (Rust, port 8000)
 After=network.target
 
-# Packaged copy (cargo deb) of backend/deploy/omnia-gateway.service: the same settings with the
-# project folder at /opt/omnia. The package installs it disabled: `sudo systemctl enable --now omnia`.
+# Packaged unit (cargo deb): the project folder is /opt/omnia and the service runs as the
+# unprivileged account `omnia` that the package creates. Logs go to the journal (journalctl -u omnia).
+# The package installs it disabled: `sudo systemctl enable --now omnia`.
 [Service]
 Type=simple
+User=omnia
+Group=omnia
 WorkingDirectory=/opt/omnia
 Environment=OMNIA_PROJECT_ROOT=/opt/omnia
 # Only this machine reaches Omnia until the Admin opens it (e.g. 0.0.0.0:8000 behind the firewall)
@@ -24,8 +27,32 @@ RestartSec=3
 TimeoutStopSec=4
 MemoryHigh=320M
 MemoryMax=384M
-StandardOutput=append:/opt/omnia/logs/gateway.log
-StandardError=append:/opt/omnia/logs/gateway.log
+
+# One capability: CAP_NET_RAW for the system `ping` of the network monitor and the scans. Without it
+# `ping` does not even start under NoNewPrivileges. Left off on purpose (backend/deploy/README-platforms.md):
+# CAP_NET_ADMIN (device isolation in the firewall, cable test) and reading /var/log/ufw.log.
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=yes
+# The whole system is read-only for Omnia, apart from its data, logs and file quarantine
+ProtectSystem=strict
+ReadWritePaths=/opt/omnia/data /opt/omnia/logs -/opt/omnia/.omnia_quarantine
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+# No RestrictNamespaces: the Agent Shield sandbox starts its agents in their own namespaces
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+UMask=0027
 
 [Install]
 WantedBy=multi-user.target

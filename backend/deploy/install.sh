@@ -38,17 +38,15 @@ if [ "$EUID" -ne 0 ]; then
     SUDO_CMD="sudo"
 fi
 
-# 2. Verifica o installazione Docker
+# 2. Verifica Docker. Lo script non lo installa: non scarica né esegue script remoti con sudo.
 if ! command -v docker &> /dev/null; then
-    echo -e "${YELLOW}==>${NC} Docker non rilevato. Avvio installazione automatica Docker Engine..."
-    curl -fsSL https://get.docker.com -o get-docker.sh
-    $SUDO_CMD sh get-docker.sh
-    rm -f get-docker.sh
-    $SUDO_CMD systemctl enable --now docker || true
-    echo -e "${GREEN}[OK]${NC} Docker installato con successo."
-else
-    echo -e "${GREEN}[OK]${NC} Docker già presente: $(docker --version)"
+    echo -e "${RED}[ERRORE]${NC} Docker non è installato."
+    echo "  Installalo dai pacchetti della tua distribuzione (per esempio: sudo apt install docker.io)"
+    echo "  oppure seguendo la documentazione ufficiale: https://docs.docker.com/engine/install/"
+    echo "  Poi rilancia questo script."
+    exit 1
 fi
+echo -e "${GREEN}[OK]${NC} Docker già presente: $(docker --version)"
 
 # 3. Verifica Docker Compose
 if ! docker compose version &> /dev/null && ! command -v docker-compose &> /dev/null; then
@@ -99,10 +97,14 @@ echo -e "${GREEN}  🎉 INSTALLAZIONE COMPLETATA CON SUCCESSO! OMNIA-NETWORK È 
 echo -e "${GREEN}==============================================================================${NC}"
 echo ""
 echo -e "  🌐 Accedi alla Web Dashboard all'indirizzo:"
-echo -e "     ${CYAN}http://${SERVER_IP}:${SERVER_PORT}${NC}"
+echo -e "     ${CYAN}https://${SERVER_IP}:${SERVER_PORT}${NC}"
+echo "     Il certificato è firmato dalla CA locale di Omnia: al primo accesso il browser avvisa."
+echo "     (Con OMNIA_HTTPS=off l'indirizzo è http://.)"
 echo ""
 echo -e "  🏢 Per collegare magazzini periferici (Magazzino 2, 3, ecc.):"
 echo -e "     Esegui nella sede periferica il container leggero della sonda:"
 echo -e "     ${YELLOW}docker run -d --name omnia-probe --network host -e OMNIA_SERVER_URL=\"http://${SERVER_IP}:${SERVER_PORT}\" -e SITE_NAME=\"Magazzino 2\" omnia-edge-probe${NC}"
+echo "     La sonda usa http:// perché non si fida ancora del certificato locale di Omnia:"
+echo "     il suo traffico non è cifrato, usala solo su una VPN o una rete fidata."
 echo ""
 echo -e "${GREEN}==============================================================================${NC}"
