@@ -18,7 +18,7 @@ pub const RELEASE_PUBLIC_KEY_B64: &str = "HLE2yy1l79Q+MMYLflFGvQbRYmK8E5RMVnk9ja
 
 /// Public half of the reserve release key (raw 32 bytes, base64), or empty while the maintainer has
 /// not generated it. Paste the `.pub.b64` line `backend/tools/release_keys.sh` prints here.
-pub const RELEASE_RESERVE_PUBLIC_KEY_B64: &str = "";
+pub const RELEASE_RESERVE_PUBLIC_KEY_B64: &str = "uvi+Ed1FJ/D2SXfa0imfcF4Fqsb21/IAfbGrVLDE8WA=";
 
 /// The release public keys a signature may come from: the release key, then the reserve key when
 /// its slot is filled.

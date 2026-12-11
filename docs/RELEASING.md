@@ -160,6 +160,10 @@ The full process (reporting, timelines, supported versions) is in `docs/SECURITY
    (`--target`), with the English notes, the pre-release flag for beta, and the assets (offline bundles
    included).
    The tag is created by GitHub on that commit; run `git fetch --tags` afterwards.
+   The public repository holds clean snapshots (`git archive` of the release commit), not this
+   repository's history: set `OMNIA_RELEASE_PUBLIC_COMMIT=<public commit id>` and the script tags that
+   commit instead, after checking that its files are exactly those of the built commit (export-ignore
+   files left out).
 7. Push the release commit to `master` if it is not there yet.
 
 `OMNIA_RELEASE_SKIP_BUILD=1` packs the binaries already in the target folder instead of running cargo

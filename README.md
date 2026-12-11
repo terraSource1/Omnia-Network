@@ -180,8 +180,13 @@ All screenshots come from a fresh installation filled with invented demo data (d
 
 ## Quick start
 
-You need a Linux or Windows machine in the network you want to watch, and a recent stable
-[Rust toolchain](https://rustup.rs). Linux is the reference platform.
+You need a Linux or Windows machine in the network you want to watch. Ready-made packages for
+Linux and Windows are on the [Releases](https://github.com/terraSource1/Omnia-Network/releases)
+page. To build it yourself you need a recent stable [Rust toolchain](https://rustup.rs) and a C
+compiler: on Debian or Ubuntu `sudo apt install build-essential git curl`, on Fedora
+`sudo dnf install gcc git curl`, on Windows Git and the Visual Studio Build Tools with the
+"Desktop development with C++" workload. The build needs about 4 GB of RAM and 5 GB of disk.
+Linux is the reference platform.
 
 ```bash
 git clone https://github.com/terraSource1/Omnia-Network.git
@@ -191,8 +196,14 @@ cd ..
 ./backend/target/release/omnia_backend_rust
 ```
 
-Then open **`https://<this-machine>:8000`** in your browser. Omnia creates its own certificate
-authority on the first start: accept the browser warning once, or install the certificate from
+A new installation starts passive and answers only on this computer: open
+**`http://127.0.0.1:8000`** in a browser on the same machine. The first start asks for a one-time
+setup code that Omnia writes to `data/setup_code.txt` (readable by the owner only).
+
+To reach Omnia from the other PCs of your network, set `OMNIA_GATEWAY_ADDR=0.0.0.0:8000` (or
+`gateway_addr` in the configuration file, see [docs/CONFIGURATION.md](docs/CONFIGURATION.md)) and
+open **`https://<this-machine>:8000`**. Omnia then turns its built-in HTTPS on and creates its own
+certificate authority: accept the browser warning once, or install the certificate from
 *Configuration → System → HTTPS* on your PCs and phones.
 
 The first start walks you through five short steps:
@@ -214,9 +225,8 @@ administrator confirms once that the installation may scan this network.
   ```bash
   docker compose -f backend/deploy/docker-compose.yml up -d
   ```
-- **System service and packages**: `.deb`, `.msi`, launchd and systemd units, see
+- **System service and packages**: `.deb`, `.msi` and systemd units, see
   [backend/deploy/README-platforms.md](backend/deploy/README-platforms.md).
-- **This computer only**: set `OMNIA_GATEWAY_ADDR=127.0.0.1:8000` and open `http://127.0.0.1:8000`.
 - **Small machines**: `OMNIA_PROFILE=lite` in `.env` uses a smaller malware hash list and a
   statistics-only anomaly detector.
 

@@ -98,7 +98,28 @@ else
 fi
 ASSETS+=("$DIR/SHA256SUMS")
 
-CMD=(gh release create "$TAG" --repo "$REPO" --target "$COMMIT" --title "$TITLE" --notes-file "$NOTES_FILE" "${FLAGS[@]}" "${ASSETS[@]}")
+# The public repository holds clean snapshots, not this repository's history: OMNIA_RELEASE_PUBLIC_COMMIT
+# names the public commit to tag, accepted only when its file tree is exactly the built commit's tree.
+TARGET="$COMMIT"
+if [[ -n "${OMNIA_RELEASE_PUBLIC_COMMIT:-}" ]]; then
+    [[ "$OMNIA_RELEASE_PUBLIC_COMMIT" =~ ^[0-9a-f]{40}$ ]] || die "OMNIA_RELEASE_PUBLIC_COMMIT must be a full commit id"
+    require_tools gh
+    PUBLIC_TREE="$(gh api "repos/$REPO/commits/$OMNIA_RELEASE_PUBLIC_COMMIT" --jq .commit.tree.sha)" \
+        || die "commit $OMNIA_RELEASE_PUBLIC_COMMIT is not in $REPO"
+    # the snapshot is `git archive` of the built commit: its tree leaves out the export-ignore files
+    EXPORT_INDEX="$WORK/export-index"
+    GIT_INDEX_FILE="$EXPORT_INDEX" git -C "$ROOT" read-tree "$COMMIT"
+    GIT_INDEX_FILE="$EXPORT_INDEX" git -C "$ROOT" ls-files -z \
+        | GIT_INDEX_FILE="$EXPORT_INDEX" git -C "$ROOT" check-attr -z --stdin --cached export-ignore \
+        | python3 -c 'import sys; f=sys.stdin.buffer.read().split(b"\0"); sys.stdout.buffer.write(b"".join(f[i]+b"\0" for i in range(0, len(f)-2, 3) if f[i+2]==b"set"))' \
+        | GIT_INDEX_FILE="$EXPORT_INDEX" git -C "$ROOT" rm -q --cached --pathspec-from-file=- --pathspec-file-nul
+    [[ "$PUBLIC_TREE" == "$(GIT_INDEX_FILE="$EXPORT_INDEX" git -C "$ROOT" write-tree)" ]] \
+        || die "the public commit $OMNIA_RELEASE_PUBLIC_COMMIT does not hold the same files as the built commit $COMMIT"
+    TARGET="$OMNIA_RELEASE_PUBLIC_COMMIT"
+    printf 'Public commit %s holds exactly the files of the built commit %s.\n' "$TARGET" "$COMMIT"
+fi
+
+CMD=(gh release create "$TAG" --repo "$REPO" --target "$TARGET" --title "$TITLE" --notes-file "$NOTES_FILE" "${FLAGS[@]}" "${ASSETS[@]}")
 printf 'Signatures verified. The command that publishes %s:\n\n' "$TAG"
 printf '%q ' "${CMD[@]}"
 printf '\n\n'
