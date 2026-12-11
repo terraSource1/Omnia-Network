@@ -28,8 +28,14 @@ jobs:
           $name = "omnia-$v-windows-x86_64-install.zip"
           $url = "https://github.com/${{ github.repository }}/releases/download/v$v"
           Invoke-WebRequest "$url/$name" -OutFile "$env:USERPROFILE\Downloads\$name" -UseBasicParsing
-          Invoke-WebRequest "$url/$name.sha256" -OutFile "$name.sha256" -UseBasicParsing
-          $want = ((Get-Content "$name.sha256" -Raw).Split(' ')[0]).Trim().ToLower()
+          # SHA256SUMS lists the kit from 0.3.1 on; 0.3.0 had a separate .sha256 file
+          Invoke-WebRequest "$url/SHA256SUMS" -OutFile SHA256SUMS -UseBasicParsing
+          $line = Get-Content SHA256SUMS | Where-Object { $_ -match "^[0-9a-f]{64}  $([regex]::Escape($name))$" }
+          if (-not $line) {
+            Invoke-WebRequest "$url/$name.sha256" -OutFile "$name.sha256" -UseBasicParsing
+            $line = Get-Content "$name.sha256" -Raw
+          }
+          $want = ("$line".Split(' ')[0]).Trim().ToLower()
           $got = (Get-FileHash "$env:USERPROFILE\Downloads\$name" -Algorithm SHA256).Hash.ToLower()
           if ($want -ne $got) { throw "SHA-256 mismatch: $got != $want" }
           "KIT=$env:USERPROFILE\Downloads\$name" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
@@ -65,6 +71,8 @@ jobs:
       - name: Uninstall
         if: always()
         run: |
-          powershell -ExecutionPolicy Bypass -File $env:ProgramData\Omnia\backend\deploy\windows\uninstall_service.ps1
+          $uninstall = "$env:ProgramData\Omnia\backend\deploy\windows\uninstall_service.ps1"
+          if (-not (Test-Path $uninstall)) { 'nothing was installed'; exit 0 }
+          powershell -ExecutionPolicy Bypass -File $uninstall
           if (Get-Service Omnia -ErrorAction SilentlyContinue) { throw 'the Omnia service is still registered' }
           Get-Content "$env:ProgramData\Omnia\logs\omnia_service.log" -Tail 40 -ErrorAction SilentlyContinue
