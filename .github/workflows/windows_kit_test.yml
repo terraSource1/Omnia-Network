@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Installs a published Windows install kit exactly as the install guide says, checks it and removes it.
+name: Windows install kit test
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version (no leading v)
+        required: true
+        default: 0.3.0
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    name: Install the published kit on Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      BASE: http://127.0.0.1:8000
+    steps:
+      - name: Download the kit and check its SHA-256
+        run: |
+          $v = '${{ inputs.version }}'
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "bad version $v" }
+          $name = "omnia-$v-windows-x86_64-install.zip"
+          $url = "https://github.com/${{ github.repository }}/releases/download/v$v"
+          Invoke-WebRequest "$url/$name" -OutFile "$env:USERPROFILE\Downloads\$name" -UseBasicParsing
+          Invoke-WebRequest "$url/$name.sha256" -OutFile "$name.sha256" -UseBasicParsing
+          $want = ((Get-Content "$name.sha256" -Raw).Split(' ')[0]).Trim().ToLower()
+          $got = (Get-FileHash "$env:USERPROFILE\Downloads\$name" -Algorithm SHA256).Hash.ToLower()
+          if ($want -ne $got) { throw "SHA-256 mismatch: $got != $want" }
+          "KIT=$env:USERPROFILE\Downloads\$name" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Unpack, unblock and install as the guide says
+        run: |
+          Expand-Archive $env:KIT -DestinationPath $env:ProgramData
+          Get-ChildItem -Recurse $env:ProgramData\Omnia | Unblock-File
+          $out = (powershell -ExecutionPolicy Bypass -File $env:ProgramData\Omnia\backend\deploy\windows\install_service.ps1 2>&1 | Out-String)
+          if ($LASTEXITCODE -ne 0) { $out; throw "install_service.ps1 exited $LASTEXITCODE" }
+          $m = [regex]::Match($out, 'enter this setup code: (\S+)')
+          if (-not $m.Success) { $out; throw 'the installer did not show the first-run setup code' }
+          "::add-mask::$($m.Groups[1].Value)"
+          $out
+
+      - name: The service runs as NT SERVICE\Omnia, answers only on 127.0.0.1 and serves the pages
+        run: |
+          $svc = Get-CimInstance Win32_Service -Filter "Name='Omnia'"
+          "service: $($svc.State) as $($svc.StartName)"
+          if ($svc.State -ne 'Running' -or $svc.StartName -ne 'NT SERVICE\Omnia') { throw 'service not running as NT SERVICE\Omnia' }
+          $status = Invoke-RestMethod "$env:BASE/api/setup/status"
+          if ($status.initialized -or -not $status.setup_code_required) { throw "unexpected setup status: $($status | ConvertTo-Json -Compress)" }
+          $login = Invoke-WebRequest "$env:BASE/login.html" -UseBasicParsing
+          if ($login.StatusCode -ne 200) { throw "login page $($login.StatusCode)" }
+          $listen = Get-NetTCPConnection -State Listen -OwningProcess $svc.ProcessId | Select-Object -ExpandProperty LocalAddress -Unique
+          "listening on: $($listen -join ', ')"
+          if ($listen | Where-Object { $_ -ne '127.0.0.1' }) { throw 'listens beyond 127.0.0.1' }
+          $sha = (Invoke-WebRequest "$env:BASE/api/endpoint/install/package/windows-x86_64/sha256" -UseBasicParsing).Content
+          "agent package sha256: $sha"
+
+      - name: Uninstall
+        if: always()
+        run: |
+          powershell -ExecutionPolicy Bypass -File $env:ProgramData\Omnia\backend\deploy\windows\uninstall_service.ps1
+          if (Get-Service Omnia -ErrorAction SilentlyContinue) { throw 'the Omnia service is still registered' }
+          Get-Content "$env:ProgramData\Omnia\logs\omnia_service.log" -Tail 40 -ErrorAction SilentlyContinue
