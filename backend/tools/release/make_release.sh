@@ -92,7 +92,7 @@ TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/backend/target}"
 # platform -> (cargo target triple or "" for the host, binary file name)
 declare -A TRIPLE=([linux-x86_64]="" [windows-x86_64]="x86_64-pc-windows-gnu")
 declare -A BINARY=([linux-x86_64]="omnia_backend_rust" [windows-x86_64]="omnia_backend_rust.exe")
-ALL_PLATFORMS=(linux-x86_64 windows-x86_64 linux-aarch64 macos-x86_64 macos-aarch64)
+ALL_PLATFORMS=(linux-x86_64 windows-x86_64 linux-aarch64)  # macOS is not supported
 PLATFORMS=()
 
 binary_path() {
