@@ -72,15 +72,22 @@ New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\$ServiceName" -N
 Start-Service -Name $ServiceName
 Write-Host "Omnia service started as ${account}: http://$Listen (log: $Root\logs\omnia_service.log)"
 
-# The first-run setup code: Omnia writes it on its first start into a file only administrators can
-# read. This script runs as Administrator, so it shows the code once here.
+# The first-run setup code: Omnia writes it into a file only administrators can read when its
+# setup status is first asked. This script runs as Administrator, so it asks (on this computer)
+# and shows the code once here. An install that is already set up needs no code.
 $codeFile = Join-Path $Root 'data\setup_code.txt'
-foreach ($i in 1..30) { if (Test-Path $codeFile) { break }; Start-Sleep -Seconds 1 }
-if (Test-Path $codeFile) {
+$statusUrl = "http://127.0.0.1:$($Listen.Split(':')[1])/api/setup/status"
+$status = $null
+foreach ($i in 1..30) {
+    try { $status = Invoke-RestMethod -Uri $statusUrl -UseBasicParsing -TimeoutSec 5; break } catch { Start-Sleep -Seconds 1 }
+}
+if ($status -and $status.initialized) {
+    Write-Host 'Omnia is already set up: log in with your account.'
+} elseif ($status -and (Test-Path $codeFile)) {
     $setupCode = (Get-Content $codeFile -Raw).Trim()
     Write-Host ''
     Write-Host "First run: open http://$Listen in a browser and enter this setup code: $setupCode"
     Write-Host "(it is also in $codeFile, readable by administrators only)"
 } else {
-    Write-Host "No setup code yet: when Omnia asks for one, read it in $codeFile (as Administrator)."
+    Write-Host "Omnia did not answer yet: when it asks for a setup code, read it in $codeFile (as Administrator)."
 }

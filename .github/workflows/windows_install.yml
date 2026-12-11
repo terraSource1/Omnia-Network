@@ -60,7 +60,14 @@ jobs:
           Copy-Item backend\deploy\README-platforms.md (Join-Path $r 'backend\deploy')
 
       - name: Install the service (install_service.ps1)
-        run: powershell -ExecutionPolicy Bypass -File "$env:OMNIA_ROOT\backend\deploy\windows\install_service.ps1"
+        run: |
+          $out = (powershell -ExecutionPolicy Bypass -File "$env:OMNIA_ROOT\backend\deploy\windows\install_service.ps1" 2>&1 | Out-String)
+          if ($LASTEXITCODE -ne 0) { $out; throw "install_service.ps1 exited $LASTEXITCODE" }
+          # the code of a throwaway machine, still kept out of the public log
+          $m = [regex]::Match($out, 'enter this setup code: (\S+)')
+          if (-not $m.Success) { $out; throw 'the installer did not show the first-run setup code' }
+          "::add-mask::$($m.Groups[1].Value)"
+          $out
 
       - name: The service answers, runs as NT SERVICE\Omnia, listens only on 127.0.0.1:8000
         run: |

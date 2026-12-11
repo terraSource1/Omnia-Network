@@ -1317,7 +1317,8 @@ RUST_ONLY_TABLES = {"ssh_hosts", "host_inventory_meta", "host_packages", "host_p
                     # technical cards (4e A) and network device configurations (4e B), made at start
                     "asset_profiles", "netconfig_devices", "netconfig_versions",
                     # release 0.3.0: host firewall blocks, proposals and rules; server agent tokens
-                    "host_firewall_blocks", "host_firewall_proposals", "host_firewall_rules", "server_agent_tokens"}
+                    "host_firewall_blocks", "host_firewall_proposals", "host_firewall_rules", "server_agent_tokens",
+                    "shield_protections"}
 # The floor plan's table: Python created it, Rust drops it since the feature was removed in session 5.
 FLOOR_PLAN_TABLES = {"Planimetria_Hardware_Markers"}
 

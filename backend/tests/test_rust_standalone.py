@@ -388,7 +388,9 @@ RUST_STARTUP_TABLES = ("login_bans", "login_account_locks", "login_known_ips",
                        "asset_profiles", "netconfig_devices", "netconfig_versions", "structure_sites",
                        "structure_buildings", "structure_floors", "structure_zones", "structure_device_zones",
                        "structure_zone_sites", "integrity_baseline", "integrity_state",
-                       "host_firewall_blocks", "host_firewall_proposals", "host_firewall_rules")
+                       "host_firewall_blocks", "host_firewall_proposals", "host_firewall_rules",
+                       # Shield protections follow the firewall mode from the first start (0.3.0)
+                       "shield_protections")
 # Settings Rust writes once at start that Python never had: the places conversion (4p) and the
 # release 0.3.0 migration good_neighbour_v1 (passive values on a fresh database)
 RUST_STARTUP_SETTINGS = _parity.RUST_STARTUP_SETTINGS

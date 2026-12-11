@@ -232,7 +232,8 @@ KEEP_TABLES = ("ai_guardrail_stats",)
 SUPPORT_SECRET = "parity-support-challenge-secret-0028"
 RUST_STARTUP_SETTINGS = ("structure_rooms_v2", "migration_good_neighbour_v1", "egress_consent", "egress_rules_auto",
                          "egress_threat_feeds", "egress_threat_news", "egress_update_check", "egress_vuln_lists",
-                         "host_firewall_mode", "self_defense.traps")
+                         "host_firewall_mode", "self_defense.traps", "listen_default_addr",
+                         "host_firewall_legacy_cleanup_v1")
 PYTHON_DEPARTMENTS = ("Logistica / Spedizioni", "Produzione / Linee di Taglio", "Uffici / Direzione", "Werkstatt / Manutenzione")
 _baseline: dict | None = None
 

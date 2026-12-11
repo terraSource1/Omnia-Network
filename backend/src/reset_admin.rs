@@ -342,6 +342,9 @@ async fn run(args: Args) -> Result<i32, String> {
         return Ok(1);
     }
 
+    // release 0.3.0 migration before the first administrator exists: a brand-new install run through
+    // reset-admin before its first start stays passive instead of looking like an upgrade
+    crate::good_neighbour::run_at_startup(&pool).await;
     let outcome = reset_or_create_admin(&pool, &username, &password, args.generate_rescue_key).await.map_err(|e| e.to_string())?;
     println!("\n[✓] Administrator Credentials Successfully Synchronized:");
     println!("    - Status:       {}", outcome.action.to_uppercase());
@@ -406,6 +409,37 @@ mod tests {
 
     fn strings(items: &[&str]) -> Vec<String> {
         items.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[tokio::test]
+    async fn reset_admin_before_the_first_start_keeps_a_new_install_passive() {
+        let dir = std::env::temp_dir().join(format!("omnia-reset-first-start-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let args = |db: &str| Args {
+            username: Some("boss".into()),
+            password: Some("Recovered-Pass-99!".into()),
+            password_stdin: false,
+            generate_rescue_key: false,
+            list_users: false,
+            db_path: Some(dir.join(db)),
+        };
+        // brand-new database: the migration sees a fresh install, then the administrator is created
+        assert_eq!(run(args("fresh.db")).await, Ok(0));
+        let pool = db::open(&dir.join("fresh.db")).await.unwrap();
+        assert_eq!(crate::good_neighbour::recorded_listen_default(&pool).await.unwrap().as_deref(), Some(crate::config::DEFAULT_LISTEN_ADDR));
+        assert!(stored(&pool, "self_defense.traps").await.is_some_and(|t| t.contains("\"decoy_ports_enabled\":false")));
+        pool.close().await;
+        // a database that already had an administrator before 0.3.0 is still an upgrade
+        let old = db::open(&dir.join("old.db")).await.unwrap();
+        schema::init_db(&old).await.unwrap();
+        reset_or_create_admin(&old, "admin", "Old-Admin-Pass-42!", false).await.unwrap();
+        old.close().await;
+        assert_eq!(run(args("old.db")).await, Ok(0));
+        let pool = db::open(&dir.join("old.db")).await.unwrap();
+        assert_eq!(crate::good_neighbour::recorded_listen_default(&pool).await.unwrap().as_deref(), Some(crate::config::LEGACY_LISTEN_ADDR));
+        pool.close().await;
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[tokio::test]
