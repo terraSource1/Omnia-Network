@@ -112,6 +112,13 @@ def _module_of(node_id: str) -> str:
     return node_id.split("::", 1)[0]
 
 
+def recorded_paths(node_id: str, prefix: str) -> list[str]:
+    """The paths under `prefix`, in order, that the snapshot of test `node_id` recorded: the list fixed
+    at recording time, for a test whose requests depend on the machine (its mimetypes, say)."""
+    calls = _load(_module_of(node_id))["tests"].get(node_id, [])
+    return [call["path"] for call in calls if call["path"].startswith(prefix)]
+
+
 # ------------------------------------------------------------------ bodies
 
 def note_port(port: int) -> int:

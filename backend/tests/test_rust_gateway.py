@@ -8,6 +8,7 @@ LAN must never be mistaken for the local console.
 The Python backend runs in a subprocess on the same throwaway database as the rest of the
 suite (DB_PATH is set by conftest.py and inherited).
 """
+import hashlib
 import json
 import os
 import re
@@ -1355,7 +1356,11 @@ def test_system_backup_routes_match_python(servers, tmp_path):
     strip = lambda d: {k: v for k, v in d.items() if k != "filename"}
     assert strip(uploaded["gateway"]) == strip(uploaded["python"])
     metas = {side: json.loads((backups / (uploaded[side]["filename"][:-3] + ".meta.json")).read_text()) for side in uploaded}
-    assert _without(metas["gateway"], {"backup_filename", "timestamp"}) == _without(metas["python"], {"backup_filename", "timestamp"})
+    # the file's bytes carry the SQLite library version of the machine that made it: Rust's hash is
+    # checked against this file, the other fields against the recording
+    assert metas["gateway"]["sha256"] == hashlib.sha256(good.read_bytes()).hexdigest()
+    differ = {"backup_filename", "timestamp", "sha256"}
+    assert _without(metas["gateway"], differ) == _without(metas["python"], differ)
     for name in ("broken.db", "notes.txt"):
         with open(tmp_path / name, "rb") as f:
             content = f.read()

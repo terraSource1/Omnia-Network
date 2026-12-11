@@ -61,6 +61,15 @@ jobs:
         with:
           workspaces: backend
 
+      # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor; the Agent Shield sandbox
+      # then falls back to its port-only mode. Lifting it here tests the network-namespace mode too
+      # (the port-only mode has its own tests).
+      - name: Allow unprivileged user namespaces
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+
       - name: cargo test
         working-directory: backend
         run: cargo test

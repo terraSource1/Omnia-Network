@@ -241,7 +241,12 @@ async fn the_sandbox_blocks_every_escape_route_in_its_own_network_namespace() {
         return;
     }
     let helper = PathBuf::from(env!("CARGO_BIN_EXE_omnia_backend_rust"));
-    assert_eq!(host::current_for(false, &helper).await.network_isolation, "netns", "this host allows user namespaces");
+    if host::current_for(false, &helper).await.network_isolation != NetworkMode::Netns.id() {
+        // e.g. Ubuntu 24.04 with kernel.apparmor_restrict_unprivileged_userns=1: Omnia uses the
+        // port-only mode there, tested below
+        eprintln!("skipped: this host does not allow unprivileged user namespaces");
+        return;
+    }
     escape_case("shield-sandbox-escape-netns", None, NetworkMode::Netns).await;
 }
 
@@ -450,16 +455,32 @@ time.sleep(120)
 "#;
 
 /// The kill switch takes the whole tree down, revokes the token, and the agent stays killed
-/// until an Admin re-enables it.
+/// until an Admin re-enables it: in this host's default mode and in the port-only fallback.
 #[tokio::test]
 async fn the_kill_switch_kills_grandchildren_and_needs_a_reenable() {
     let _serial = SERIAL.lock().await;
     if !sandbox_possible() {
         return;
     }
-    let app = app("shield-sandbox-kill").await;
+    kill_switch_case("shield-sandbox-kill", None).await;
+}
+
+#[tokio::test]
+async fn the_kill_switch_kills_grandchildren_in_the_port_only_fallback() {
+    let _serial = SERIAL.lock().await;
+    if !sandbox_possible() {
+        return;
+    }
+    kill_switch_case("shield-sandbox-kill-port", Some(NetworkMode::PortOnly)).await;
+}
+
+async fn kill_switch_case(name: &str, network: Option<NetworkMode>) {
+    let app = app(name).await;
     let proxy = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = proxy.local_addr().unwrap().port();
+    let options = |source: PathBuf, port: u16| StartOptions { network, ..options(source, port) };
+    let helper = PathBuf::from(env!("CARGO_BIN_EXE_omnia_backend_rust"));
+    let netns = network.is_none() && host::current_for(false, &helper).await.network_isolation == NetworkMode::Netns.id();
     let agent_id = agent(&app, "family", &["python3", "probe.py"], 256, 16).await;
     let source = app_source(&app, FAMILY);
     let run_id = lifecycle::start_with(&app.ctx, agent_id, "admin", options(source.clone(), port)).await.unwrap();
@@ -469,9 +490,9 @@ async fn the_kill_switch_kills_grandchildren_and_needs_a_reenable() {
     let grandchild: i32 = wait_for_line(&app, agent_id, run_id, "GRANDCHILD").await[11..].trim().parse().unwrap();
     let root: i64 = sqlx::query_scalar("SELECT pid FROM shield_runs WHERE id = ?").bind(run_id).fetch_one(&app.pool).await.unwrap();
     assert!(!gone(grandchild) && !gone(child));
-    // the helper (in netns mode: the forwarder), the agent, its child and grandchild
+    // the agent, its child and grandchild, and in netns mode the helper's forwarder too
     let members = sandbox::watch::members(root as i32, root as i32);
-    assert!(members.len() >= 4, "{members:?}");
+    assert!(members.len() >= if netns { 4 } else { 3 }, "{members:?}");
     let tokens_before = tokens::active_count();
 
     sandbox::kill_agent(&app.ctx, agent_id, "kill_switch").await.unwrap();

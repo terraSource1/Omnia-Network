@@ -10,7 +10,6 @@ import gzip
 import hashlib
 import http.client
 import json
-import mimetypes
 import os
 import random
 import re
@@ -20,6 +19,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+import urllib.parse
 from datetime import datetime
 from pathlib import Path
 
@@ -258,10 +258,11 @@ def static_site(tmp_path_factory, servers):  # noqa: F811
     (docs / "404.html").write_text("<h1>docs 404</h1>")
     (docs / "readme.md").write_text("# docs")
     _pin_mtimes(root)
-    mimetypes.init()
-    extensions = sorted(set(mimetypes.types_map) | {".PNG", ".Js", ".HTML"})
-    names = [f"f{i}{ext}" for i, ext in enumerate(extensions)] + [
-        "a.js.gz", "a.tgz", "a.svgz", "a.tar.bz2", "a.gz", ".htaccess", "noext", "a.", "a.unknownext"]
+    # the file names the recording asked for (one per extension of the recording machine's mimetypes,
+    # plus odd names): taken from the snapshot, so a machine with another mime.types asks the same
+    names = [urllib.parse.unquote(path[len("/mime/"):]) for path in _parity.recorded_paths(
+        "tests/test_rust_standalone.py::test_static_content_types_match_python_for_every_extension", "/mime/")]
+    assert len(names) > 1000, "the snapshot holds the recorded file names"
     for name in names:
         (web / "mime" / name).write_text("x")
 
