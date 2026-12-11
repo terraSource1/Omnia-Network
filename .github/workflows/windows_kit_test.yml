@@ -57,8 +57,10 @@ jobs:
           $listen = Get-NetTCPConnection -State Listen -OwningProcess $svc.ProcessId | Select-Object -ExpandProperty LocalAddress -Unique
           "listening on: $($listen -join ', ')"
           if ($listen | Where-Object { $_ -ne '127.0.0.1' }) { throw 'listens beyond 127.0.0.1' }
-          $sha = (Invoke-WebRequest "$env:BASE/api/endpoint/install/package/windows-x86_64/sha256" -UseBasicParsing).Content
-          "agent package sha256: $sha"
+          # the agent the server hands out once an Admin turns endpoint agents on (off on a passive install)
+          $agent = "$env:ProgramData\Omnia\agent_dist\windows-x86_64\omnia-agent.exe"
+          if (-not (Test-Path $agent)) { throw "$agent is missing from the kit" }
+          & $agent --version
 
       - name: Uninstall
         if: always()
