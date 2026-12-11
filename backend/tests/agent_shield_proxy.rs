@@ -341,7 +341,8 @@ async fn proxy_broker_and_guard_end_to_end() {
 
     // ---- the audit: traffic per host once the run ended, refusals, upstream calls, never a secret
     let mut allowed_rows = Vec::new();
-    for _ in 0..50 {
+    // written right after the sweep closed the tunnel; a busy CI runner can take seconds for it
+    for _ in 0..200 {
         allowed_rows = audit_rows(&app, "egress_allowed").await;
         if allowed_rows.iter().any(|r| r["run_id"] == 9101) {
             break;

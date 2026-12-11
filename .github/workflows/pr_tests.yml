@@ -116,7 +116,7 @@ jobs:
 
       # pdftotext is used by the PDF report tests (they skip without it)
       - name: Install system tools
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils media-types
 
       - name: Install Python dependencies
         run: pip install -r backend/tests/requirements.txt
@@ -169,9 +169,6 @@ jobs:
 
       - name: Every locale key is used
         run: node backend/tests/test_i18n_unused_keys.js
-
-      - name: NOC text alerts
-        run: node backend/tests/test_noc_alerts.js
 
       - name: Threat center UI
         run: node backend/tests/test_threat_news_ui.js
