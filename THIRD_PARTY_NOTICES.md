@@ -125,7 +125,7 @@ are Omnia's brand and are not licensed under the AGPL (see the trademark policy)
 
 | File | First committed | Author / tool | Licence |
 |---|---|---|---|
-| `favicon.png`, `favicon-48.png`, `pwa/icon-*.png` | 2026-11-21 | generated with Pillow and DejaVu Sans Bold (a plain letter "O", no drawing) | script output, no separate licence |
+| `favicon.png`, `favicon-48.png`, `pwa/icon-*.png` (the Omnia symbol) | 2026-09-19; back as the app and tab icon 2026-12-11 | Salvatore Lombardo (TerraSource), the owner; the 32 and 48 px favicons are scaled down from the 512 px icon with Pillow | Omnia brand, all rights reserved (see the trademark policy) |
 
 The PNG files carry no author or software metadata.
 

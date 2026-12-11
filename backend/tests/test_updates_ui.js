@@ -220,6 +220,9 @@ async function main() {
     assert(root.innerHTML.includes(tx('updates.last_check_never')) && !root.innerHTML.includes('id="updates-up-to-date"'), 'never checked');
     root = await mounted(status({ last_check_code: 'rate_limited' }));
     assert(root.innerHTML.includes(tx('server_msg.updates.error.rate_limited')), 'last check problem in words');
+    // the server stores "ok" after a check that worked: no problem banner
+    root = await mounted(status({ last_check_code: 'ok' }));
+    assert(!root.innerHTML.includes('updates-banner-warn') && !root.innerHTML.includes(tx('updates.error.unknown', { code: 'ok' })), 'a check that worked is no problem');
     timers.length = 0;
     root = await mounted(status({ state: 'installing' }));
     assert(root.innerHTML.includes('id="updates-restarting"') && U.restart.isRunning(), 'installing: waits for the restart');
@@ -309,6 +312,14 @@ async function main() {
     await U.view.checkNow();
     assert(toasts.some(([m]) => m === t('updates.toast.check_new', { version: '1.2.0' })), 'new version toast');
     assert(root.innerHTML.includes('updates-security-badge'), 'card shown after the check');
+    answers['POST /api/updates/check'] = { ok: true, status: 200, data: status({ last_check_code: 'ok' }) };
+    toasts.length = 0;
+    await U.view.checkNow();
+    assert(toasts.some(([m]) => m === t('updates.toast.check_new', { version: '1.2.0' })) && !toasts.some(([, type]) => type === 'error'), 'a check that worked ("ok") shows the new version');
+    answers['POST /api/updates/check'] = { ok: true, status: 200, data: status({ last_check_code: 'ok', latest: null }) };
+    toasts.length = 0;
+    await U.view.checkNow();
+    assert(toasts.some(([m]) => m === t('updates.up_to_date')) && !toasts.some(([, type]) => type === 'error'), 'a check that worked ("ok") and found nothing: up to date');
     answers['POST /api/updates/check'] = { ok: false, status: 409, data: { detail: 'busy', msg: { code: 'updates.error.busy' } } };
     toasts.length = 0;
     await U.view.checkNow();

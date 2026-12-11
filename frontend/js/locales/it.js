@@ -496,6 +496,8 @@ window.omniaLocales['it'] = {
     "endpoint.enrol.command": "Comando da eseguire sul PC (prompt da Amministratore):",
     "endpoint.enrol.create": "Crea codice di registrazione",
     "endpoint.enrol.error": "Codice non creato.",
+    "endpoint.enrol.code_copied": "Codice copiato",
+    "endpoint.enrol.copy_failed": "Copia non disponibile: seleziona il codice e copialo con Ctrl+C",
     "endpoint.enrol.expires": "Scade: {when}",
     "endpoint.enrol.os": "Sistema del PC",
     "endpoint.hits.col.host": "PC",

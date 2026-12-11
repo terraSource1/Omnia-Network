@@ -107,8 +107,9 @@
         return String(id === null || id === undefined ? '' : id);
     }
 
+    // "ok" is what the server stores after a check that worked
     function errorText(code) {
-        if (code === null || code === undefined || code === '') return '';
+        if (code === null || code === undefined || code === '' || code === 'ok') return '';
         if (has(ERROR, code)) return t(ERROR[code]);
         return t('updates.error.unknown', { code: String(code) });
     }

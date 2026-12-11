@@ -125,18 +125,23 @@
             <p class="endpoint-muted">${esc(t('endpoint.enrol.docs'))}</p>`;
     }
 
+    /// The one-time code is shown outside the folded "Other ways" part, so it stays in sight
+    /// (it is shown only once), with a button that copies it.
+    function renderCode(code) {
+        return `<div class="endpoint-code-box" role="status">
+                   <p>${esc(t('endpoint.enrol.code_once'))}</p>
+                   <p><code id="endpoint-enrol-code" class="endpoint-code">${esc(code.code)}</code>
+                   <button type="button" class="btn" data-on-click="Omnia.endpoint.agents.copyCode">${esc(t('endpoint.connect.copy'))}</button></p>
+                   <p class="endpoint-muted">${esc(t('endpoint.enrol.expires', { when: when(code.expires_at) }))}</p>
+                   ${enrolCommands(code)}
+               </div>`;
+    }
+
     function renderEnrol() {
         if (!isAdmin()) return '';
         const busy = state.busy ? 'disabled' : '';
-        const code = state.code
-            ? `<div class="endpoint-code-box" role="status">
-                   <p>${esc(t('endpoint.enrol.code_once'))}</p>
-                   <p><code class="endpoint-code">${esc(state.code.code)}</code></p>
-                   <p class="endpoint-muted">${esc(t('endpoint.enrol.expires', { when: when(state.code.expires_at) }))}</p>
-                   ${enrolCommands(state.code)}
-               </div>`
-            : '';
-        return `<details class="endpoint-connect-manual"><summary>${esc(t('endpoint.connect.advanced'))}</summary>
+        const code = state.code ? renderCode(state.code) : '';
+        return `${code}<details class="endpoint-connect-manual"><summary>${esc(t('endpoint.connect.advanced'))}</summary>
             <p class="endpoint-muted">${esc(t('endpoint.connect.advanced_note'))}</p>
             <div class="endpoint-enrol">
                 <label>${esc(t('endpoint.enrol.os'))}
@@ -147,7 +152,7 @@
                     </select>
                 </label>
                 <button type="button" class="btn" ${busy} data-on-click="Omnia.endpoint.agents.createCode">${esc(t('endpoint.enrol.create'))}</button>
-            </div>${Omnia.monitoringNotice ? Omnia.monitoringNotice.shortHtml() : ''}${code}</details>`;
+            </div>${Omnia.monitoringNotice ? Omnia.monitoringNotice.shortHtml() : ''}</details>`;
     }
 
     function renderHits() {
@@ -255,6 +260,21 @@
         return run(async () => {
             state.code = await Omnia.api.post(BASE + 'agents/enrolment-codes', { os });
         }, 'endpoint.enrol.error');
+    }
+
+    /// Copies the one-time enrolment code to the clipboard (the code stays in state until the page is left).
+    async function copyCode() {
+        const code = state.code && state.code.code;
+        if (!code) return;
+        try {
+            await navigator.clipboard.writeText(String(code));
+            toast(t('endpoint.enrol.code_copied'), 'success');
+        } catch (e) {
+            // plain http on a LAN has no clipboard API: select the code, Ctrl+C copies it
+            const shown = document.getElementById('endpoint-enrol-code');
+            if (shown && typeof window.getSelection === 'function') window.getSelection().selectAllChildren(shown);
+            toast(t('endpoint.enrol.copy_failed'), 'warning');
+        }
     }
 
     async function revoke(id) {
@@ -376,7 +396,7 @@
 
     Omnia.endpoint = Omnia.endpoint || {};
     Omnia.endpoint.agents = {
-        mount, load, refresh, toggle, toggleHost, toggleRetired, toggleConnect, setFilter, openList, createCode, revoke, remove, uninstall,
+        mount, load, refresh, toggle, toggleHost, toggleRetired, toggleConnect, setFilter, openList, createCode, copyCode, revoke, remove, uninstall,
         cancelUninstall, details, state
     };
 })(window);

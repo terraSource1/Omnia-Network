@@ -12,6 +12,8 @@ if [ "$1" = "configure" ]; then
         echo "Omnia agent installed, not enrolled. Next steps (code from Omnia > Endpoint, Admin):"
         echo "  export OMNIA_ENROL_CODE='<code>'"
         echo "  sudo --preserve-env=OMNIA_ENROL_CODE omnia-agent enrol --server https://<omnia>:8000 --public-key <hex> --cert-sha256 <hex>"
+        echo "  (behind a proxy such as Caddy the certificate rotates and a pin breaks: use --ca-file with the proxy's root, for Caddy pki/authorities/local/root.crt in its data folder):"
+        echo "  sudo --preserve-env=OMNIA_ENROL_CODE omnia-agent enrol --server https://<proxy> --public-key <hex> --ca-file <root.crt>"
         echo "  sudo systemctl enable --now omnia-agent"
     fi
 fi

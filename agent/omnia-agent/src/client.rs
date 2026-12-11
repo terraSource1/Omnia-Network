@@ -269,6 +269,17 @@ pub fn enrolment_report(enrolled: &Enrolled) -> String {
     }
 }
 
+/// The error text for a refused enrolment. An invalid code usually means something else was pasted
+/// into OMNIA_ENROL_CODE (the sudo password, for example), so the message says what the code looks like.
+pub fn refusal_message(status: u16, detail: &str) -> String {
+    let plain = format!("enrolment refused ({status} {detail})");
+    if detail == "enrolment_code_invalid" {
+        format!("{plain}: check OMNIA_ENROL_CODE: the one-time code from Omnia > Endpoint (Admin) has 24 characters in four groups of six (ABCDEF-GHIJKL-...), is used once and expires; create a new one if in doubt")
+    } else {
+        plain
+    }
+}
+
 /// `POST /api/endpoint/enrol` with a one-time code: returns the agent token and the server's report.
 /// `ca`: private CA roots (see [`crate::tls::load_ca_file`]); `previous_token`: see [`enrol_body`].
 pub fn enrol(base: &str, pin: Option<&str>, ca: Option<&[rustls::pki_types::CertificateDer<'static>]>, code: &str, hostname: &str, previous_token: Option<&str>) -> Result<Enrolled, String> {
@@ -284,7 +295,7 @@ pub fn enrol(base: &str, pin: Option<&str>, ca: Option<&[rustls::pki_types::Cert
         }
         Err(ureq::Error::Status(code, response)) => {
             let detail = response.into_json::<serde_json::Value>().ok().and_then(|v| v["detail"].as_str().map(str::to_string)).unwrap_or_default();
-            Err(format!("enrolment refused ({code} {detail})"))
+            Err(refusal_message(code, &detail))
         }
         Err(e) => Err(format!("server not reachable: {e}")),
     }
@@ -293,6 +304,19 @@ pub fn enrol(base: &str, pin: Option<&str>, ca: Option<&[rustls::pki_types::Cert
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_invalid_enrolment_code_gets_a_hint_about_the_code() {
+        let message = refusal_message(401, "enrolment_code_invalid");
+        assert!(message.starts_with("enrolment refused (401 enrolment_code_invalid): check OMNIA_ENROL_CODE"), "{message}");
+        assert!(message.contains("24 characters in four groups of six"));
+    }
+
+    #[test]
+    fn other_refusals_keep_the_plain_message() {
+        assert_eq!(refusal_message(429, "rate_limited"), "enrolment refused (429 rate_limited)");
+        assert_eq!(refusal_message(403, ""), "enrolment refused (403 )");
+    }
 
     #[test]
     fn status_codes_decide_retry_or_drop() {

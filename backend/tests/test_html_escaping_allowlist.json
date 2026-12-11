@@ -991,7 +991,7 @@
       "renderEnrol()",
       "renderHits()",
       "body",
-      "enrolCommands(state.code)",
+      "enrolCommands(code)",
       "code",
       "command",
       "caVariant(`${install} -CaFile caddy-root.crt`)",

@@ -70,12 +70,14 @@ const AGENTS = [
 let admin = true;
 let confirmReply = true;
 let agentsReply = AGENTS;
+let enrolCodeReply = null;
 const calls = [];
 const toasts = [];
 const opened = [];
 const intervals = [];
 const win = {
     canDo: () => admin,
+    location: { origin: 'https://omnia.test:8000' },
     showToast: (message, type) => toasts.push([message, type]),
     showConfirmDialog: async opts => { calls.push(['CONFIRM', opts.message, opts.variant]); return confirmReply; },
     setInterval: (fn, ms) => { intervals.push({ fn, ms, cleared: false }); return intervals.length; },
@@ -91,7 +93,7 @@ global.Omnia = {
             if (url.endsWith('/agents')) return answer({ status: 'success', settings: { active: true, enabled: true, env_enabled: true }, count: agentsReply.length, agents: agentsReply });
             return url.endsWith('scan-hits') ? answer({ hits: [] }) : answer({ key_id: 'k1', public_key: 'pk' });
         },
-        post: async (url, body) => { calls.push(['POST', url, body]); return { status: 'success' }; },
+        post: async (url, body) => { calls.push(['POST', url, body]); return url.endsWith('enrolment-codes') ? enrolCodeReply : { status: 'success' }; },
         put: async (url, body) => { calls.push(['PUT', url, body]); return { status: 'success' }; },
         delete: async url => { calls.push(['DELETE', url]); return { status: 'success' }; }
     }
@@ -242,6 +244,40 @@ const view = (extra = {}) => ({ admin: true, busy: false, openHosts: new Set(), 
     calls.length = 0;
     await second.fn();
     assert.ok(second.cleared && calls.length === 0, 'left the page: timer cleared');
+
+    // ---- 6. the one-time enrolment code: shown outside the folded "Other ways" part, with a copy button
+    const CODE = 'ABCDEF-GHIJKL-MNOPQR-STUVWX';
+    enrolCodeReply = { code: CODE, expires_at: NOW + 900 };
+    await agents.createCode();
+    const inner = agents.state.slot.innerHTML; // the view was mounted again in section 5
+    const detailsAt = inner.indexOf('<details class="endpoint-connect-manual"');
+    const codeAt = inner.indexOf(`<code id="endpoint-enrol-code" class="endpoint-code">${CODE}</code>`);
+    assert.ok(detailsAt > 0 && codeAt > 0 && codeAt < detailsAt, 'the code is shown before the folded part');
+    const copyAt = inner.indexOf('data-on-click="Omnia.endpoint.agents.copyCode"');
+    assert.ok(copyAt > 0 && copyAt < detailsAt, 'the copy button is before the folded part');
+    assert.ok(inner.includes(`>${E('endpoint.connect.copy')}</button>`), 'the copy button is labelled');
+    assert.ok(!inner.slice(detailsAt).includes(CODE) && inner.slice(detailsAt).includes(E('endpoint.enrol.create')), 'the folded part keeps the other enrolment controls');
+
+    const clipboard = [];
+    let clipboardRefuses = false;
+    Object.defineProperty(global, 'navigator', { configurable: true, value: { clipboard: { writeText: async text => {
+        if (clipboardRefuses) throw new Error('not allowed');
+        clipboard.push(text);
+    } } } });
+    toasts.length = 0;
+    await agents.copyCode();
+    assert.deepStrictEqual(clipboard, [CODE], 'the code goes to the clipboard');
+    assert.deepStrictEqual(toasts.pop(), [t('endpoint.enrol.code_copied'), 'success']);
+    clipboardRefuses = true;
+    // no clipboard (plain http): the shown code is selected so that Ctrl+C copies it
+    const codeElement = { id: 'endpoint-enrol-code' };
+    const selected = [];
+    document.getElementById = id => (id === 'endpoint-enrol-code' ? codeElement : null);
+    win.getSelection = () => ({ selectAllChildren: el => selected.push(el) });
+    await agents.copyCode();
+    assert.deepStrictEqual(clipboard, [CODE], 'refused: nothing copied');
+    assert.deepStrictEqual(selected, [codeElement], 'refused: the code is selected for Ctrl+C');
+    assert.deepStrictEqual(toasts.pop(), [t('endpoint.enrol.copy_failed'), 'warning']);
 
     console.log('test_endpoint_agents_ui: all checks passed');
 })().catch(e => {

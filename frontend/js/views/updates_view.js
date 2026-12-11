@@ -172,7 +172,7 @@
             applyStatus(res.data);
             const s = state.status || {};
             if (s.last_check_code === 'not_found') ui().toast(t('updates.no_release_published'), 'info');
-            else if (s.last_check_code) ui().toast(ui().errorText(s.last_check_code), 'error');
+            else if (ui().errorText(s.last_check_code)) ui().toast(ui().errorText(s.last_check_code), 'error');
             else if (s.latest && s.latest.version) ui().toast(t('updates.toast.check_new', { version: String(s.latest.version) }), 'info');
             else ui().toast(t('updates.up_to_date'));
         });
