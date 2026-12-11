@@ -10,6 +10,7 @@ import gzip
 import hashlib
 import http.client
 import json
+import mimetypes
 import os
 import random
 import re
@@ -309,14 +310,24 @@ def test_redirect_without_a_usable_host_header(static_site):
 
 
 def test_static_content_types_match_python_for_every_extension(static_site):
-    mismatches = []
+    mimetypes.init()
+    mismatches, other_machine = [], []
     for name in static_site["mime_names"]:
         path = "/mime/" + requests.utils.quote(name)
         py = _raw(static_site["python"], "GET", path)
         rs = _raw(static_site["gateway"], "GET", path)
-        if (rs[0], rs[1].get("content-type")) != (py[0], py[1].get("content-type")):
-            mismatches.append((name, py[0], py[1].get("content-type"), rs[0], rs[1].get("content-type")))
+        recorded, served = py[1].get("content-type"), rs[1].get("content-type")
+        # both backends read the machine's mime.types files: where this machine's differ from the
+        # recording machine's, Rust must give what Python's mimetypes says here
+        here = mimetypes.guess_type(name)[0] or "application/octet-stream"  # Starlette's fallback
+        if py[0] == 200 and (recorded or "").split(";")[0] != here:
+            other_machine.append(name)
+            if (rs[0], (served or "").split(";")[0]) != (200, here):
+                mismatches.append((name, "here", here, rs[0], served))
+        elif (rs[0], served) != (py[0], recorded):
+            mismatches.append((name, py[0], recorded, rs[0], served))
     assert not mismatches
+    assert len(other_machine) < len(static_site["mime_names"]) // 2, "most types agree with the recording"
 
 
 # ---------------------------------------------------------------- GZip and CORS on the routes Rust serves
