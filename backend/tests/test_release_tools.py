@@ -3,8 +3,8 @@
 """Release tool (backend/tools/release/): build, pack, sign and refuse, in throwaway git repositories
 with throwaway Ed25519 keys. The real release key (~/.config/omnia-release/) is never read: HOME
 points at a temp folder and every run passes OMNIA_RELEASE_KEY. No cargo build runs here
-(OMNIA_RELEASE_SKIP_BUILD=1 with fake binaries) and nothing is published (gh is a fake that records
-its arguments).
+(OMNIA_RELEASE_SKIP_BUILD=1 with fake binaries), cargo is a fake that records its arguments (the
+`cargo deny` gate) and nothing is published (gh is a fake that records its arguments).
 
 `python backend/tests/test_release_tools.py --write-fixtures` rebuilds backend/tests/fixtures/updates/
 with the fixed TEST key (seed bytes 11), see the README there.
@@ -27,12 +27,13 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TOOLS = REPO_ROOT / "backend" / "tools" / "release"
 FIXTURES = REPO_ROOT / "backend" / "tests" / "fixtures" / "updates"
-TOOL_FILES = ("release_lib.py", "release_common.sh", "make_release.sh", "make_rules_release.sh",
+TOOL_FILES = ("release_lib.py", "release_common.sh", "make_release.sh", "build_release_binaries.sh", "make_rules_release.sh",
               "publish_release.sh", "draft_notes.py", "offline_bundle.py", "make_offline_bundles.sh", "make_offline_tar.py")
 NOTES = {"it": "Correzioni", "de": "Korrekturen", "en": "Fixes", "fr": "Corrections", "es": "Correcciones"}
 ED25519_PKCS8_PREFIX = bytes.fromhex("302e020100300506032b657004220420")
 FIXTURE_SEED = bytes([11]) * 32
 FAKE_BINARY = b"#!/bin/sh\necho omnia-test-binary\n"
+FAKE_AGENT = b"MZ omnia-test-agent\n"
 PAYLOAD_TREE = {
     "frontend/index.html": "<!doctype html><title>Omnia</title>\n",
     "frontend/js/app.js": "console.info('omnia');\n",
@@ -40,6 +41,16 @@ PAYLOAD_TREE = {
     "backend/tools/omnia_server_agent.py": "print('agent')\n",
     "backend/deploy/config/guardrails/config.yml": "rails: []\n",
 }
+# extra committed files the Windows install kit takes besides the update payload
+KIT_TREE = {
+    "backend/deploy/windows/install_service.ps1": "# install\n",
+    "backend/deploy/windows/uninstall_service.ps1": "# uninstall\n",
+    "backend/deploy/README-platforms.md": "# platforms\n",
+    "LICENSE": "AGPL\n",
+    "NOTICE": "notice\n",
+    "THIRD_PARTY_NOTICES.md": "# third party\n",
+}
+KIT_NAME = "omnia-1.2.0-windows-x86_64-install.zip"
 STAND_IN_PACKER = '''
 import argparse, json, struct
 p = argparse.ArgumentParser()
@@ -123,8 +134,9 @@ class Project:
             signing += f'pub const RELEASE_RESERVE_PUBLIC_KEY_B64: &str = "{reserve_public}";\n'
         (updates / "signing.rs").write_text(signing)
         self.write("backend/Cargo.toml", '[package]\nname = "omnia_backend_rust"\nversion = "1.2.0"\n')
-        for rel, text in PAYLOAD_TREE.items():
+        for rel, text in {**PAYLOAD_TREE, **KIT_TREE}.items():
             self.write(rel, text)
+        self.write("agent/omnia-agent/deny.toml", "[advisories]\n")
         self.write(".gitignore", "dist/\nbackend/target/\n")
         self.write_notes("1.2.0", NOTES)
         self.git("init", "-q", "-b", "main")
@@ -137,6 +149,9 @@ class Project:
         bin_dir.mkdir(exist_ok=True)
         (bin_dir / "gh").write_text(f'#!/bin/sh\nprintf "%s\\n" "$@" > "{home}/gh-called"\n')
         (bin_dir / "gh").chmod(0o755)
+        (bin_dir / "cargo").write_text(
+            f'#!/bin/sh\nprintf "%s|%s\\n" "$(pwd)" "$*" >> "{home}/cargo-called"\nexit "${{FAKE_CARGO_EXIT:-0}}"\n')
+        (bin_dir / "cargo").chmod(0o755)
 
     def write(self, rel, text):
         path = self.root / rel
@@ -159,6 +174,8 @@ class Project:
         path = self.root / "backend" / "target" / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(FAKE_BINARY)
+        if platform == "windows-x86_64":
+            (path.parent / "omnia-agent.exe").write_bytes(FAKE_AGENT)
 
     def env(self, **extra):
         env = {k: v for k, v in os.environ.items() if not k.startswith(("OMNIA_", "CARGO_TARGET_DIR", "GIT_"))}
@@ -224,11 +241,64 @@ def test_release_is_packed_signed_and_verifiable(project):
             assert (zf.getinfo(binary).external_attr >> 16) & 0o777 == 0o755
     sums = (out / "SHA256SUMS").read_text()
     assert f"{sha256(manifest_path)}  omnia-manifest.json" in sums
-    assert "SHA256SUMS" not in sums and "BUILD_INFO" not in sums and len(sums.splitlines()) == 6
+    assert "SHA256SUMS" not in sums and "BUILD_INFO" not in sums and len(sums.splitlines()) == 7
+    assert f"{sha256(out / KIT_NAME)}  {KIT_NAME}" in sums
+    assert KIT_NAME not in manifest_path.read_text(), "the kit is not an update package"
     sh(["sha256sum", "--check", "--quiet", "SHA256SUMS"], cwd=out)
     info = (out / "BUILD_INFO").read_text()
     assert f"commit={project.git('rev-parse', 'HEAD').strip()}" in info
     assert "skipped linux-aarch64" in result.stderr and "nothing was published" in result.stderr
+
+
+def test_windows_install_kit_holds_the_server_the_scripts_and_the_agent(project):
+    project.fake_binary("windows-x86_64")
+    assert project.run("make_release.sh", "1.2.0").returncode == 0
+    with zipfile.ZipFile(project.dist("1.2.0") / KIT_NAME) as zf:
+        names = zf.namelist()
+        assert names == sorted(names)
+        assert set(names) == {"Omnia/bin/omnia_backend_rust.exe", "Omnia/agent_dist/windows-x86_64/omnia-agent.exe",
+                              *(f"Omnia/{rel}" for rel in {**PAYLOAD_TREE, **KIT_TREE})}, names
+        assert zf.read("Omnia/bin/omnia_backend_rust.exe") == FAKE_BINARY
+        assert zf.read("Omnia/agent_dist/windows-x86_64/omnia-agent.exe") == FAKE_AGENT
+    first = sha256(project.dist("1.2.0") / KIT_NAME)
+    shutil.rmtree(project.root / "dist")
+    assert project.run("make_release.sh", "1.2.0").returncode == 0
+    assert sha256(project.dist("1.2.0") / KIT_NAME) == first, "the same commit gives the same kit"
+
+
+def test_windows_build_without_the_agent_is_refused(project):
+    project.fake_binary("windows-x86_64")
+    (project.root / "backend/target/x86_64-pc-windows-gnu/release/omnia-agent.exe").unlink()
+    assert refused(project.run("make_release.sh", "1.2.0"), "no Windows endpoint agent")
+
+
+def test_cargo_deny_runs_in_backend_and_agent_and_a_failure_stops_the_release(project):
+    assert project.run("make_release.sh", "1.2.0").returncode == 0
+    calls = (project.home / "cargo-called").read_text().splitlines()
+    gate = "deny -L error check advisories bans licenses sources"
+    assert calls == [f"{project.root / 'backend'}|{gate}", f"{project.root / 'agent/omnia-agent'}|{gate}"], calls
+    shutil.rmtree(project.root / "dist")
+    assert refused(project.run("make_release.sh", "1.2.0", FAKE_CARGO_EXIT="1"), "cargo deny check failed in backend/")
+    assert not project.dist("1.2.0").exists()
+
+
+def test_a_binary_holding_the_home_folder_path_is_refused(project):
+    path = project.root / "backend/target/release/omnia_backend_rust"
+    path.write_bytes(FAKE_BINARY + f"panic at {project.home}/.cargo/registry/src/x.rs".encode())
+    assert refused(project.run("make_release.sh", "1.2.0"), "contains the path")
+
+
+def test_build_record_must_match_the_commit_and_names_the_platforms(project):
+    project.fake_binary("windows-x86_64")
+    stamp = project.root / "backend/target/omnia-release-build.txt"
+    stamp.write_text("commit=0123456789abcdef\nplatforms=linux-x86_64 windows-x86_64\n")
+    assert refused(project.run("make_release.sh", "1.2.0"), "built from another commit")
+    commit = project.git("rev-parse", "HEAD").strip()
+    stamp.write_text(f"commit={commit}\nplatforms=linux-x86_64\n")
+    assert project.run("make_release.sh", "1.2.0").returncode == 0
+    manifest = json.loads((project.dist("1.2.0") / "omnia-manifest.json").read_text(encoding="utf-8"))
+    assert [a["platform"] for a in manifest["assets"]] == ["linux-x86_64"]
+    assert not (project.dist("1.2.0") / KIT_NAME).exists()
 
 
 def test_same_commit_gives_the_same_packages(project):
@@ -560,8 +630,17 @@ def test_publish_prints_the_command_and_runs_it_only_with_yes(project):
     assert result.returncode == 0, result.stderr
     called = (project.home / "gh-called").read_text().splitlines()
     assert called[:6] == ["release", "create", "v1.2.0", "--repo", "someone/omnia-fork", "--target"]
+    assert not any(KIT_NAME in arg for arg in called), "no Windows build, no kit"
     notes = (project.dist("1.2.0") / "github-notes.md").read_text()
     assert notes.startswith("Fixes") and "omnia-manifest.json.sig" in notes
+
+
+def test_publish_uploads_the_windows_install_kit(project):
+    project.fake_binary("windows-x86_64")
+    assert project.run("make_release.sh", "1.2.0").returncode == 0
+    assert project.run("publish_release.sh", "1.2.0", "--yes").returncode == 0
+    called = (project.home / "gh-called").read_text().splitlines()
+    assert str(project.dist("1.2.0") / KIT_NAME) in called
 
 
 def test_publish_refuses_altered_releases(project):

@@ -233,9 +233,11 @@ under any of the listed licences that `backend/deny.toml` allows.
 | aho-corasick | 1.1.5 | Unlicense OR MIT | backend, agent | https://github.com/BurntSushi/aho-corasick |
 | allocator-api2 | 0.2.21 | MIT OR Apache-2.0 | backend, agent | https://github.com/zakarumych/allocator-api2 |
 | android_system_properties | 0.1.6 | MIT OR Apache-2.0 | backend | https://github.com/nical/android_system_properties |
-| annotate-snippets | 0.12.17 | MIT OR Apache-2.0 | backend, agent | https://github.com/rust-lang/annotate-snippets-rs |
+| annotate-snippets | 0.12.17 | MIT OR Apache-2.0 | backend | https://github.com/rust-lang/annotate-snippets-rs |
+| annotate-snippets | 0.12.18 | MIT OR Apache-2.0 | agent | https://github.com/rust-lang/annotate-snippets-rs |
 | anstyle | 1.0.14 | MIT OR Apache-2.0 | backend, agent | https://github.com/rust-cli/anstyle.git |
-| anyhow | 1.0.104 | MIT OR Apache-2.0 | backend, agent | https://github.com/dtolnay/anyhow |
+| anyhow | 1.0.104 | MIT OR Apache-2.0 | backend | https://github.com/dtolnay/anyhow |
+| anyhow | 1.0.105 | MIT OR Apache-2.0 | agent | https://github.com/dtolnay/anyhow |
 | approx | 0.5.1 | Apache-2.0 | backend | https://github.com/brendanzab/approx |
 | ar_archive_writer | 0.5.3 | Apache-2.0 WITH LLVM-exception | backend | https://github.com/rust-lang/ar_archive_writer |
 | arbitrary | 1.5.0 | MIT OR Apache-2.0 | backend, agent | https://github.com/rust-fuzz/arbitrary/ |
@@ -260,8 +262,8 @@ under any of the listed licences that `backend/deny.toml` allows.
 | bcrypt | 0.15.1 | MIT | backend | https://github.com/Keats/rust-bcrypt |
 | biblatex | 0.10.0 | MIT OR Apache-2.0 | backend | https://github.com/typst/biblatex |
 | bincode | 1.3.3 | MIT | backend | https://github.com/servo/bincode |
-| bincode | 2.0.1 | MIT | backend, agent | https://github.com/bincode-org/bincode |
-| bincode_derive | 2.0.1 | MIT | backend, agent | https://github.com/bincode-org/bincode |
+| bincode | 2.0.1 | MIT | backend | https://github.com/bincode-org/bincode |
+| bincode_derive | 2.0.1 | MIT | backend | https://github.com/bincode-org/bincode |
 | bit-set | 0.8.0 | Apache-2.0 OR MIT | backend | https://github.com/contain-rs/bit-set |
 | bit-vec | 0.8.0 | Apache-2.0 OR MIT | backend | https://github.com/contain-rs/bit-vec |
 | bitflags | 1.3.2 | MIT/Apache-2.0 | backend | https://github.com/bitflags/bitflags |
@@ -271,7 +273,8 @@ under any of the listed licences that `backend/deny.toml` allows.
 | block-buffer | 0.10.4 | MIT OR Apache-2.0 | backend, agent | https://github.com/RustCrypto/utils |
 | block-buffer | 0.12.1 | MIT OR Apache-2.0 | backend, agent | https://github.com/RustCrypto/utils |
 | blowfish | 0.9.1 | MIT OR Apache-2.0 | backend | https://github.com/RustCrypto/block-ciphers |
-| bstr | 1.13.1 | MIT OR Apache-2.0 | backend, agent | https://github.com/BurntSushi/bstr |
+| bstr | 1.13.1 | MIT OR Apache-2.0 | backend | https://github.com/BurntSushi/bstr |
+| bstr | 1.14.0 | MIT OR Apache-2.0 | agent | https://github.com/BurntSushi/bstr |
 | bumpalo | 3.20.3 | MIT OR Apache-2.0 | backend, agent | https://github.com/fitzgen/bumpalo |
 | by_address | 1.2.1 | MIT OR Apache-2.0 | backend | https://github.com/mbrubeck/by_address |
 | bytemuck | 1.25.2 | Zlib OR Apache-2.0 OR MIT | backend | https://github.com/Lokathor/bytemuck |
@@ -301,7 +304,8 @@ under any of the listed licences that `backend/deny.toml` allows.
 | color_quant | 1.1.0 | MIT | backend | https://github.com/image-rs/color_quant.git |
 | comemo | 0.4.0 | MIT OR Apache-2.0 | backend | https://github.com/typst/comemo |
 | comemo-macros | 0.4.0 | MIT OR Apache-2.0 | backend | https://github.com/typst/comemo |
-| const-oid | 0.10.2 | Apache-2.0 OR MIT | backend, agent | https://github.com/RustCrypto/formats |
+| const-oid | 0.10.2 | Apache-2.0 OR MIT | backend | https://github.com/RustCrypto/formats |
+| const-oid | 0.10.3 | Apache-2.0 OR MIT | agent | https://github.com/RustCrypto/formats |
 | const-oid | 0.9.6 | Apache-2.0 OR MIT | backend, agent | https://github.com/RustCrypto/formats/tree/master/const-oid |
 | core-foundation-sys | 0.8.7 | MIT OR Apache-2.0 | backend | https://github.com/servo/core-foundation-rs |
 | core_detect | 1.0.0 | MIT/Apache-2.0 | backend | https://github.com/thomcc/core_detect |
@@ -311,29 +315,30 @@ under any of the listed licences that `backend/deny.toml` allows.
 | cpubits | 0.1.1 | MIT OR Apache-2.0 | backend, agent | https://github.com/RustCrypto/utils |
 | cpufeatures | 0.2.17 | MIT OR Apache-2.0 | backend, agent | https://github.com/RustCrypto/utils |
 | cpufeatures | 0.3.1 | MIT OR Apache-2.0 | backend, agent | https://github.com/RustCrypto/utils |
-| cranelift-assembler-x64 | 0.135.8 | Apache-2.0 WITH LLVM-exception | backend, agent |  |
-| cranelift-assembler-x64-meta | 0.135.8 | Apache-2.0 WITH LLVM-exception | backend, agent |  |
-| cranelift-bforest | 0.135.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| cranelift-bitset | 0.135.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| cranelift-codegen | 0.135.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| cranelift-codegen-meta | 0.135.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| cranelift-codegen-shared | 0.135.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| cranelift-control | 0.135.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| cranelift-entity | 0.135.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| cranelift-frontend | 0.135.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| cranelift-isle | 0.135.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime/tree/main/cranelift/isle |
-| cranelift-native | 0.135.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| cranelift-srcgen | 0.135.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| cranelift-assembler-x64 | 0.135.11 | Apache-2.0 WITH LLVM-exception | backend, agent |  |
+| cranelift-assembler-x64-meta | 0.135.11 | Apache-2.0 WITH LLVM-exception | backend, agent |  |
+| cranelift-bforest | 0.135.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| cranelift-bitset | 0.135.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| cranelift-codegen | 0.135.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| cranelift-codegen-meta | 0.135.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| cranelift-codegen-shared | 0.135.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| cranelift-control | 0.135.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| cranelift-entity | 0.135.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| cranelift-frontend | 0.135.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| cranelift-isle | 0.135.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime/tree/main/cranelift/isle |
+| cranelift-native | 0.135.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| cranelift-srcgen | 0.135.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
 | crc | 3.4.0 | MIT OR Apache-2.0 | backend | https://github.com/mrhooray/crc-rs.git |
 | crc-catalog | 2.5.0 | MIT OR Apache-2.0 | backend | https://github.com/akhilles/crc-catalog.git |
 | crc32fast | 1.5.3 | MIT OR Apache-2.0 | backend | https://github.com/srijs/rust-crc32fast |
-| crc32fast | 1.5.4 | MIT OR Apache-2.0 | agent | https://github.com/srijs/rust-crc32fast |
+| crc32fast | 1.5.6 | MIT OR Apache-2.0 | agent | https://github.com/srijs/rust-crc32fast |
 | crossbeam-deque | 0.8.8 | MIT OR Apache-2.0 | backend, agent | https://github.com/crossbeam-rs/crossbeam |
 | crossbeam-epoch | 0.9.21 | MIT OR Apache-2.0 | backend, agent | https://github.com/crossbeam-rs/crossbeam |
 | crossbeam-queue | 0.3.14 | MIT OR Apache-2.0 | backend | https://github.com/crossbeam-rs/crossbeam |
 | crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 | backend, agent | https://github.com/crossbeam-rs/crossbeam |
 | crunchy | 0.2.4 | MIT | backend | https://github.com/eira-fransham/crunchy |
-| crypto-bigint | 0.7.10 | Apache-2.0 OR MIT | backend, agent | https://github.com/RustCrypto/crypto-bigint |
+| crypto-bigint | 0.7.10 | Apache-2.0 OR MIT | backend | https://github.com/RustCrypto/crypto-bigint |
+| crypto-bigint | 0.7.12 | Apache-2.0 OR MIT | agent | https://github.com/RustCrypto/crypto-bigint |
 | crypto-common | 0.1.7 | MIT OR Apache-2.0 | backend, agent | https://github.com/RustCrypto/traits |
 | crypto-common | 0.2.2 | MIT OR Apache-2.0 | backend, agent | https://github.com/RustCrypto/traits |
 | crypto-primes | 0.7.2 | Apache-2.0 OR MIT | backend, agent | https://github.com/entropyxyz/crypto-primes |
@@ -360,13 +365,13 @@ under any of the listed licences that `backend/deny.toml` allows.
 | dotenvy | 0.15.7 | MIT | backend | https://github.com/allan2/dotenvy |
 | downcast-rs | 1.2.1 | MIT/Apache-2.0 | backend | https://github.com/marcianx/downcast-rs |
 | dsa | 0.7.0 | Apache-2.0 OR MIT | backend, agent | https://github.com/RustCrypto/signatures |
-| ecdsa | 0.17.0 | Apache-2.0 OR MIT | backend, agent | https://github.com/RustCrypto/signatures |
+| ecdsa | 0.17.1 | Apache-2.0 OR MIT | backend, agent | https://github.com/RustCrypto/signatures |
 | ecow | 0.2.6 | MIT OR Apache-2.0 | backend | https://github.com/typst/ecow |
 | ed25519 | 2.2.3 | Apache-2.0 OR MIT | backend, agent | https://github.com/RustCrypto/signatures/tree/master/ed25519 |
 | ed25519-dalek | 2.2.0 | BSD-3-Clause | backend, agent | https://github.com/dalek-cryptography/curve25519-dalek/tree/main/ed25519-dalek |
 | either | 1.19.0 | MIT OR Apache-2.0 | backend, agent | https://github.com/rayon-rs/either |
 | elliptic-curve | 0.14.3 | Apache-2.0 OR MIT | backend, agent | https://github.com/RustCrypto/traits |
-| email-encoding | 0.4.2 | MIT OR Apache-2.0 | backend | https://github.com/lettre/email-encoding |
+| email-encoding | 0.4.4 | MIT OR Apache-2.0 | backend | https://github.com/lettre/email-encoding |
 | email_address | 0.2.9 | MIT | backend | https://github.com/johnstonskj/rust-email_address.git |
 | embedded-io | 0.4.0 | MIT OR Apache-2.0 | backend, agent | https://github.com/embassy-rs/embedded-io |
 | embedded-io | 0.6.1 | MIT OR Apache-2.0 | backend, agent | https://github.com/rust-embedded/embedded-hal |
@@ -379,7 +384,7 @@ under any of the listed licences that `backend/deny.toml` allows.
 | errno | 0.3.14 | MIT OR Apache-2.0 | backend, agent | https://github.com/lambda-fairy/rust-errno |
 | euclid | 0.22.14 | MIT OR Apache-2.0 | backend | https://github.com/servo/euclid |
 | event-listener | 5.4.2 | Apache-2.0 OR MIT | backend | https://github.com/smol-rs/event-listener |
-| fallible-iterator | 0.3.0 | MIT/Apache-2.0 | backend, agent | https://github.com/sfackler/rust-fallible-iterator |
+| fallible-iterator | 0.3.0 | MIT/Apache-2.0 | backend | https://github.com/sfackler/rust-fallible-iterator |
 | fancy-regex | 0.16.2 | MIT | backend | https://github.com/fancy-regex/fancy-regex |
 | fastrand | 2.5.0 | Apache-2.0 OR MIT | backend | https://github.com/smol-rs/fastrand |
 | fdeflate | 0.3.7 | MIT OR Apache-2.0 | backend | https://github.com/image-rs/fdeflate |
@@ -396,7 +401,7 @@ under any of the listed licences that `backend/deny.toml` allows.
 | font-types | 0.11.3 | MIT OR Apache-2.0 | backend | https://github.com/googlefonts/fontations |
 | fontconfig-parser | 0.5.8 | MIT | backend | https://github.com/Riey/fontconfig-parser |
 | fontdb | 0.21.0 | MIT | backend | https://github.com/RazrFalcon/fontdb |
-| form_urlencoded | 1.2.2 | MIT OR Apache-2.0 | backend, agent | https://github.com/servo/rust-url |
+| form_urlencoded | 1.2.3 | MIT OR Apache-2.0 | backend, agent | https://github.com/servo/rust-url |
 | funty | 2.0.0 | MIT | backend, agent | https://github.com/myrrlyn/funty |
 | futures | 0.3.34 | MIT OR Apache-2.0 | backend, agent | https://github.com/rust-lang/futures-rs |
 | futures-channel | 0.3.34 | MIT OR Apache-2.0 | backend, agent | https://github.com/rust-lang/futures-rs |
@@ -412,8 +417,9 @@ under any of the listed licences that `backend/deny.toml` allows.
 | getrandom | 0.4.3 | MIT OR Apache-2.0 | backend, agent | https://github.com/rust-random/getrandom |
 | gif | 0.13.3 | MIT OR Apache-2.0 | backend | https://github.com/image-rs/image-gif |
 | gif | 0.14.2 | MIT OR Apache-2.0 | backend | https://github.com/image-rs/image-gif |
-| gimli | 0.32.3 | MIT OR Apache-2.0 | backend, agent | https://github.com/gimli-rs/gimli |
+| gimli | 0.32.3 | MIT OR Apache-2.0 | backend | https://github.com/gimli-rs/gimli |
 | gimli | 0.33.0 | MIT OR Apache-2.0 | backend, agent | https://github.com/gimli-rs/gimli |
+| gimli | 0.34.0 | MIT OR Apache-2.0 | agent | https://github.com/gimli-rs/gimli |
 | globset | 0.4.21 | Unlicense OR MIT | backend, agent | https://github.com/BurntSushi/ripgrep/tree/master/crates/globset |
 | globwalk | 0.9.1 | MIT | backend, agent | https://github.com/gilnaa/globwalk |
 | group | 0.14.0 | MIT/Apache-2.0 | backend, agent | https://github.com/zkcrypto/group |
@@ -486,9 +492,9 @@ under any of the listed licences that `backend/deny.toml` allows.
 | kurbo | 0.13.1 | Apache-2.0 OR MIT | backend | https://github.com/linebender/kurbo |
 | landlock | 0.4.7 | MIT OR Apache-2.0 | backend | https://github.com/landlock-lsm/rust-landlock |
 | lazy_static | 1.5.1 | MIT OR Apache-2.0 | backend, agent | https://github.com/rust-lang-nursery/lazy-static.rs |
-| leb128 | 0.2.7 | MIT OR Apache-2.0 | backend, agent | https://github.com/gimli-rs/leb128 |
+| leb128 | 0.2.7 | MIT OR Apache-2.0 | backend | https://github.com/gimli-rs/leb128 |
 | leb128fmt | 0.1.0 | MIT OR Apache-2.0 | backend, agent | https://github.com/bluk/leb128fmt |
-| lettre | 0.11.23 | MIT | backend | https://github.com/lettre/lettre |
+| lettre | 0.11.26 | MIT | backend | https://github.com/lettre/lettre |
 | libc | 0.2.191 | MIT OR Apache-2.0 | backend, agent | https://github.com/rust-lang/libc |
 | libm | 0.2.16 | MIT | backend, agent | https://github.com/rust-lang/compiler-builtins |
 | libsqlite3-sys | 0.30.1 | MIT | backend | https://github.com/rusqlite/rusqlite |
@@ -557,7 +563,7 @@ under any of the listed licences that `backend/deny.toml` allows.
 | paste | 1.0.15 | MIT OR Apache-2.0 | backend | https://github.com/dtolnay/paste |
 | pbkdf2 | 0.12.2 | MIT OR Apache-2.0 | backend | https://github.com/RustCrypto/password-hashes/tree/master/pbkdf2 |
 | pdf-writer | 0.12.1 | MIT OR Apache-2.0 | backend | https://github.com/typst/pdf-writer |
-| pem | 3.0.6 | MIT | agent | https://github.com/jcreekmore/pem-rs.git |
+| pem | 3.0.6 | MIT | backend, agent | https://github.com/jcreekmore/pem-rs.git |
 | pem-rfc7468 | 1.0.0 | Apache-2.0 OR MIT | backend, agent | https://github.com/RustCrypto/formats |
 | percent-encoding | 2.3.2 | MIT OR Apache-2.0 | backend, agent | https://github.com/servo/rust-url/ |
 | phf | 0.11.3 | MIT | backend | https://github.com/rust-phf/rust-phf |
@@ -565,7 +571,7 @@ under any of the listed licences that `backend/deny.toml` allows.
 | phf_macros | 0.11.3 | MIT | backend | https://github.com/rust-phf/rust-phf |
 | phf_shared | 0.11.3 | MIT | backend | https://github.com/rust-phf/rust-phf |
 | pico-args | 0.5.0 | MIT | backend | https://github.com/RazrFalcon/pico-args |
-| pin-project-lite | 0.2.17 | Apache-2.0 OR MIT | backend, agent | https://github.com/taiki-e/pin-project-lite |
+| pin-project-lite | 0.2.19 | Apache-2.0 OR MIT | backend, agent | https://github.com/taiki-e/pin-project-lite |
 | pkcs1 | 0.8.0 | Apache-2.0 OR MIT | backend, agent | https://github.com/RustCrypto/formats |
 | pkcs8 | 0.10.2 | Apache-2.0 OR MIT | backend, agent | https://github.com/RustCrypto/formats/tree/master/pkcs8 |
 | pkcs8 | 0.11.0 | Apache-2.0 OR MIT | backend, agent | https://github.com/RustCrypto/formats |
@@ -576,7 +582,8 @@ under any of the listed licences that `backend/deny.toml` allows.
 | poly1305 | 0.8.0 | Apache-2.0 OR MIT | backend | https://github.com/RustCrypto/universal-hashes |
 | polycool | 0.4.0 | MIT OR Apache-2.0 | backend | https://github.com/linebender/kurbo |
 | portable-atomic | 1.15.0 | Apache-2.0 OR MIT | backend | https://github.com/taiki-e/portable-atomic |
-| postcard | 1.1.3 | MIT OR Apache-2.0 | backend, agent | https://github.com/jamesmunns/postcard |
+| postcard | 1.1.3 | MIT OR Apache-2.0 | backend | https://github.com/jamesmunns/postcard |
+| postcard | 1.2.0 | MIT OR Apache-2.0 | agent | https://github.com/jamesmunns/postcard |
 | potential_utf | 0.1.6 | Unicode-3.0 | backend, agent | https://github.com/unicode-org/icu4x |
 | powerfmt | 0.2.1 | MIT OR Apache-2.0 | backend, agent | https://github.com/jhpratt/powerfmt |
 | ppv-lite86 | 0.2.21 | MIT OR Apache-2.0 | backend | https://github.com/cryptocorrosion/cryptocorrosion |
@@ -586,8 +593,8 @@ under any of the listed licences that `backend/deny.toml` allows.
 | protobuf | 3.7.2 | MIT | backend, agent | https://github.com/stepancheg/rust-protobuf/ |
 | protobuf-support | 3.7.2 | MIT | backend, agent | https://github.com/stepancheg/rust-protobuf/ |
 | psm | 0.1.32 | MIT OR Apache-2.0 | backend | https://github.com/rust-lang/stacker/ |
-| pulley-interpreter | 48.0.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime/tree/main/pulley |
-| pulley-macros | 48.0.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime/tree/main/pulley/macros |
+| pulley-interpreter | 48.0.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime/tree/main/pulley |
+| pulley-macros | 48.0.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime/tree/main/pulley/macros |
 | pxfm | 0.1.30 | BSD-3-Clause OR Apache-2.0 | backend | https://github.com/awxkee/pxfm |
 | qcms | 0.3.0 | MIT | backend | https://github.com/FirefoxGraphics/qcms |
 | qrcode | 0.14.1 | MIT OR Apache-2.0 | backend | https://github.com/kennytm/qrcode-rust |
@@ -609,13 +616,16 @@ under any of the listed licences that `backend/deny.toml` allows.
 | rand_pcg | 0.10.2 | MIT OR Apache-2.0 | backend | https://github.com/rust-random/rngs |
 | rayon | 1.12.0 | MIT OR Apache-2.0 | backend | https://github.com/rayon-rs/rayon |
 | rayon-core | 1.13.0 | MIT OR Apache-2.0 | backend | https://github.com/rayon-rs/rayon |
-| rcgen | 0.13.2 | MIT OR Apache-2.0 | agent | https://github.com/rustls/rcgen |
+| rcgen | 0.13.2 | MIT OR Apache-2.0 | backend, agent | https://github.com/rustls/rcgen |
 | read-fonts | 0.39.2 | MIT OR Apache-2.0 | backend | https://github.com/googlefonts/fontations |
 | redox_syscall | 0.5.18 | MIT | backend | https://gitlab.redox-os.org/redox-os/syscall |
 | regalloc2 | 0.15.2 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/regalloc2 |
-| regex | 1.13.1 | MIT OR Apache-2.0 | backend, agent | https://github.com/rust-lang/regex |
-| regex-automata | 0.4.18 | MIT OR Apache-2.0 | backend, agent | https://github.com/rust-lang/regex |
-| regex-syntax | 0.8.11 | MIT OR Apache-2.0 | backend, agent | https://github.com/rust-lang/regex |
+| regex | 1.13.1 | MIT OR Apache-2.0 | backend | https://github.com/rust-lang/regex |
+| regex | 1.13.2 | MIT OR Apache-2.0 | agent | https://github.com/rust-lang/regex |
+| regex-automata | 0.4.18 | MIT OR Apache-2.0 | backend | https://github.com/rust-lang/regex |
+| regex-automata | 0.4.19 | MIT OR Apache-2.0 | agent | https://github.com/rust-lang/regex |
+| regex-syntax | 0.8.11 | MIT OR Apache-2.0 | backend | https://github.com/rust-lang/regex |
+| regex-syntax | 0.8.12 | MIT OR Apache-2.0 | agent | https://github.com/rust-lang/regex |
 | reqwest | 0.12.28 | MIT OR Apache-2.0 | backend | https://github.com/seanmonstar/reqwest |
 | resvg | 0.43.0 | MPL-2.0 | backend | https://github.com/RazrFalcon/resvg |
 | rfc6979 | 0.6.0 | Apache-2.0 OR MIT | backend, agent | https://github.com/RustCrypto/signatures |
@@ -623,7 +633,8 @@ under any of the listed licences that `backend/deny.toml` allows.
 | ring | 0.17.14 | Apache-2.0 AND ISC | backend, agent | https://github.com/briansmith/ring |
 | rowan | 0.17.0 | MIT OR Apache-2.0 | backend, agent | https://github.com/rust-analyzer/rowan |
 | roxmltree | 0.20.0 | MIT OR Apache-2.0 | backend | https://github.com/RazrFalcon/roxmltree |
-| rsa | 0.10.0-rc.20 | MIT OR Apache-2.0 | backend, agent | https://github.com/RustCrypto/RSA |
+| rsa | 0.10.0 | MIT OR Apache-2.0 | agent | https://github.com/RustCrypto/RSA |
+| rsa | 0.10.0-rc.20 | MIT OR Apache-2.0 | backend | https://github.com/RustCrypto/RSA |
 | rust_decimal | 1.43.0 | MIT | backend | https://github.com/paupino/rust-decimal |
 | rustc-demangle | 0.1.28 | MIT/Apache-2.0 | backend, agent | https://github.com/rust-lang/rustc-demangle |
 | rustc-hash | 1.1.0 | Apache-2.0/MIT | backend, agent | https://github.com/rust-lang-nursery/rustc-hash |
@@ -642,10 +653,10 @@ under any of the listed licences that `backend/deny.toml` allows.
 | sec1 | 0.8.1 | Apache-2.0 OR MIT | backend, agent | https://github.com/RustCrypto/formats |
 | seccompiler | 0.5.0 | Apache-2.0 OR BSD-3-Clause | backend | https://github.com/rust-vmm/seccompiler |
 | semver | 1.0.28 | MIT OR Apache-2.0 | backend, agent | https://github.com/dtolnay/semver |
-| serde | 1.0.229 | MIT OR Apache-2.0 | backend, agent | https://github.com/serde-rs/serde |
-| serde_core | 1.0.229 | MIT OR Apache-2.0 | backend, agent | https://github.com/serde-rs/serde |
-| serde_derive | 1.0.229 | MIT OR Apache-2.0 | backend, agent | https://github.com/serde-rs/serde |
-| serde_json | 1.0.154 | MIT OR Apache-2.0 | backend, agent | https://github.com/serde-rs/json |
+| serde | 1.0.230 | MIT OR Apache-2.0 | backend, agent | https://github.com/serde-rs/serde |
+| serde_core | 1.0.230 | MIT OR Apache-2.0 | backend, agent | https://github.com/serde-rs/serde |
+| serde_derive | 1.0.230 | MIT OR Apache-2.0 | backend, agent | https://github.com/serde-rs/serde |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | backend, agent | https://github.com/serde-rs/json |
 | serde_path_to_error | 0.1.20 | MIT OR Apache-2.0 | backend | https://github.com/dtolnay/path-to-error |
 | serde_spanned | 0.6.9 | MIT OR Apache-2.0 | backend | https://github.com/toml-rs/toml |
 | serde_urlencoded | 0.7.1 | MIT/Apache-2.0 | backend | https://github.com/nox/serde_urlencoded |
@@ -654,7 +665,8 @@ under any of the listed licences that `backend/deny.toml` allows.
 | sha1 | 0.10.7 | MIT OR Apache-2.0 | backend | https://github.com/RustCrypto/hashes |
 | sha1 | 0.11.0 | MIT OR Apache-2.0 | backend, agent | https://github.com/RustCrypto/hashes |
 | sha2 | 0.10.9 | MIT OR Apache-2.0 | backend, agent | https://github.com/RustCrypto/hashes |
-| sha2 | 0.11.1 | MIT OR Apache-2.0 | backend, agent | https://github.com/RustCrypto/hashes |
+| sha2 | 0.11.1 | MIT OR Apache-2.0 | backend | https://github.com/RustCrypto/hashes |
+| sha2 | 0.11.3 | MIT OR Apache-2.0 | agent | https://github.com/RustCrypto/hashes |
 | sharded-slab | 0.1.7 | MIT | backend | https://github.com/hawkw/sharded-slab |
 | shlex | 2.0.1 | MIT OR Apache-2.0 | backend, agent | https://github.com/comex/rust-shlex |
 | signal-hook-registry | 1.4.8 | MIT OR Apache-2.0 | backend | https://github.com/vorner/signal-hook |
@@ -774,9 +786,9 @@ under any of the listed licences that `backend/deny.toml` allows.
 | unsafe-libyaml | 0.2.11 | MIT | backend | https://github.com/dtolnay/unsafe-libyaml |
 | unscanny | 0.1.0 | MIT OR Apache-2.0 | backend | https://github.com/typst/unscanny |
 | untrusted | 0.9.0 | ISC | backend, agent | https://github.com/briansmith/untrusted |
-| unty | 0.0.4 | MIT OR Apache-2.0 | backend, agent | https://github.com/bincode-org/unty |
+| unty | 0.0.4 | MIT OR Apache-2.0 | backend | https://github.com/bincode-org/unty |
 | ureq | 2.12.1 | MIT OR Apache-2.0 | agent | https://github.com/algesten/ureq |
-| url | 2.5.8 | MIT OR Apache-2.0 | backend, agent | https://github.com/servo/rust-url |
+| url | 2.5.9 | MIT OR Apache-2.0 | backend, agent | https://github.com/servo/rust-url |
 | usvg | 0.43.0 | MPL-2.0 | backend | https://github.com/RazrFalcon/resvg |
 | utf-8 | 0.7.6 | MIT OR Apache-2.0 | backend | https://github.com/SimonSapin/rust-utf8 |
 | utf8_iter | 1.0.4 | Apache-2.0 OR MIT | backend | https://github.com/hsivonen/utf8_iter |
@@ -785,10 +797,12 @@ under any of the listed licences that `backend/deny.toml` allows.
 | valuable | 0.1.1 | MIT | backend | https://github.com/tokio-rs/valuable |
 | vcpkg | 0.2.15 | MIT/Apache-2.0 | backend | https://github.com/mcgoo/vcpkg-rs |
 | version_check | 0.9.5 | MIT/Apache-2.0 | backend, agent | https://github.com/SergioBenitez/version_check |
-| virtue | 0.0.18 | MIT | backend, agent | https://github.com/bincode-org/virtue |
+| virtue | 0.0.18 | MIT | backend | https://github.com/bincode-org/virtue |
 | walkdir | 2.5.0 | Unlicense/MIT | backend, agent | https://github.com/BurntSushi/walkdir |
-| walrus | 0.27.3 | MIT/Apache-2.0 | backend, agent | https://github.com/rustwasm/walrus |
-| walrus-macro | 0.26.0 | MIT/Apache-2.0 | backend, agent | https://github.com/rustwasm/walrus/tree/crates/macro |
+| walrus | 0.27.3 | MIT/Apache-2.0 | backend | https://github.com/rustwasm/walrus |
+| walrus | 0.29.0 | MIT/Apache-2.0 | agent | https://github.com/rustwasm/walrus |
+| walrus-macro | 0.26.0 | MIT/Apache-2.0 | backend | https://github.com/rustwasm/walrus/tree/crates/macro |
+| walrus-macro | 0.26.1 | MIT/Apache-2.0 | agent | https://github.com/rustwasm/walrus/tree/crates/macro |
 | want | 0.3.2 | MIT | backend | https://github.com/seanmonstar/want |
 | wasi | 0.11.1+wasi-snapshot-preview1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | backend, agent | https://github.com/bytecodealliance/wasi |
 | wasm-bindgen | 0.2.129 | MIT OR Apache-2.0 | backend | https://github.com/wasm-bindgen/wasm-bindgen |
@@ -810,16 +824,16 @@ under any of the listed licences that `backend/deny.toml` allows.
 | wasmparser | 0.245.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | backend, agent | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmparser |
 | wasmparser | 0.254.2 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | backend, agent | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmparser |
 | wasmprinter | 0.254.2 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | backend, agent | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmprinter |
-| wasmtime | 48.0.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| wasmtime-environ | 48.0.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| wasmtime-internal-component-util | 48.0.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| wasmtime-internal-core | 48.0.8 | Apache-2.0 WITH LLVM-exception | backend, agent |  |
-| wasmtime-internal-cranelift | 48.0.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| wasmtime-internal-fiber | 48.0.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| wasmtime-internal-jit-debug | 48.0.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| wasmtime-internal-jit-icache-coherence | 48.0.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| wasmtime-internal-unwinder | 48.0.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
-| wasmtime-internal-versioned-export-macros | 48.0.8 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| wasmtime | 48.0.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| wasmtime-environ | 48.0.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| wasmtime-internal-component-util | 48.0.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| wasmtime-internal-core | 48.0.11 | Apache-2.0 WITH LLVM-exception | backend, agent |  |
+| wasmtime-internal-cranelift | 48.0.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| wasmtime-internal-fiber | 48.0.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| wasmtime-internal-jit-debug | 48.0.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| wasmtime-internal-jit-icache-coherence | 48.0.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| wasmtime-internal-unwinder | 48.0.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
+| wasmtime-internal-versioned-export-macros | 48.0.11 | Apache-2.0 WITH LLVM-exception | backend, agent | https://github.com/bytecodealliance/wasmtime |
 | web-sys | 0.3.106 | MIT OR Apache-2.0 | backend | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys |
 | web-time | 1.1.0 | MIT OR Apache-2.0 | backend | https://github.com/daxpedda/web-time |
 | webpki-roots | 0.26.11 | CDLA-Permissive-2.0 | agent | https://github.com/rustls/webpki-roots |
@@ -866,10 +880,13 @@ under any of the listed licences that `backend/deny.toml` allows.
 | xmlwriter | 0.1.0 | MIT | backend | https://github.com/RazrFalcon/xmlwriter |
 | xmp-writer | 0.3.3 | MIT OR Apache-2.0 | backend | https://github.com/typst/xmp-writer |
 | yaml-rust | 0.4.5 | MIT/Apache-2.0 | backend | https://github.com/chyh1990/yaml-rust |
-| yara-x | 1.22.1 | BSD-3-Clause | backend, agent | https://github.com/VirusTotal/yara-x |
-| yara-x-macros | 1.22.1 | BSD-3-Clause | backend, agent | https://github.com/VirusTotal/yara-x |
-| yara-x-parser | 1.22.1 | BSD-3-Clause | backend, agent | https://github.com/VirusTotal/yara-x |
-| yasna | 0.5.2 | MIT OR Apache-2.0 | agent | https://github.com/qnighy/yasna.rs |
+| yara-x | 1.23.0 | BSD-3-Clause | backend | https://github.com/VirusTotal/yara-x |
+| yara-x | 1.25.0 | BSD-3-Clause | agent | https://github.com/VirusTotal/yara-x |
+| yara-x-macros | 1.23.0 | BSD-3-Clause | backend | https://github.com/VirusTotal/yara-x |
+| yara-x-macros | 1.25.0 | BSD-3-Clause | agent | https://github.com/VirusTotal/yara-x |
+| yara-x-parser | 1.23.0 | BSD-3-Clause | backend | https://github.com/VirusTotal/yara-x |
+| yara-x-parser | 1.25.0 | BSD-3-Clause | agent | https://github.com/VirusTotal/yara-x |
+| yasna | 0.5.2 | MIT OR Apache-2.0 | backend, agent | https://github.com/qnighy/yasna.rs |
 | yoke | 0.7.5 | Unicode-3.0 | backend | https://github.com/unicode-org/icu4x |
 | yoke | 0.8.4 | Unicode-3.0 | backend, agent | https://github.com/unicode-org/icu4x |
 | yoke-derive | 0.7.5 | Unicode-3.0 | backend | https://github.com/unicode-org/icu4x |

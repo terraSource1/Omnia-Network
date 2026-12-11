@@ -58,8 +58,10 @@ Off unless you add them with `sudo systemctl edit omnia`:
 Upgrading from a package that ran as root: the package hands `data/` and `logs/` to the new
 account; restart the service afterwards (`sudo systemctl restart omnia`).
 
-When `OMNIA_PROJECT_ROOT` is not set, the binary uses the repository it was built from (Linux, and
-development builds on Windows/macOS while that checkout exists); an installed copy on Windows uses
+When `OMNIA_PROJECT_ROOT` is not set, a Linux binary that sits next to `frontend/` and
+`backend/rules/` (an unzipped release package) uses its own folder; otherwise the binary uses the
+repository it was built from (Linux, and development builds on Windows/macOS while that checkout
+exists); an installed copy on Windows uses
 `%ProgramData%\Omnia`, on macOS `/Library/Application Support/Omnia`. The project folder holds the
 application files the binary reads by path (`frontend/`, `backend/rules/`,
 `backend/deploy/config/guardrails/`, `backend/tools/omnia_server_agent.py`) and the runtime folders

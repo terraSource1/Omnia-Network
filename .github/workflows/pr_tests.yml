@@ -1,11 +1,12 @@
 name: PR Tests
 
+# master is the development repository's branch, main the public repository's
 on:
   pull_request:
-    branches: [master]
-  # Safety net: every merge to master runs the full suite, with no path filter
+    branches: [master, main]
+  # Safety net: every merge runs the full suite, with no path filter
   push:
-    branches: [master]
+    branches: [master, main]
 
 # A newer push to a PR cancels its older run; master runs are never cancelled
 concurrency:
@@ -63,6 +64,25 @@ jobs:
       - name: cargo test
         working-directory: backend
         run: cargo test
+
+  agent:
+    name: Endpoint agent tests (cargo test)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: agent/omnia-agent
+
+      - name: cargo test
+        working-directory: agent/omnia-agent
+        run: cargo test --locked
 
   pytest:
     name: Parity tests (pytest)

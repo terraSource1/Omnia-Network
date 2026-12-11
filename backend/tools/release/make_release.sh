@@ -8,8 +8,12 @@
 #
 # Environment:
 #   OMNIA_RELEASE_KEY         private Ed25519 key (default ~/.config/omnia-release/omnia-release-ed25519.pem)
-#   OMNIA_RELEASE_SKIP_BUILD  1 = do not run cargo, pack the binaries already in the target folder
+#   OMNIA_RELEASE_SKIP_BUILD  1 = do not build, pack the binaries already in the target folder (made
+#                             by build_release_binaries.sh for this same commit)
 #   CARGO_TARGET_DIR          where cargo puts the binaries (default backend/target)
+#
+# Before building it requires `cargo deny check` to pass in backend/ and agent/omnia-agent/: no
+# release ships a crate with an open RustSec advisory that deny.toml does not explain.
 set -euo pipefail
 umask 022
 
@@ -61,6 +65,13 @@ NOTES="$TOOLS_DIR/release-notes/$VERSION.json"
 KEY="${OMNIA_RELEASE_KEY:-$DEFAULT_KEY}"
 check_release_key "$KEY"
 
+require_tools cargo
+for dir in backend agent/omnia-agent; do
+    info "checking the dependencies of $dir/ (cargo deny check)"
+    (cd "$ROOT/$dir" && cargo deny -L error check advisories bans licenses sources) \
+        || die "cargo deny check failed in $dir/: update the crates, or explain why an advisory does not apply in $dir/deny.toml"
+done
+
 OUT="$ROOT/dist/$VERSION"
 [[ ! -e "$OUT" ]] || die "$OUT already exists; remove it to build $VERSION again"
 
@@ -93,34 +104,32 @@ binary_path() {
     fi
 }
 
-windows_toolchain() {
-    command -v x86_64-w64-mingw32-gcc >/dev/null 2>&1 || { echo "x86_64-w64-mingw32-gcc not installed"; return 1; }
-    if command -v rustup >/dev/null 2>&1 && ! rustup target list --installed | grep -qx x86_64-pc-windows-gnu; then
-        echo "run: rustup target add x86_64-pc-windows-gnu"
-        return 1
-    fi
-}
-
 [[ "$(uname -s)-$(uname -m)" == "Linux-x86_64" ]] || die "releases are built on Linux x86_64"
-if [[ "${OMNIA_RELEASE_SKIP_BUILD:-0}" == "1" ]]; then
-    info "OMNIA_RELEASE_SKIP_BUILD=1: packing the binaries already in $TARGET_DIR (no cargo build)"
+STAMP="$TARGET_DIR/omnia-release-build.txt"
+if [[ "${OMNIA_RELEASE_SKIP_BUILD:-0}" != "1" ]]; then
+    CARGO_TARGET_DIR="$TARGET_DIR" bash "$TOOLS_DIR/build_release_binaries.sh" || die "the build failed"
+fi
+if [[ -f "$STAMP" ]]; then
+    [[ "$(sed -n 's/^commit=//p' "$STAMP")" == "$COMMIT" ]] \
+        || die "the binaries in $TARGET_DIR were built from another commit; run build_release_binaries.sh again"
+    read -r -a PLATFORMS <<<"$(sed -n 's/^platforms=//p' "$STAMP")"
+    info "packing the binaries built for commit $COMMIT (${PLATFORMS[*]})"
+else
+    [[ "${OMNIA_RELEASE_SKIP_BUILD:-0}" == "1" ]] || die "the build left no record in $STAMP"
+    info "OMNIA_RELEASE_SKIP_BUILD=1: packing the binaries already in $TARGET_DIR (no build record)"
     for platform in linux-x86_64 windows-x86_64; do
         if [[ -f "$(binary_path "$platform")" ]]; then PLATFORMS+=("$platform"); fi
     done
-    [[ " ${PLATFORMS[*]} " == *" linux-x86_64 "* ]] || die "no Linux binary at $(binary_path linux-x86_64)"
-else
-    require_tools cargo
-    info "building linux-x86_64 (cargo build --release --locked)"
-    (cd "$ROOT/backend" && cargo build --release --locked)
-    PLATFORMS+=(linux-x86_64)
-    if reason="$(windows_toolchain)"; then
-        info "building windows-x86_64 (--target x86_64-pc-windows-gnu)"
-        (cd "$ROOT/backend" && cargo build --release --locked --target x86_64-pc-windows-gnu)
-        PLATFORMS+=(windows-x86_64)
-    else
-        info "skipped windows-x86_64: $reason"
-    fi
 fi
+[[ " ${PLATFORMS[*]} " == *" linux-x86_64 "* && -f "$(binary_path linux-x86_64)" ]] \
+    || die "no Linux binary at $(binary_path linux-x86_64)"
+
+# no path of the build machine's home folder in what is shipped (build_release_binaries.sh remaps them)
+no_home_path() {
+    if [[ -n "${HOME:-}" && "$HOME" != "/" ]] && grep -q -a -F -- "$HOME" "$1"; then
+        die "$1 contains the path $HOME; build it with build_release_binaries.sh"
+    fi
+}
 for platform in "${ALL_PLATFORMS[@]}"; do
     [[ " ${PLATFORMS[*]} " == *" $platform "* ]] || info "skipped $platform: not built by this tool on this machine"
 done
@@ -146,6 +155,7 @@ ASSET_ARGS=()
 for platform in "${PLATFORMS[@]}"; do
     stage="$WORK/stage-$platform"
     cp -R "$WORK/tree" "$stage"
+    no_home_path "$(binary_path "$platform")"
     cp "$(binary_path "$platform")" "$stage/${BINARY[$platform]}"
     chmod 755 "$stage/${BINARY[$platform]}"
     # fixed timestamps (the commit time) and sorted entries: the same commit gives the same zip
@@ -156,6 +166,31 @@ for platform in "${PLATFORMS[@]}"; do
     ASSET_ARGS+=(--asset "$platform:$OUT/$zip_name:$sha")
     info "packed $zip_name ($(wc -c <"$OUT/$zip_name") bytes)"
 done
+
+# ---- Windows install kit -------------------------------------------------------------------------
+# The Windows package laid out as C:\ProgramData\Omnia, with the service scripts and the endpoint
+# agent: unzip it into %ProgramData% and run install_service.ps1 (README-platforms.md). Not an
+# update package (no manifest entry); SHA256SUMS lists it.
+if [[ " ${PLATFORMS[*]} " == *" windows-x86_64 "* ]]; then
+    agent="$TARGET_DIR/x86_64-pc-windows-gnu/release/omnia-agent.exe"
+    [[ -f "$agent" ]] || die "no Windows endpoint agent at $agent: the install kit needs it"
+    no_home_path "$agent"
+    KIT_PATHS=(backend/deploy/windows/install_service.ps1 backend/deploy/windows/uninstall_service.ps1
+               backend/deploy/README-platforms.md LICENSE NOTICE THIRD_PARTY_NOTICES.md)
+    for path in "${KIT_PATHS[@]}"; do
+        [[ -n "$(git -C "$ROOT" ls-files -- "$path")" ]] || die "install kit file $path is not committed"
+    done
+    kit="$WORK/kit/Omnia"
+    mkdir -p "$kit/bin" "$kit/agent_dist/windows-x86_64"
+    cp -R "$WORK/tree/." "$kit/"
+    git -C "$ROOT" archive --format=tar HEAD -- "${KIT_PATHS[@]}" | tar -x -C "$kit"
+    cp "$(binary_path windows-x86_64)" "$kit/bin/omnia_backend_rust.exe"
+    cp "$agent" "$kit/agent_dist/windows-x86_64/omnia-agent.exe"
+    find "$WORK/kit" -exec touch -h -d "@$EPOCH" {} +
+    kit_name="omnia-$VERSION-windows-x86_64-install.zip"
+    (cd "$WORK/kit" && find Omnia -type f | LC_ALL=C sort | TZ=UTC zip -X -D -q -@ "$OUT/$kit_name")
+    info "packed $kit_name ($(wc -c <"$OUT/$kit_name") bytes)"
+fi
 
 # ---- manifest, signature, self-check -------------------------------------------------------------
 SECURITY_ARG=()

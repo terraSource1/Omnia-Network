@@ -139,16 +139,24 @@ The full process (reporting, timelines, supported versions) is in `docs/SECURITY
    It refuses a dirty tree, an invalid version, an existing tag or output folder, a Cargo.toml
    version mismatch, incomplete or untranslated notes, and a key that is missing, readable by others,
    opened with a wrong password, or neither the release key nor the reserve key of `signing.rs`
-   (a protected key's password is asked here, once). Then it runs `cargo build --release --locked` (Linux x86_64) and,
+   (a protected key's password is asked here, once). It stops when `cargo deny check` (advisories,
+   bans, licences, sources) fails in `backend/` or `agent/omnia-agent/`: update the crate, or explain in
+   that folder's `deny.toml` why the advisory does not apply. Then `build_release_binaries.sh` copies the
+   commit to a temporary folder and runs `cargo build --release --locked` there (Linux x86_64) and,
    when `x86_64-w64-mingw32-gcc` and the Rust target `x86_64-pc-windows-gnu` are installed, the Windows
-   build; other platforms are reported as skipped. Each package is a zip of exactly the
+   server and endpoint agent; other platforms are reported as skipped. The build paths are remapped
+   (`--remap-path-prefix`), and a binary that still contains the builder's home folder path is
+   refused, so no path of the build machine ships. Each package is a zip of exactly the
    `PAYLOAD_PATHS` of `backend/src/updates/manifest.rs` (the binary at the root, the other paths taken
    from the committed tree of `HEAD`), with sorted entries and the commit time as timestamp, so the
    same commit gives the same zip. It writes the manifest, signs it with
    `openssl pkeyutl -sign -rawin`, verifies the signature with the public keys of `signing.rs` and
    writes everything to `dist/0.2.0/`:
    `omnia-manifest.json`, `omnia-manifest.json.sig`, `omnia-0.2.0-<platform>.zip`, one offline bundle
-   `omnia-update-0.2.0-<platform>.tar` per package (see "Offline bundles" below), `SHA256SUMS`,
+   `omnia-update-0.2.0-<platform>.tar` per package (see "Offline bundles" below), the Windows install
+   kit `omnia-0.2.0-windows-x86_64-install.zip` (the Windows package laid out as
+   `C:\ProgramData\Omnia`, with `bin\omnia_backend_rust.exe`, the service scripts, the licences and
+   `agent_dist\windows-x86_64\omnia-agent.exe`; not an update package, so not in the manifest), `SHA256SUMS`,
    `BUILD_INFO` (commit, channel, platforms; not uploaded). `dist/` is never committed.
 6. Publish:
    ```bash
@@ -158,7 +166,7 @@ The full process (reporting, timelines, supported versions) is in `docs/SECURITY
    The script verifies every signature and checksum again and checks that each offline bundle holds
    exactly the verified files, then creates the GitHub release `v0.2.0` on the built commit
    (`--target`), with the English notes, the pre-release flag for beta, and the assets (offline bundles
-   included).
+   and the Windows install kit included).
    The tag is created by GitHub on that commit; run `git fetch --tags` afterwards.
    The public repository holds clean snapshots (`git archive` of the release commit), not this
    repository's history: set `OMNIA_RELEASE_PUBLIC_COMMIT=<public commit id>` and the script tags that
@@ -166,8 +174,10 @@ The full process (reporting, timelines, supported versions) is in `docs/SECURITY
    files left out).
 7. Push the release commit to `master` if it is not there yet.
 
-`OMNIA_RELEASE_SKIP_BUILD=1` packs the binaries already in the target folder instead of running cargo
-(useful after a manual build; the script says so loudly). `CARGO_TARGET_DIR` is respected.
+`OMNIA_RELEASE_SKIP_BUILD=1` packs the binaries already in the target folder instead of building. Run
+`backend/tools/release/build_release_binaries.sh` first (no key needed, it takes the long part); it
+writes `omnia-release-build.txt` with the commit and platforms into the target folder, and
+`make_release.sh` refuses binaries built from another commit. `CARGO_TARGET_DIR` is respected.
 
 ## Licences and SBOM
 

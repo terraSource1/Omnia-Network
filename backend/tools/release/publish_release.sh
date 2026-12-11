@@ -83,6 +83,9 @@ if [[ "$KIND" == app ]]; then
         || die "the offline bundles in $DIR are missing or do not match the release; run make_offline_bundles.sh"
     mapfile -t BUNDLE_FILES <<<"$BUNDLES"
     for file in "${BUNDLE_FILES[@]}"; do ASSETS+=("$DIR/$file"); done
+    # the Windows install kit (not an update package: SHA256SUMS lists it)
+    KIT="$DIR/omnia-$VERSION-windows-x86_64-install.zip"
+    if [[ -f "$KIT" ]]; then ASSETS+=("$KIT"); fi
     FLAGS=()
     [[ "$CHANNEL" == beta ]] && FLAGS+=(--prerelease)
 else

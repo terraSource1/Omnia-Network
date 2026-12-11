@@ -155,7 +155,18 @@ fn build_tree_root() -> PathBuf {
 
 #[cfg(not(any(windows, target_os = "macos")))]
 fn default_project_root() -> PathBuf {
-    build_tree_root()
+    let exe_dir = std::env::current_exe().ok().and_then(|exe| exe.parent().map(Path::to_path_buf));
+    linux_root(exe_dir.as_deref(), build_tree_root())
+}
+
+/// A release package unzipped anywhere holds the binary next to `frontend/` and `backend/rules/`:
+/// that folder is the root. Otherwise (development build in `backend/target/...`) the build tree.
+#[cfg_attr(any(windows, target_os = "macos"), allow(dead_code))]
+fn linux_root(exe_dir: Option<&Path>, build_tree: PathBuf) -> PathBuf {
+    match exe_dir {
+        Some(dir) if dir.join("frontend").is_dir() && dir.join("backend").join("rules").is_dir() => dir.to_path_buf(),
+        _ => build_tree,
+    }
 }
 
 /// Installed copies on Windows/macOS (no build checkout on the machine): the per-OS folder that
@@ -189,6 +200,20 @@ fn read_dotenv(path: &Path) -> HashMap<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_unzipped_release_package_is_its_own_root_and_a_dev_build_keeps_the_build_tree() {
+        let pkg = std::env::temp_dir().join(format!("omnia-root-test-{}", std::process::id()));
+        let tree = PathBuf::from("/build/tree");
+        std::fs::create_dir_all(pkg.join("frontend")).unwrap();
+        // frontend/ alone is not enough: the rules must be there too
+        assert_eq!(linux_root(Some(&pkg), tree.clone()), tree);
+        std::fs::create_dir_all(pkg.join("backend").join("rules")).unwrap();
+        assert_eq!(linux_root(Some(&pkg), tree.clone()), pkg);
+        assert_eq!(linux_root(Some(&pkg.join("backend")), tree.clone()), tree);
+        assert_eq!(linux_root(None, tree.clone()), tree);
+        std::fs::remove_dir_all(&pkg).unwrap();
+    }
 
     #[test]
     fn the_compiled_default_listens_on_loopback_only() {

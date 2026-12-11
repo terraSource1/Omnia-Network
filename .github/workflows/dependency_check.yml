@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# cargo deny (RustSec advisories, licences, crate sources) for the server and the endpoint agent: on
+# every push and pull request, and weekly, so an advisory published between releases shows up.
+# An advisory that does not reach Omnia is explained in that folder's deny.toml.
+name: Dependency check
+
+on:
+  pull_request:
+    branches: [master, main]
+  push:
+    branches: [master, main]
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deny:
+    name: cargo deny (${{ matrix.dir }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [backend, agent/omnia-agent]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+
+      - name: cargo deny check
+        working-directory: ${{ matrix.dir }}
+        run: cargo deny -L error check advisories bans licenses sources
