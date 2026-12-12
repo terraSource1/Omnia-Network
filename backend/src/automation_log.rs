@@ -31,6 +31,7 @@ const MAX_ACTIVITY_CHARS: usize = 64;
 const MAX_TEXT_CHARS: usize = 512;
 const RETENTION_DAYS: i64 = 180;
 const MAX_ROWS: i64 = 20_000;
+/// A proposal still waiting for a person (`proposed` or `awaiting_confirmation`) expires after this many days.
 const CONFIRM_WITHIN_DAYS: i64 = 7;
 /// `details` larger than this is stored as `{"truncated": true}`; a larger `undo` is refused.
 const MAX_DETAILS_BYTES: usize = 16 * 1024;
@@ -56,6 +57,11 @@ pub struct NewEntry {
     pub actor: String,
     pub details: Value,
     pub undo: Option<Value>,
+}
+
+/// The oldest `created_at` of a proposal still open for a person (older ones expire).
+pub fn open_since() -> String {
+    iso_days_ago(CONFIRM_WITHIN_DAYS)
 }
 
 fn iso_days_ago(days: i64) -> String {
@@ -188,6 +194,35 @@ pub async fn close_open(ctx: &AppContext, activity: &str, action: &str, target: 
     Ok(closed.rows_affected())
 }
 
+/// Closes the undecided entries of `(activity, action)` that concern one device: those whose
+/// details hold its `mac`, and those whose `target` is its `ip` (quarantine proposals target the
+/// IP). Empty `mac` or `ip` matches nothing on that side. Only entries whose details hold
+/// `threat_type` (a proposal for another threat of the same device stays). `expired`, with the
+/// fixed `reason`. The number of entries closed.
+#[allow(clippy::too_many_arguments)]
+pub async fn close_open_for_device(ctx: &AppContext, activity: &str, action: &str, threat_type: &str, mac: &str, ip: &str, reason: &str, user: &str) -> Result<u64, sqlx::Error> {
+    ensure_table(&ctx.pool).await?;
+    let closed = sqlx::query(
+        "UPDATE automation_log SET status = 'expired', reason = ?, decided_at = ?, decided_by = ? \
+         WHERE activity = ? AND action = ? AND status IN ('proposed', 'awaiting_confirmation') \
+         AND json_valid(details_json) AND json_extract(details_json, '$.threat_type') = ? \
+         AND ((? <> '' AND target = ?) OR (? <> '' AND json_valid(details_json) AND UPPER(TRIM(json_extract(details_json, '$.mac'))) = ?));",
+    )
+    .bind(reason)
+    .bind(now_iso())
+    .bind(user)
+    .bind(activity)
+    .bind(action)
+    .bind(threat_type)
+    .bind(ip)
+    .bind(ip)
+    .bind(mac)
+    .bind(mac)
+    .execute(&ctx.pool)
+    .await?;
+    Ok(closed.rows_affected())
+}
+
 /// Whether an entry for `(activity, action, target)` was `rejected` within the last `days` days
 /// (by its decision time): activities do not propose again what a person just turned down.
 /// A database error counts as rejected, so a broken log never brings proposals back.
@@ -240,13 +275,38 @@ pub(crate) async fn refresh(ctx: &AppContext) -> Result<(), sqlx::Error> {
     expire_stale(&ctx.pool).await
 }
 
-/// An `awaiting_confirmation` entry older than 7 days can no longer be confirmed.
+/// A `proposed` or `awaiting_confirmation` entry older than `CONFIRM_WITHIN_DAYS` days expires: it
+/// can no longer be confirmed and a suggestion does not wait in the log forever.
 async fn expire_stale(pool: &SqlitePool) -> Result<(), sqlx::Error> {
-    sqlx::query("UPDATE automation_log SET status = 'expired' WHERE status = 'awaiting_confirmation' AND created_at < ?;")
+    sqlx::query("UPDATE automation_log SET status = 'expired' WHERE status IN ('proposed', 'awaiting_confirmation') AND created_at < ?;")
         .bind(iso_days_ago(CONFIRM_WITHIN_DAYS))
         .execute(pool)
-        .await
-        .map(|_| ())
+        .await?;
+    expire_unauthorized_of_registered(pool).await
+}
+
+/// Open "unauthorized device" quarantine proposals for a device that is in the inventory by now
+/// (registered before registration closed them): it is authorised. Other threats of the device
+/// stay. Matched by MAC, since its address may have changed since the proposal.
+async fn expire_unauthorized_of_registered(pool: &SqlitePool) -> Result<(), sqlx::Error> {
+    let inventory: Option<i64> = sqlx::query_scalar("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'Asset_Hardware';").fetch_optional(pool).await?;
+    if inventory.is_none() {
+        return Ok(());
+    }
+    sqlx::query(
+        "UPDATE automation_log SET status = 'expired', reason = 'already registered', decided_at = ? \
+         WHERE activity = ? AND action = ? AND status IN ('proposed', 'awaiting_confirmation') \
+         AND json_valid(details_json) AND json_extract(details_json, '$.threat_type') = ? \
+         AND TRIM(COALESCE(json_extract(details_json, '$.mac'), '')) <> '' \
+         AND UPPER(TRIM(json_extract(details_json, '$.mac'))) IN (SELECT UPPER(TRIM(MAC_Address)) FROM Asset_Hardware WHERE TRIM(COALESCE(MAC_Address, '')) <> '');",
+    )
+    .bind(now_iso())
+    .bind(crate::quarantine_proposal::ACTIVITY)
+    .bind(crate::quarantine_proposal::ACTION)
+    .bind(crate::rogue_watch::THREAT_TYPE)
+    .execute(pool)
+    .await
+    .map(|_| ())
 }
 
 #[derive(Debug, PartialEq)]
@@ -281,6 +341,8 @@ async fn run_handler(ctx: &AppContext, kind: &str, payload: &Value) -> HandlerOu
         "undo:quarantine_device" => crate::quarantine_proposal::undo_quarantine_device(ctx, payload).await,
         "run_nightly_scan" => crate::nightly_scan::run_nightly_scan(ctx, payload).await,
         "wake_device" => crate::wol_proposal::wake_device(ctx, payload).await,
+        "block_ip_on_agent" => crate::endpoint_response::block_on_confirm(ctx, payload).await,
+        "undo:block_ip_on_agent" => crate::endpoint_response::undo_block(ctx, payload).await,
         "shield_block_port" => crate::shield::autopilot::block_port(ctx, payload).await,
         "undo:shield_block_port" => crate::shield::autopilot::undo_block_port(ctx, payload).await,
         // requests of external AI agents (MCP, session 19c) that had no handler of their own
@@ -717,6 +779,90 @@ mod tests {
         assert_eq!(fetch_entry(&ctx.pool, decided).await.unwrap().unwrap()["status"], "rejected");
         assert_eq!(fetch_entry(&ctx.pool, other).await.unwrap().unwrap()["status"], "proposed");
         assert!(!has_open(&ctx, "nightly_scan", "a", "10.0.0.5").await);
+    }
+
+    fn device_entry(activity: &str, action: &str, target: &str, details: Value, status: &str) -> NewEntry {
+        NewEntry {
+            activity: activity.into(),
+            action: action.into(),
+            target: target.into(),
+            level: "confirm".into(),
+            status: status.into(),
+            reason: "test".into(),
+            actor: "omnia".into(),
+            details,
+            undo: None,
+        }
+    }
+
+    #[tokio::test]
+    async fn registering_a_device_expires_its_open_quarantine_proposals() {
+        let ctx = ctx().await;
+        let pool = ctx.pool.clone();
+        let (mac, ip) = ("DA:A1:19:00:00:0A", "192.168.50.170");
+        let register = record_in(&pool, device_entry("new_device_triage", "register_device", mac, json!({ "mac": mac, "ip": ip }), "awaiting_confirmation")).await.unwrap();
+        let by_ip = record_in(&pool, device_entry("device_quarantine", "quarantine_device", ip, json!({ "threat_type": "UNAUTHORIZED_DEVICE", "ip": ip, "mac": "" }), "awaiting_confirmation")).await.unwrap();
+        let by_mac = record_in(&pool, device_entry("device_quarantine", "quarantine_device", "192.168.50.171", json!({ "threat_type": "UNAUTHORIZED_DEVICE", "ip": "192.168.50.171", "mac": mac }), "proposed")).await.unwrap();
+        let other = record_in(&pool, device_entry("device_quarantine", "quarantine_device", "192.168.50.99", json!({ "threat_type": "UNAUTHORIZED_DEVICE", "ip": "192.168.50.99", "mac": "AA:BB:CC:DD:EE:01" }), "awaiting_confirmation")).await.unwrap();
+        let rejected = record_in(&pool, device_entry("device_quarantine", "quarantine_device", ip, json!({ "threat_type": "UNAUTHORIZED_DEVICE", "ip": ip, "mac": mac }), "rejected")).await.unwrap();
+        // a real threat on the same device (malware, attack) is not answered by registering it
+        let real_threat = record_in(&pool, device_entry("device_quarantine", "quarantine_device", ip, json!({ "threat_type": "BRUTE_FORCE_ATTACK", "ip": ip, "mac": mac }), "awaiting_confirmation")).await.unwrap();
+
+        assert_eq!(crate::device_triage::close_for_registered(&ctx, mac, ip, "boss").await.unwrap(), (1, 2));
+
+        for id in [register, by_ip, by_mac] {
+            let e = fetch_entry(&pool, id).await.unwrap().unwrap();
+            assert_eq!((e["status"].as_str(), e["reason"].as_str(), e["decided_by"].as_str()), (Some("expired"), Some("already registered"), Some("boss")));
+        }
+        assert_eq!(fetch_entry(&pool, other).await.unwrap().unwrap()["status"], "awaiting_confirmation");
+        assert_eq!(fetch_entry(&pool, rejected).await.unwrap().unwrap()["status"], "rejected");
+        assert_eq!(fetch_entry(&pool, real_threat).await.unwrap().unwrap()["status"], "awaiting_confirmation");
+        assert_eq!(decide(&ctx, by_ip, true, "boss").await.unwrap(), Change::Conflict, "an expired quarantine can never be confirmed");
+    }
+
+    #[tokio::test]
+    async fn an_unauthorized_device_quarantine_expires_once_the_device_is_in_the_inventory() {
+        // a live install: the devices were registered before registration closed the proposals
+        let ctx = ctx().await;
+        let pool = ctx.pool.clone();
+        sqlx::query("CREATE TABLE IF NOT EXISTS Asset_Hardware (ID INTEGER PRIMARY KEY, MAC_Address TEXT, IP_Address TEXT);").execute(&pool).await.unwrap();
+        sqlx::query("INSERT INTO Asset_Hardware (MAC_Address, IP_Address) VALUES ('da:a1:19:00:00:0a', '192.168.50.170'), ('', '192.168.50.50');").execute(&pool).await.unwrap();
+        let entry = |ip: &str, mac: &str, kind: &str| device_entry("device_quarantine", "quarantine_device", ip, json!({ "threat_type": kind, "ip": ip, "mac": mac }), "awaiting_confirmation");
+        let registered = record_in(&pool, entry("192.168.50.170", "DA:A1:19:00:00:0A", "UNAUTHORIZED_DEVICE")).await.unwrap();
+        let real_threat = record_in(&pool, entry("192.168.50.170", "DA:A1:19:00:00:0A", "BRUTE_FORCE_ATTACK")).await.unwrap();
+        let rogue = record_in(&pool, entry("192.168.50.68", "DA:A1:19:00:00:0B", "UNAUTHORIZED_DEVICE")).await.unwrap();
+        let no_mac = record_in(&pool, entry("192.168.50.50", "", "UNAUTHORIZED_DEVICE")).await.unwrap();
+
+        refresh(&ctx).await.unwrap();
+
+        let e = fetch_entry(&pool, registered).await.unwrap().unwrap();
+        assert_eq!((e["status"].as_str(), e["reason"].as_str()), (Some("expired"), Some("already registered")));
+        for (id, why) in [(real_threat, "a real threat stays"), (rogue, "a device not in the inventory stays"), (no_mac, "an empty MAC never matches")] {
+            assert_eq!(fetch_entry(&pool, id).await.unwrap().unwrap()["status"], "awaiting_confirmation", "{why}");
+        }
+        assert_eq!(decide(&ctx, registered, true, "boss").await.unwrap(), Change::Conflict);
+    }
+
+    #[tokio::test]
+    async fn proposals_waiting_for_a_person_expire_after_the_window() {
+        let ctx = ctx().await;
+        let pool = ctx.pool.clone();
+        let stale_proposed = record_in(&pool, device_entry("nightly_scan", "test_dummy", "10.0.0.5", json!({ "marker": "stale_p" }), "proposed")).await.unwrap();
+        let stale_waiting = record_in(&pool, device_entry("nightly_scan", "test_dummy", "10.0.0.6", json!({ "marker": "stale_w" }), "awaiting_confirmation")).await.unwrap();
+        let fresh = record_in(&pool, device_entry("nightly_scan", "test_dummy", "10.0.0.7", json!({}), "proposed")).await.unwrap();
+        let old = iso_days_ago(CONFIRM_WITHIN_DAYS + 1);
+        for id in [stale_proposed, stale_waiting] {
+            sqlx::query("UPDATE automation_log SET created_at = ? WHERE id = ?;").bind(&old).bind(id).execute(&pool).await.unwrap();
+        }
+
+        refresh(&ctx).await.unwrap();
+
+        for id in [stale_proposed, stale_waiting] {
+            assert_eq!(fetch_entry(&pool, id).await.unwrap().unwrap()["status"], "expired");
+        }
+        assert_eq!(fetch_entry(&pool, fresh).await.unwrap().unwrap()["status"], "proposed");
+        assert_eq!(decide(&ctx, stale_waiting, true, "boss").await.unwrap(), Change::Conflict);
+        assert!(calls_for("stale_w").is_empty(), "an expired proposal never runs its action");
     }
 
     #[tokio::test]

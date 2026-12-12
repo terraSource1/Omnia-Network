@@ -488,6 +488,15 @@ pub fn router(ctx: AppContext) -> Router {
         .route("/api/endpoint/agents/enrolment-codes", post(crate::endpoint_agents::create_code))
         .route("/api/endpoint/agents/:id/revoke", post(crate::endpoint_agents::revoke))
         .route("/api/endpoint/agents/:id", delete(crate::endpoint_agents::delete_agent))
+        // agent groups: Admin changes; a group may add file-integrity paths to its members
+        .route("/api/endpoint/groups", get(crate::endpoint_groups::list_groups).post(crate::endpoint_groups::create_group))
+        .route("/api/endpoint/groups/:id", put(crate::endpoint_groups::update_group).delete(crate::endpoint_groups::delete_group))
+        .route("/api/endpoint/agents/:id/group", put(crate::endpoint_groups::set_agent_group))
+        // agent active response (0.3.4): the last state an agent reported and its blocks; Admin only
+        .route("/api/endpoint/agents/:id/response", get(crate::endpoint_response::get_response))
+        .route("/api/endpoint/agents/:id/response/blocks", post(crate::endpoint_response::add_manual_block))
+        .route("/api/endpoint/agents/:id/response/blocks/:block_id", delete(crate::endpoint_response::delete_manual_block))
+        .route("/api/endpoint/response-state", post(crate::endpoint_response::post_state).layer(DefaultBodyLimit::max(crate::endpoint_response::STATE_BODY_MAX)))
         .route("/api/endpoint/enrol", post(crate::endpoint_agents::enrol))
         // one-command agent install (session 20d): scripts and packages, public while the agents are on
         .route("/api/endpoint/install/:script", get(crate::agent_install::script))

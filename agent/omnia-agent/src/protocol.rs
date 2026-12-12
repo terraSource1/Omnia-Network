@@ -18,6 +18,8 @@ pub const ROUTE_FIM: &str = "/api/endpoint/fim";
 /// The list of paths the server wants watched (`{"paths", "metadata_only", "max_entries"}`).
 pub const ROUTE_FIM_PATHS: &str = "/api/endpoint/fim-paths";
 pub const ROUTE_SOFTWARE: &str = "/api/endpoint/software";
+/// Active response state (contract 034): what the firewall holds, after each change and hourly.
+pub const ROUTE_RESPONSE_STATE: &str = "/api/endpoint/response-state";
 /// Items per message at most (the server caps them too).
 pub const BATCH_MAX: usize = 200;
 
@@ -375,6 +377,10 @@ pub struct FimPaths {
     pub metadata_only: Vec<String>,
     #[serde(default)]
     pub max_entries: Option<usize>,
+    /// Counts the server's baseline resets ("Nuovo riferimento"): the agent sends its full list
+    /// again when it changes. An older server does not send it (0).
+    #[serde(default)]
+    pub baseline_generation: u64,
 }
 
 /// FIM entries per message at most (the server caps the body at 512 KB).
@@ -414,6 +420,9 @@ mod tests {
         let parsed: FimPaths = serde_json::from_str(r#"{"paths":["C:/Windows/System32/drivers/etc/hosts","@services"],"custom":false,"metadata_only":[],"report_minutes":60,"max_entries":5000}"#).unwrap();
         assert_eq!(parsed.paths.len(), 2);
         assert_eq!(parsed.max_entries, Some(5000));
+        assert_eq!(parsed.baseline_generation, 0, "an older server does not send it");
+        let reset: FimPaths = serde_json::from_str(r#"{"paths":["/etc/hosts"],"baseline_generation":3}"#).unwrap();
+        assert_eq!((reset.paths.len(), reset.baseline_generation), (1, 3));
     }
 
     #[test]

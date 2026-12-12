@@ -46,11 +46,16 @@
         return esc(JSON.stringify(value));
     }
 
+    /// The agent's own list (the editor's): without the paths its endpoint group adds.
+    function ownList(a) {
+        return Array.isArray(a.own_paths) ? a.own_paths : (a.paths || []);
+    }
+
     function renderEditor(a) {
         const busy = state.busy ? 'disabled' : '';
         return `<div class="fim-editor">
             <label>${esc(t('fim.paths_label'))}
-                <textarea id="fim-paths-${Number(a.id)}" rows="6" maxlength="20000" spellcheck="false" ${busy}>${esc((a.paths || []).join('\n'))}</textarea>
+                <textarea id="fim-paths-${Number(a.id)}" rows="6" maxlength="20000" spellcheck="false" ${busy}>${esc(ownList(a).join('\n'))}</textarea>
             </label>
             <p class="logs-muted">${esc(t('fim.paths_help', { max: Number(state.data.max_paths) || 64 }))}</p>
             <div class="fim-actions">
@@ -190,7 +195,8 @@
         }
         const ok = await window.showConfirmDialog({ message: t('fim.web_confirm', { path: folder, host: agent.hostname || '—' }) });
         if (!ok) return;
-        const paths = watches(agent.paths, folder) ? agent.paths : [...(agent.paths || []), folder];
+        const own = ownList(agent);
+        const paths = watches(own, folder) ? own : [...own, folder];
         return putPaths(id, { paths });
     }
 

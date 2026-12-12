@@ -96,8 +96,12 @@
         const selected = state.selected && state.selected.kind === a.kind && state.selected.id === Number(a.id) ? 'vuln-row-selected' : '';
         const unknown = Number(a.not_identified) || 0;
         // no CVE list yet: the asset was not checked, its 0 would read as "safe"
-        const notChecked = `<span class="vuln-muted" title="${esc(t('vuln.not_checked'))}" aria-label="${esc(t('vuln.not_checked'))}">—</span>`;
-        const checked = !(state.assets && state.assets.lists_downloaded === false);
+        // no program of the asset recognised (a Linux distribution's packages): its 0 means "not checked" as well
+        const noneIdentified = (Number(a.items) || 0) > 0 && unknown >= (Number(a.items) || 0);
+        const listsMissing = !!(state.assets && state.assets.lists_downloaded === false);
+        const reason = listsMissing ? t('vuln.not_checked') : t('vuln.none_identified');
+        const notChecked = `<span class="vuln-unknown" title="${esc(reason)}" aria-label="${esc(reason)}">—</span>`;
+        const checked = !listsMissing && !noneIdentified;
         return `<tr class="${selected}">
             <td><button type="button" class="vuln-link" data-on-click="Omnia.vuln.open" data-args="${args}">${esc(a.name || '—')}</button></td>
             <td>${esc(t(KIND_KEYS[a.kind] || 'vuln.kind.agent'))}</td>

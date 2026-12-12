@@ -37,6 +37,11 @@ const THREAT_COLUMNS: [(&str, &str); 12] = [
 fn with_attack(mut row: serde_json::Map<String, Value>) -> Value {
     let kind = row.get("type").and_then(Value::as_str).unwrap_or("").to_string();
     row.insert("attack".into(), crate::mitre::attack_technique(&kind));
+    // "Unbekannt" (or any stored "unknown") says nothing: no vendor, as for Omnia's own threats
+    let unknown = row.get("vendor").and_then(Value::as_str).is_some_and(|v| matches!(&*crate::stored_text::english(v.trim()), "" | "Unknown" | "Unknown vendor"));
+    if unknown {
+        row.insert("vendor".into(), Value::Null);
+    }
     Value::Object(row)
 }
 
@@ -183,4 +188,20 @@ pub async fn get_vulnerability(pool: &SqlitePool, args: &Args<'_>) -> ToolResult
         "cisa_advisories": advisories,
         "affected_assets": affected,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn an_unknown_vendor_is_left_out() {
+        for stored in ["Unbekannt", "Unbekannter Hersteller", "sconosciuto", ""] {
+            let row = json!({ "type": "SERVER_OFFLINE", "vendor": stored }).as_object().unwrap().clone();
+            assert_eq!(with_attack(row)["vendor"], Value::Null, "{stored}");
+        }
+        let row = json!({ "type": "UNAUTHORIZED_DEVICE", "vendor": "Apple" }).as_object().unwrap().clone();
+        assert_eq!(with_attack(row)["vendor"], "Apple");
+    }
 }

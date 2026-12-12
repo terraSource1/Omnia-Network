@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Salvatore Lombardo (TerraSource)
 // Omnia stored values (session 19l, review point 23): older versions stored some values as German
-// text in the database (sector types, maintenance states, the cause of a network drop). Rows are
+// text in the database (sector types, maintenance states, the cause of a network drop, an unknown
+// vendor or device; the server's twin for software answers is backend/src/stored_text.rs). Rows are
 // never rewritten: these texts are translated when they are shown, and new rows store a neutral
 // code (sector types) that is translated the same way.
 //   Omnia.storedValues.text(value)        the value in the user's language (unknown: unchanged)
@@ -32,7 +33,10 @@
         'Hardware-Austausch / Reparatur erforderlich': 'stored_value.maintenance.repair',
         '📱 Mobilgerät: Standby / Normaler Ruhemodus (Energiesparen)': 'stored_value.cause.mobile_standby',
         '🔌 ICMP Ping Timeout (Netzwerkverbindung unterbrochen)': 'stored_value.cause.ping_timeout',
-        'Timeout Ping': 'stored_value.cause.ping_timeout'
+        'Timeout Ping': 'stored_value.cause.ping_timeout',
+        'Unbekannt': 'stored_value.unknown',
+        'Unbekanntes Gerät': 'stored_value.unknown_device',
+        'Unbekannter Hersteller': 'stored_value.unknown_vendor'
     };
 
     // Drop causes with values inside (backend/src/network_monitor/transitions.rs) -> locale key.
@@ -40,7 +44,8 @@
         [/^🚨 Causa Caduta Rete: Conflitto IP con Gateway \((.*)\)$/u, 'stored_value.cause.gateway_conflict', ['ip']],
         [/^⚠️ Conflitto IP: MAC (.*) contende l'indirizzo (.*)$/u, 'stored_value.cause.ip_conflict', ['mac', 'ip']],
         [/^⚡ Instabile LAN-Verbindung: (\d+) Wechsel in 5 Min \(Kabel \/ Switch prüfen\)$/u, 'stored_value.cause.flapping', ['count']],
-        [/^🚨 Kaskadierender Ausfall: Access Point '(.*)' überlastet \/ gestört$/u, 'stored_value.cause.ap_overload', ['ap']]
+        [/^🚨 Kaskadierender Ausfall: Access Point '(.*)' überlastet \/ gestört$/u, 'stored_value.cause.ap_overload', ['ap']],
+        [/^Unbekanntes Gerät \((.*)\)$/u, 'stored_value.unknown_device_ip', ['ip']]
     ];
 
     const LEGACY_SECTOR = Object.fromEntries(Object.entries(SECTOR_TYPES).map(([code, entry]) => [entry[1], code]));

@@ -421,7 +421,7 @@ Omnia.fleet.showSecurityThreatNotification = function(threat) {
 
     const ip = threat.source_ip || '';
     const mac = threat.source_mac || '';
-    const hostname = threat.hostname || t('fleet.monitor.alert.unknown_device');
+    const hostname = threat.hostname ? Omnia.storedValues.text(threat.hostname) : t('fleet.monitor.alert.unknown_device');
     const details = window.serverText(threat.details_msg, threat.details || '');
 
     const titleText = t('fleet.monitor.alert.security_title');

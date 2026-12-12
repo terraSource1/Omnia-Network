@@ -108,6 +108,20 @@ async fn thresholds_are_read_by_all_and_written_by_admins() {
 }
 
 #[tokio::test]
+async fn a_server_threat_names_the_server_by_its_hostname() {
+    let app = TestApp::new("srvhist-name").await;
+    let ctx = &app.ctx;
+    omnia_backend_rust::endpoint_agents::ensure_tables(&app.pool).await.unwrap();
+    sqlx::query("INSERT INTO endpoint_agents (id, hostname, os, token_hash, enrolled_at, last_seen, revoked) VALUES (8, 'vps-example', 'linux', 'hash-8', 1, 1, 0)")
+        .execute(&app.pool).await.unwrap();
+    let t = now_secs() - 1000.0;
+    for (i, cpu) in [95.0, 97.0, 96.0, 99.0].into_iter().enumerate() {
+        server_history::record_at(ctx, ServerSource::Agent, "8", &[("cpu.percent", cpu)], t + [0.0, 120.0, 300.0, 360.0][i]).await;
+    }
+    assert_eq!(threats(&app, "SERVER_CPU_HIGH").await, vec![("active".to_string(), "vps-example".to_string())], "not srv:agent:8");
+}
+
+#[tokio::test]
 async fn a_held_threshold_fires_once_and_resolves() {
     let app = TestApp::new("srvhist-alerts").await;
     let ctx = &app.ctx;

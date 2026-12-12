@@ -18,10 +18,12 @@
     const RULE_KEYS = {
         'linux.ssh_failed_password': 'logs.rule.linux.ssh_failed_password',
         'linux.ssh_invalid_user': 'logs.rule.linux.ssh_invalid_user',
+        'linux.ssh_accepted': 'logs.rule.linux.ssh_accepted',
         'linux.sudo_auth_failure': 'logs.rule.linux.sudo_auth_failure',
         'linux.sudo_incorrect_password': 'logs.rule.linux.sudo_incorrect_password',
         'linux.su_auth_failure': 'logs.rule.linux.su_auth_failure',
         'win.failed_logon': 'logs.rule.win.failed_logon',
+        'win.logon_success': 'logs.rule.win.logon_success',
         'win.account_created': 'logs.rule.win.account_created',
         'win.added_to_group': 'logs.rule.win.added_to_group',
         'win.log_cleared': 'logs.rule.win.log_cleared',

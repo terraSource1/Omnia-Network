@@ -597,20 +597,21 @@ async fn unlock_key(ctx: &AppContext, key: &str, actor: &str, client: &str, why:
 pub async fn on_login_success(ctx: &AppContext, username: &str, role: &str, ip: &str) {
     let key = user_key(username);
     ctx.login_defense.ip_failures.lock().unwrap_or_else(|e| e.into_inner()).clear_user(ip, &key);
-    let new_address = match remember_ip(&ctx.pool, &key, ip).await {
-        Ok(new_address) => new_address,
+    let (new_address, known) = match remember_ip(&ctx.pool, &key, ip).await {
+        Ok(found) => found,
         Err(e) => {
             tracing::warn!("login defence: known addresses of {username} not updated: {e}");
             return;
         }
     };
     if new_address && role_level(role) >= Level::Admin && ctx.login_defense.settings().new_ip_alert_enabled {
-        notify_new_ip(ctx, username, ip).await;
+        notify_new_ip(ctx, username, ip, new_ip_severity(ip, &known)).await;
     }
 }
 
-/// Stores `ip` among the user's last addresses; true when it is new and the user had others.
-async fn remember_ip(pool: &SqlitePool, key: &str, ip: &str) -> Result<bool, sqlx::Error> {
+/// Stores `ip` among the user's last addresses; true when it is new and the user had others,
+/// with the addresses known before.
+async fn remember_ip(pool: &SqlitePool, key: &str, ip: &str) -> Result<(bool, Vec<String>), sqlx::Error> {
     ensure_tables(pool).await?;
     let known: Vec<String> = sqlx::query_scalar("SELECT ip FROM login_known_ips WHERE username = ?").bind(key).fetch_all(pool).await?;
     sqlx::query("INSERT INTO login_known_ips (username, ip, last_seen) VALUES (?, ?, ?) ON CONFLICT(username, ip) DO UPDATE SET last_seen = excluded.last_seen")
@@ -625,16 +626,36 @@ async fn remember_ip(pool: &SqlitePool, key: &str, ip: &str) -> Result<bool, sql
         .bind(KNOWN_IPS_PER_USER)
         .execute(pool)
         .await?;
-    Ok(!known.is_empty() && !known.iter().any(|k| k == ip))
+    Ok((!known.is_empty() && !known.iter().any(|k| k == ip), known))
 }
 
-async fn notify_new_ip(ctx: &AppContext, username: &str, ip: &str) {
+/// HIGH only for an outside address the user never came from. LOW for a LAN or loopback address
+/// and for an IPv6 address in the same /64 as a known one (a home line's rotating private
+/// addresses). The notice is kept either way; the alert channels filter by severity.
+pub fn new_ip_severity(ip: &str, known: &[String]) -> &'static str {
+    use std::net::IpAddr;
+    let Ok(addr) = ip.parse::<IpAddr>() else { return "HIGH" };
+    let local = match addr {
+        IpAddr::V4(v4) => v4.is_private() || v4.is_loopback() || v4.is_link_local() || (v4.octets()[0] == 100 && (v4.octets()[1] & 0xC0) == 64),
+        IpAddr::V6(v6) => {
+            let first = v6.segments()[0];
+            v6.is_loopback() || (first & 0xFE00) == 0xFC00 || (first & 0xFFC0) == 0xFE80 || v6.to_ipv4_mapped().is_some_and(|v4| v4.is_private() || v4.is_loopback())
+        }
+    };
+    let same_line = match addr {
+        IpAddr::V6(v6) => known.iter().filter_map(|k| k.parse::<std::net::Ipv6Addr>().ok()).any(|k| k.segments()[..4] == v6.segments()[..4]),
+        IpAddr::V4(_) => false,
+    };
+    if local || same_line { "LOW" } else { "HIGH" }
+}
+
+async fn notify_new_ip(ctx: &AppContext, username: &str, ip: &str, severity: &str) {
     let threat = NewThreat {
         threat_type: NEW_IP_THREAT.into(),
         source_ip: ip.to_string(),
         details: format!("Administrator '{username}' signed in from an address not seen before: {ip}."),
         details_msg: Some(Msg::new("self_defense.new_ip_login").with("user", username).with("ip", ip)),
-        severity: "HIGH".into(),
+        severity: severity.into(),
         hostname: Some(username.to_string()),
         // a notice about this server's own accounts: not filtered by the safe-list, merged only
         // with an earlier notice of the same kind, never raised to CRITICAL by a CTI match
@@ -796,5 +817,18 @@ mod tests {
             json!({ "ban_enabled": true, "ban_after_failures": 20, "ban_window_minutes": 60, "ban_minutes": 1440, "trusted_networks": [],
                     "new_ip_alert_enabled": true })
         );
+    }
+
+    #[test]
+    fn a_new_admin_address_is_high_only_from_outside() {
+        let known = vec!["2a02:8108:8e98:1100:1111:2222:3333:4444".to_string(), "203.0.113.5".to_string()];
+        assert_eq!(new_ip_severity("192.168.50.23", &known), "LOW", "home LAN");
+        assert_eq!(new_ip_severity("127.0.0.1", &known), "LOW");
+        assert_eq!(new_ip_severity("100.70.1.2", &known), "LOW", "carrier-grade NAT");
+        assert_eq!(new_ip_severity("fd00::5", &known), "LOW");
+        assert_eq!(new_ip_severity("2a02:8108:8e98:1100:e964:e095:371d:feb9", &known), "LOW", "same home line, rotated address");
+        assert_eq!(new_ip_severity("2a02:8108:8e98:1200::1", &known), "HIGH", "another /64");
+        assert_eq!(new_ip_severity("198.51.100.7", &known), "HIGH");
+        assert_eq!(new_ip_severity("not an ip", &known), "HIGH");
     }
 }

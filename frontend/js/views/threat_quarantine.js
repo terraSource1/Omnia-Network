@@ -47,13 +47,13 @@
 
     function deviceRow(device, index) {
         const mac = macOf(device);
-        const name = device.hostname && device.hostname !== 'None' ? device.hostname : '';
+        const name = device.hostname && device.hostname !== 'None' ? Omnia.storedValues.text(device.hostname) : '';
         const action = isAdmin()
             ? `<button type="button" class="btn btn-sm" data-on-click="Omnia.threatNews.quarantine.unblock" data-args="${esc(JSON.stringify([index]))}" ${state.busy ? 'disabled' : ''}>${esc(t('threatnews.quarantine.unblock'))}</button>`
             : '';
         return `<tr>
             <td>${esc(device.ip_address || '—')}</td>
-            <td>${esc(name || '—')}${mac ? `<div class="tn-muted">${esc(mac)}</div>` : ''}${device.vendor ? `<div class="tn-muted">${esc(device.vendor)}</div>` : ''}</td>
+            <td>${esc(name || '—')}${mac ? `<div class="tn-muted">${esc(mac)}</div>` : ''}${device.vendor ? `<div class="tn-muted">${esc(Omnia.storedValues.text(device.vendor))}</div>` : ''}</td>
             <td class="tn-muted">${esc(since(device.isolated_at))}${device.isolated_by ? `<div>${esc(t('threatnews.quarantine.by', { user: device.isolated_by }))}</div>` : ''}</td>
             <td>${esc(device.reason || '—')}</td>
             <td>${enforcementBadge(device.enforcement)}</td>

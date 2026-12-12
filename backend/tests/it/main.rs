@@ -58,6 +58,7 @@ mod malware_engine;
 mod malware_feeds_s5;
 mod mcp_protocol;
 mod mcp_read;
+mod mcp_read_endpoints;
 mod metrics_api;
 mod neutral_authors;
 mod no_licensing;

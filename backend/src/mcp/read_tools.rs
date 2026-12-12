@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Salvatore Lombardo (TerraSource)
 //! Part B: the read tools. Each reads the tables behind an existing REST route and needs the level
-//! that route needs (every one of them is a `Read` route; the Admin-only data — Agent Shield,
-//! cloud, IoT advice, users, notification channels — has no read tool at all).
+//! that route needs (every one of them is a `Read` route, except `list_endpoint_agents`: the endpoint
+//! agent registry is Admin-only on REST; the Admin-only data — Agent Shield, cloud, IoT advice,
+//! users, notification channels — has no read tool at all).
 //!
 //! What never leaves: passwords, tokens, keys, SNMP communities, cloud credentials, 2FA and
 //! session data, user accounts, the audit chain. The queries name their columns one by one and
@@ -18,6 +19,10 @@ mod assets;
 mod db;
 #[path = "read/devices.rs"]
 mod devices;
+#[path = "read/endpoint_logs.rs"]
+mod endpoint_logs;
+#[path = "read/endpoints.rs"]
+mod endpoints;
 #[path = "read/org.rs"]
 mod org;
 #[path = "read/security.rs"]
@@ -70,6 +75,8 @@ const LIST_BIOMED: [Param; 2] = [
     param("status", Kind::Choice(&crate::biomed::db::STATUSES), "active, maintenance or retired."),
     param("search", Kind::Text(64), "Text found in the name, vendor, model or codes."),
 ];
+const AGENT_FILTER: [Param; 1] = [param("agent_id", Kind::Int(1, i64::MAX), "Only the rows of this endpoint agent (its id from list_endpoint_agents).")];
+const GET_AGENT: [Param; 1] = [param("id", Kind::Int(1, i64::MAX), "The id of the endpoint agent, from list_endpoint_agents.")];
 const LIST_REPORTS: [Param; 1] = [param("kind", Kind::Choice(&org::REPORT_KINDS), "morning (morning summary) or weekly (weekly report).")];
 const LIST_LOG: [Param; 2] = [
     param("status", Kind::Choice(&crate::automation_log::STATUSES), "Only entries in this state."),
@@ -89,6 +96,9 @@ fn params_of(name: &str) -> (&'static [Param], &'static [&'static str], bool) {
         "list_iot_devices" => (&LIST_IOT, &[], true),
         "list_ot_assets" => (&LIST_OT, &[], true),
         "list_biomedical_assets" => (&LIST_BIOMED, &[], true),
+        "list_endpoint_agents" => (&NONE, &[], true),
+        "get_endpoint_agent" => (&GET_AGENT, &["id"], false),
+        "list_fim_changes" | "list_endpoint_events" => (&AGENT_FILTER, &[], true),
         "list_reports" => (&LIST_REPORTS, &[], true),
         "list_scan_history" => (&NONE, &[], true),
         "list_automation_log" => (&LIST_LOG, &[], true),
@@ -112,7 +122,24 @@ macro_rules! read_tool {
     };
 }
 
-static TOOLS: [ToolDef; 16] = [
+/// Like `read_tool!`, for a read the REST route only answers to an Administrator.
+macro_rules! admin_read_tool {
+    ($name:literal, $group:literal, $description:literal) => {
+        ToolDef {
+            name: $name,
+            group: $group,
+            min_level: Level::Admin,
+            action: false,
+            description: $description,
+            input_schema: || {
+                let (params, required, paged) = params_of($name);
+                schema(params, required, paged)
+            },
+        }
+    };
+}
+
+static TOOLS: [ToolDef; 20] = [
     read_tool!("omnia_overview", "reports", "A summary of Omnia: devices online and offline, open threats by severity, open vulnerabilities, requests waiting for a person's approval and the time of the last network scan."),
     read_tool!("list_devices", "devices", "Pages through the hardware inventory: each device with its status, department and room, the classifier's label and kind, and its counts of open threats and vulnerabilities."),
     read_tool!("get_device", "devices", "One device of the hardware inventory by id, MAC or IP, with its service checks, latency, disconnections and notes."),
@@ -128,6 +155,10 @@ static TOOLS: [ToolDef; 16] = [
     read_tool!("list_reports", "reports", "Pages through the stored morning summaries and weekly reports (id, kind, period, language), newest first."),
     read_tool!("get_report", "reports", "One stored morning summary or weekly report by id, as text."),
     read_tool!("list_scan_history", "network", "Pages through the network scans, newest first: subnet, mode, trigger, hosts found, new and registered hosts, duration."),
+    admin_read_tool!("list_endpoint_agents", "endpoints", "Pages through the endpoint agents (the omnia-agent programs on PCs and servers), by hostname: id, hostname, OS, agent version, enrolment and last contact times, connection (online, stale or offline), revoked, and the counts of warning and critical posture checks."),
+    read_tool!("get_endpoint_agent", "endpoints", "One endpoint agent by id: its latest status sample (CPU, memory, disks, services), the samples of the last 24 hours with the gaps between them, the reboots seen, its posture checks, an inventory summary (OS, hardware, number of packages) and its file-integrity watch list with the number of baseline files."),
+    read_tool!("list_fim_changes", "endpoints", "Pages through the file-integrity changes the endpoint agents reported (files added, changed or removed, with the path), newest first; optionally only one agent's."),
+    read_tool!("list_endpoint_events", "endpoints", "Pages through the log lines and events the endpoint agents sent, such as failed logins and sshd sessions, newest first; optionally only one agent's."),
     read_tool!("list_automation_log", "automations", "Pages through what Omnia's automations analysed, proposed and did, newest first, with the status of each entry."),
 ];
 
@@ -168,6 +199,10 @@ async fn run(pool: &SqlitePool, name: &str, raw: &Value) -> ToolResult {
         "get_report" => org::get_report(pool, &args).await,
         "list_scan_history" => org::list_scan_history(pool, &args).await,
         "list_automation_log" => org::list_automation_log(pool, &args).await,
+        "list_endpoint_agents" => endpoints::list_endpoint_agents(pool, &args).await,
+        "get_endpoint_agent" => endpoints::get_endpoint_agent(pool, &args).await,
+        "list_fim_changes" => endpoint_logs::list_fim_changes(pool, &args).await,
+        "list_endpoint_events" => endpoint_logs::list_endpoint_events(pool, &args).await,
         _ => Err(ToolError::NotFound),
     }
 }
@@ -210,7 +245,8 @@ mod tests {
     #[test]
     fn every_read_tool_is_a_read_and_pages_where_it_lists() {
         for tool in tools() {
-            assert!(!tool.action && tool.min_level == Level::Read, "{}", tool.name);
+            let expected = if tool.name == "list_endpoint_agents" { Level::Admin } else { Level::Read };
+            assert!(!tool.action && tool.min_level == expected, "{}", tool.name);
             let schema = (tool.input_schema)();
             assert_eq!(schema["additionalProperties"], false, "{}", tool.name);
             let pages = schema["properties"].get("cursor").is_some();

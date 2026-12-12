@@ -423,8 +423,18 @@ mod tests {
     }
 
     #[test]
+    fn a_phone_with_a_private_wifi_address_sleeps_instead_of_failing() {
+        // a phone typed as an industrial PC by hand: its address is a random one
+        let row = json!({ "Nome": "phone-1", "Tipo_Dispositivo": "PC Industriale", "MAC_Address": "DA:A1:19:00:00:0C", "IP_Address": "192.0.2.157" });
+        let phone = Asset::from_row(row.as_object().unwrap());
+        assert!(phone.is_mobile());
+        assert_eq!(diagnosed_cause(&phone, &probe(&phone, 0, None), "", 9, true), "📱 Mobilgerät: Standby / Normaler Ruhemodus (Energiesparen)");
+    }
+
+    #[test]
     fn drop_causes_in_priority_order() {
-        let row = |kind: &str| json!({ "Nome": "Terminal 7", "Tipo_Dispositivo": kind, "MAC_Address": "aa:bb", "IP_Address": "10.0.0.7" });
+        let row = |kind: &str| json!({ "Nome": "Terminal 7", "Tipo_Dispositivo": kind, "MAC_Address": "a8:bb", "IP_Address": "10.0.0.7" });
+        // a vendor (burned-in) address: "aa:" would be a private Wi-Fi address and count as mobile
         let tablet = Asset::from_row(row("Tablet").as_object().unwrap());
         let pc = Asset::from_row(row("PC").as_object().unwrap());
         let cause = |a: &Asset, conflict: i64, arp: Option<&str>, root: &str, flaps: usize, flapping: bool| {

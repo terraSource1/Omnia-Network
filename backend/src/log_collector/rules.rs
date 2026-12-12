@@ -10,8 +10,9 @@
 //! Text rules match a fixed application name and fixed substrings; the source address is used
 //! only after it parses as an IP. Windows rules match the numeric event id the agent sends.
 
-use super::store::{self, NewEvent};
+use super::store::{self, NewEvent, Origin};
 use crate::context::AppContext;
+use crate::endpoint_response;
 use crate::server_msg::Msg;
 use crate::threats::NewThreat;
 use std::collections::{HashMap, VecDeque};
@@ -19,6 +20,11 @@ use std::net::IpAddr;
 use std::sync::{LazyLock, Mutex};
 
 pub const THREAT_TYPE: &str = "LOG_BRUTE_FORCE";
+/// Successful logins: an address that logged in on an agent is never proposed for a block there
+/// (`endpoint_response.rs`, 24 h).
+pub const SSH_ACCEPTED: &str = "linux.ssh_accepted";
+pub const WIN_LOGON_SUCCESS: &str = "win.logon_success";
+pub const SUCCESS_RULE_IDS: [&str; 2] = [SSH_ACCEPTED, WIN_LOGON_SUCCESS];
 const TRACKED_SOURCES: usize = 4096;
 const MAX_USER_CHARS: usize = 64;
 
@@ -51,6 +57,7 @@ const SSHD: &[&str] = &["sshd", "sshd-session"];
 pub const TEXT_RULES: &[TextRule] = &[
     TextRule { id: "linux.ssh_failed_password", apps: SSHD, needles: &["Failed password for"], failure: true, severity: SEV_WARNING },
     TextRule { id: "linux.ssh_invalid_user", apps: SSHD, needles: &["Invalid user "], failure: false, severity: SEV_NOTICE },
+    TextRule { id: SSH_ACCEPTED, apps: SSHD, needles: &["Accepted "], failure: false, severity: SEV_NOTICE },
     TextRule { id: "linux.sudo_auth_failure", apps: &["sudo"], needles: &["authentication failure"], failure: true, severity: SEV_WARNING },
     TextRule { id: "linux.sudo_incorrect_password", apps: &["sudo"], needles: &["incorrect password attempt"], failure: false, severity: SEV_WARNING },
     TextRule { id: "linux.su_auth_failure", apps: &["su"], needles: &["authentication failure"], failure: true, severity: SEV_WARNING },
@@ -58,6 +65,7 @@ pub const TEXT_RULES: &[TextRule] = &[
 
 pub const WINDOWS_RULES: &[WindowsRule] = &[
     WindowsRule { id: "win.failed_logon", event_id: 4625, failure: true, severity: SEV_WARNING },
+    WindowsRule { id: WIN_LOGON_SUCCESS, event_id: 4624, failure: false, severity: SEV_NOTICE },
     WindowsRule { id: "win.account_created", event_id: 4720, failure: false, severity: SEV_WARNING },
     WindowsRule { id: "win.added_to_group", event_id: 4732, failure: false, severity: SEV_ERROR },
     WindowsRule { id: "win.log_cleared", event_id: 1102, failure: false, severity: SEV_CRITICAL },
@@ -102,6 +110,8 @@ fn word_after<'a>(message: &'a str, marker: &str) -> Option<&'a str> {
 fn sshd_source(message: &str) -> Option<&str> {
     let tail = &message[message.rfind(" from ")? + " from ".len()..];
     let (ip, rest) = tail.split_once(" port ")?;
+    // a successful login ends with the key's fingerprint after a colon: "... port 22 ssh2: RSA SHA256:..."
+    let rest = if message.starts_with("Accepted ") { rest.split_once(": ").map_or(rest, |(port, _)| port) } else { rest };
     let rest = rest.trim_end();
     let rest = rest.strip_suffix(" ssh2").unwrap_or(rest);
     (!rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit())).then_some(ip)
@@ -126,6 +136,16 @@ pub fn user_of(message: &str) -> Option<String> {
         .or_else(|| word_after(message, "Invalid user "))
         .or_else(|| word_after(message, " user="))?;
     Some(super::clean(user, MAX_USER_CHARS)).filter(|u| !u.is_empty())
+}
+
+/// A brute-force threshold reached by one source address (`accept`).
+struct Tripped {
+    ip: IpAddr,
+    count: usize,
+    host: String,
+    rule_id: String,
+    /// The agent whose line tripped it (`None` for syslog, Wazuh or a line without an agent).
+    agent_id: Option<i64>,
 }
 
 /// Failed logins per source address, bounded (`TRACKED_SOURCES`, half in Lite).
@@ -199,16 +219,31 @@ pub async fn accept(ctx: &AppContext, events: Vec<NewEvent>) -> Result<usize, sq
     }
     let settings = store::LogSettings::load(&ctx.pool).await;
     let window_secs = settings.brute_window_minutes as f64 * 60.0;
-    let mut tripped: Vec<(IpAddr, usize, String, String)> = Vec::new();
+    let mut tripped: Vec<Tripped> = Vec::new();
     for event in events.iter().filter(|e| e.failure) {
         let Some(ip) = event.src_ip.filter(|ip| countable(*ip)) else { continue };
         if let Some(count) = BRUTE_FORCE.note(ip, event.received_at, settings.brute_threshold as usize, window_secs, ctx.settings.lite) {
-            tripped.push((ip, count, event.host.clone(), event.rule_id.clone().unwrap_or_default()));
+            let agent_id = if event.origin == Origin::Agent { event.agent_id } else { None };
+            tripped.push(Tripped { ip, count, host: event.host.clone(), rule_id: event.rule_id.clone().unwrap_or_default(), agent_id });
         }
     }
     let stored = store::insert_events(&ctx.pool, &events, ctx.settings.lite).await?;
-    for (ip, count, host, rule) in tripped {
-        record_brute_force(ctx, ip, count, settings.brute_window_minutes, &host, &rule).await;
+    for hit in tripped {
+        record_brute_force(ctx, hit.ip, hit.count, settings.brute_window_minutes, &hit.host, &hit.rule_id).await;
+        if let Some(agent_id) = hit.agent_id {
+            // a block is only proposed; every guard is checked there (endpoint_response.rs)
+            let proposal = endpoint_response::Hit {
+                agent_id,
+                ip: hit.ip,
+                hostname: &hit.host,
+                count: hit.count,
+                minutes: settings.brute_window_minutes,
+                rule_id: &hit.rule_id,
+            };
+            if let Err(e) = endpoint_response::propose(ctx, proposal).await {
+                tracing::warn!("endpoint response proposal not filed: {e}");
+            }
+        }
     }
     Ok(stored)
 }
@@ -225,10 +260,11 @@ mod tests {
         assert_eq!(match_text("sudo", "pam_unix(sudo:auth): authentication failure; logname= uid=1000 user=bob").unwrap().rule_id, "linux.sudo_auth_failure");
         // the same words from another program are not a login failure
         assert!(match_text("myapp", "Failed password for root from 10.0.0.1").is_none());
-        assert!(match_text("sshd", "Accepted publickey for root from 10.0.0.1").is_none());
+        // a successful login is a success rule now (the response guard reads it), never a failure
+        assert_eq!(match_text("sshd", "Accepted publickey for root from 10.0.0.1").map(|m| (m.rule_id, m.failure)), Some((SSH_ACCEPTED, false)));
         assert_eq!(match_windows(4625).unwrap().rule_id, "win.failed_logon");
         assert_eq!(match_windows(1102).unwrap().severity, SEV_CRITICAL);
-        assert!(match_windows(4624).is_none());
+        assert_eq!(match_windows(4624).map(|m| m.failure), Some(false), "a logon is a success rule, never a failure");
         assert_eq!(all_rule_ids().len(), TEXT_RULES.len() + WINDOWS_RULES.len() + FIM_RULES.len());
     }
 
@@ -299,6 +335,18 @@ mod tests {
         flood(100_000, TRACKED_SOURCES as u32 - 10, 3000.0);
         assert_eq!(bf.note(attacker, 3001.0, 5, 300.0, false), Some(5));
         assert!(bf.seen.lock().unwrap().len() <= TRACKED_SOURCES);
+    }
+
+    #[test]
+    fn successful_logins_are_matched_with_their_source() {
+        // the 24 h guard of the response proposals reads these: a login line must name its address
+        let key = "Accepted publickey for admin from 198.51.100.12 port 51022 ssh2: RSA SHA256:abcdEFGH";
+        assert_eq!(match_text("sshd", key).map(|m| (m.rule_id, m.failure)), Some((SSH_ACCEPTED, false)));
+        assert_eq!(source_ip_of(key), Some("198.51.100.12".parse().unwrap()));
+        assert_eq!(source_ip_of("Accepted password for bob from 203.0.113.5 port 4 ssh2"), Some("203.0.113.5".parse().unwrap()));
+        assert_eq!(source_ip_of("Accepted publickey for admin from evil.example port 22 ssh2: RSA SHA256:x"), None);
+        assert_eq!(match_windows(4624).map(|m| (m.rule_id, m.failure)), Some((WIN_LOGON_SUCCESS, false)));
+        assert!(SUCCESS_RULE_IDS.iter().all(|id| all_rule_ids().contains(id)));
     }
 
     #[test]

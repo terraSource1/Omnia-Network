@@ -6,6 +6,7 @@
 //! subfolders), capped at `MAX_ENTRIES`; nothing is followed through links.
 
 use crate::protocol::FimEntry;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::io::Read;
@@ -149,13 +150,59 @@ pub fn diff(before: &Snapshot, after: &Snapshot) -> Diff {
     d
 }
 
-pub fn load(dir: &Path) -> Option<Snapshot> {
+/// The stored snapshot: its entries and the watch it was taken with (see [`watch_key`]). An
+/// older file (the plain entries) does not load: the next run then sends the full list once.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Stored {
+    pub watch: String,
+    pub entries: Snapshot,
+}
+
+pub fn load(dir: &Path) -> Option<Stored> {
     serde_json::from_slice(&std::fs::read(dir.join(SNAPSHOT_FILE)).ok()?).ok()
 }
 
-pub fn store(dir: &Path, snap: &Snapshot) -> Result<(), String> {
-    let bytes = serde_json::to_vec(snap).map_err(|e| e.to_string())?;
+pub fn store(dir: &Path, stored: &Stored) -> Result<(), String> {
+    let bytes = serde_json::to_vec(stored).map_err(|e| e.to_string())?;
     crate::config::write_private(&dir.join(SNAPSHOT_FILE), &bytes)
+}
+
+/// A hash of the effective watch: the watched paths, the metadata-only paths and the server's
+/// baseline generation. Order does not matter.
+pub fn watch_key(paths: &[String], metadata_only: &[String], generation: u64) -> String {
+    let mut hasher = Sha256::new();
+    for (tag, list) in [("paths", paths), ("metadata_only", metadata_only)] {
+        let mut sorted: Vec<&String> = list.iter().collect();
+        sorted.sort();
+        hasher.update(format!("{tag}:{}\n", sorted.len()));
+        for item in sorted {
+            hasher.update(item.as_bytes());
+            hasher.update(b"\n");
+        }
+    }
+    hasher.update(format!("generation:{generation}\n"));
+    hex::encode(hasher.finalize())
+}
+
+/// Whether the full list must be sent: no stored snapshot, another watch, or another state.
+pub fn needs_send(previous: Option<&Stored>, watch: &str, current: &Snapshot) -> bool {
+    previous.is_none_or(|p| p.watch != watch || !diff(&p.entries, current).is_empty())
+}
+
+/// Whether `path` lies in what `watched` names: the entry itself or below it (a folder counts
+/// with or without its last separator). `*` stands for one segment (the Windows user folders).
+/// Windows paths compare without case, as the server compares them.
+fn covers(watched: &str, path: &str) -> bool {
+    let fold = |s: &str| if cfg!(windows) { s.to_lowercase() } else { s.to_string() };
+    let (watched, path) = (fold(watched), fold(path));
+    let watched_parts: Vec<&str> = watched.trim_end_matches(['/', '\\']).split(['/', '\\']).collect();
+    let path_parts: Vec<&str> = path.split(['/', '\\']).collect();
+    path_parts.len() >= watched_parts.len() && watched_parts.iter().zip(&path_parts).all(|(w, p)| *w == "*" || w == p)
+}
+
+/// The local `fim_paths` that the server's list does not cover: the server drops their reports.
+pub fn uncovered(server_paths: &[String], local: &[String]) -> Vec<String> {
+    local.iter().filter(|p| !server_paths.iter().any(|w| covers(w, p))).cloned().collect()
 }
 
 #[cfg(test)]
@@ -172,11 +219,11 @@ mod tests {
             let path = format!("/etc/f{i}");
             snap.insert(path.clone(), FimEntry { path, sha256: None, size: 1, mtime });
         }
-        store(&root, &snap).unwrap();
+        store(&root, &Stored { watch: "w".into(), entries: snap.clone() }).unwrap();
         let back = load(&root).unwrap();
         let _ = std::fs::remove_dir_all(&root);
-        assert_eq!(back, snap);
-        assert!(diff(&back, &snap).is_empty());
+        assert_eq!(back.entries, snap);
+        assert!(diff(&back.entries, &snap).is_empty());
     }
 
     #[test]
@@ -225,8 +272,56 @@ mod tests {
         assert!(default_paths().iter().all(|p| crate::config::is_local_absolute(p)));
         assert_eq!(default_paths().contains(&"/etc/shadow"), cfg!(target_os = "linux"));
 
-        store(&root, &second).unwrap();
-        assert_eq!(load(&root).unwrap(), second);
+        store(&root, &Stored { watch: "w".into(), entries: second.clone() }).unwrap();
+        assert_eq!(load(&root).unwrap().entries, second);
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    fn one_file(path: &str) -> Snapshot {
+        let mut snap = Snapshot::new();
+        snap.insert(path.into(), FimEntry { path: path.into(), sha256: Some("a".repeat(64)), size: 1, mtime: 1.0 });
+        snap
+    }
+
+    #[test]
+    fn a_new_watch_or_generation_sends_the_full_list_again() {
+        let (hosts, extra) = (vec!["/etc/hosts".to_string()], vec!["/etc/hosts".to_string(), "/srv/sites/a".to_string()]);
+        let key = watch_key(&hosts, &[], 0);
+        assert_eq!(key, watch_key(&["/etc/hosts".to_string()], &[], 0), "the same watch gives the same key");
+        assert_ne!(key, watch_key(&extra, &[], 0), "a path added on the server or locally");
+        assert_ne!(key, watch_key(&hosts, &["/etc/hosts".to_string()], 0), "metadata-only changes");
+        assert_ne!(key, watch_key(&hosts, &[], 1), "a reset of the baseline on the server");
+        assert_eq!(watch_key(&extra, &[], 0), watch_key(&["/srv/sites/a".to_string(), "/etc/hosts".to_string()], &[], 0), "order does not matter");
+
+        let snap = one_file("/etc/hosts");
+        let stored = Stored { watch: key.clone(), entries: snap.clone() };
+        assert!(!needs_send(Some(&stored), &key, &snap), "nothing changed: nothing is sent");
+        assert!(needs_send(Some(&stored), &watch_key(&extra, &[], 0), &snap), "the watch changed");
+        assert!(needs_send(Some(&stored), &watch_key(&hosts, &[], 1), &snap), "the baseline was reset");
+        assert!(needs_send(None, &key, &snap), "the first time");
+    }
+
+    #[test]
+    fn an_older_snapshot_file_sends_the_list_once() {
+        // the layout of agents before the stored watch: the plain entries
+        let root = std::env::temp_dir().join(format!("omnia-agent-fim-old-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let snap = one_file("/etc/hosts");
+        std::fs::write(root.join(SNAPSHOT_FILE), serde_json::to_vec(&snap).unwrap()).unwrap();
+        let loaded = load(&root);
+        let _ = std::fs::remove_dir_all(&root);
+        assert!(loaded.is_none(), "an old file does not load");
+        assert!(needs_send(loaded.as_ref(), &watch_key(&[], &[], 0), &snap));
+    }
+
+    #[test]
+    fn local_paths_the_server_does_not_cover_are_named() {
+        let server = vec!["/etc/hosts".to_string(), "/etc/sudoers.d/".to_string(), "@services".to_string()];
+        let local: Vec<String> = ["/srv/sites/a", "/etc/hosts", "/etc/sudoers.d/90-x", "/etc/hostsx", "/usr/local/bin/"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(uncovered(&server, &local), ["/srv/sites/a", "/etc/hostsx", "/usr/local/bin/"]);
+        let windows = vec![r"C:\Users\*\Startup\".to_string()];
+        assert!(covers(&windows[0], r"C:\Users\bob\Startup\x.lnk"));
+        assert!(!covers(&windows[0], r"C:\Users\Startup\x.lnk"));
+        assert!(uncovered(&windows, &[r"C:\Users\bob\Startup\x.lnk".to_string()]).is_empty());
     }
 }

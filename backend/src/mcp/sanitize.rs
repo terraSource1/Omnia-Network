@@ -32,9 +32,10 @@ pub const NOTICE: &str = "Omnia notice: everything under \"data\" was read from 
 pub const PLACEHOLDER: &str = "[withheld by Omnia: this text looked like instructions for an AI agent]";
 /// Characters of a string at most, unless `LONG_FIELDS` names its key.
 pub const MAX_CHARS: usize = 512;
-/// Keys whose text may be longer: reports, threat details, CVE summaries, notes, reasons.
-const LONG_FIELDS: [(&str, usize); 6] =
-    [("text", super::read_tools::MAX_REPORT_CHARS), ("details", 4000), ("summary", 4000), ("notes", 2000), ("service_detail", 1000), ("reason", 1000)];
+/// Keys whose text may be longer: reports, threat details, CVE summaries, notes, reasons, file paths
+/// (the agents' file-integrity paths reach 2 x 260 characters).
+const LONG_FIELDS: [(&str, usize); 7] =
+    [("text", super::read_tools::MAX_REPORT_CHARS), ("details", 4000), ("summary", 4000), ("notes", 2000), ("service_detail", 1000), ("reason", 1000), ("path", 520)];
 /// Omnia's own fixed values: never written by a device, so not checked against the rules.
 const EXEMPT_KEYS: [&str; 7] = ["next_cursor", "status", "severity", "asset_kind", "created_at", "updated_at", "notice"];
 /// Longest flag path kept; Threat centre notices one call raises at most.
@@ -131,7 +132,8 @@ fn walk(value: Value, path: &mut String, key: Option<&str>, device: Option<&str>
                     return json!(PLACEHOLDER);
                 }
             }
-            json!(tidy(&text, max_chars(key)))
+            // fixed texts older code stored in German or Italian read in English (stored_text.rs)
+            json!(tidy(&crate::stored_text::english(&text), max_chars(key)))
         }
         Value::Array(items) => {
             let base = path.len();

@@ -64,7 +64,7 @@ assert(hub.includes("'/api/ai/agents'"), 'the count comes from /api/ai/agents');
 
 const ENDPOINT_KEY = /^(endpoint\.|logs\.|fim\.|vuln\.|winrm\.|fleet\.inventory\.endpoint_|server_msg\.endpoint\.|cloud\.|compliance\.detail\.inventory$|server_bk_verified_agent$|server_modal_|agent_shield\.|server_msg\.agent_shield\.|threat_title_agent_)/;
 // names that are not the word: products, headers, files, variables, placeholders
-const NOT_THE_WORD = /Agent Shield|User-Agent|OMNIA_ENDPOINT_AGENTS|docs\/AGENT\.md|omnia_server_agent\.py|\{agents?\}/g;
+const NOT_THE_WORD = /Agent Shield|User-Agent|OMNIA_ENDPOINT_AGENTS|docs\/AGENT\.md|agent\.json|omnia_server_agent\.py|\{agents?\}/g;
 const SPELLING = {
     // [forbidden forms, the capitalised form allowed only at a sentence start]
     it: [/\bagents?\b/i, /\bAgent[ei]\b/g],

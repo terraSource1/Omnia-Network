@@ -38,7 +38,7 @@
     };
     const POSTURE_CLASS = { ok: 'endpoint-ok', warning: 'endpoint-warn', critical: 'endpoint-bad', unknown: 'endpoint-muted' };
     const OS_LABELS = { windows: 'Windows', macos: 'macOS', linux: 'Linux' };
-    const COLUMNS = ['endpoint.col.host', 'endpoint.col.os', 'endpoint.col.version', 'endpoint.col.last_seen',
+    const COLUMNS = ['endpoint.col.host', 'endpoint.col.group', 'endpoint.col.os', 'endpoint.col.version', 'endpoint.col.last_seen',
         'endpoint.col.posture', 'endpoint.col.rules', 'endpoint.col.resources', 'endpoint.col.queue', 'endpoint.col.last_error', 'endpoint.col.actions'];
     // [button label, what it does]: the same lines above the table and on the buttons
     const HELP = {
@@ -210,6 +210,7 @@
         const rowClass = [dim ? 'endpoint-dim' : '', a.revoked && earlier === null ? 'endpoint-earlier-row' : ''].filter(Boolean).join(' ');
         return `<tr class="${rowClass}">
             <td>${esc(a.hostname)} <small class="endpoint-muted">#${esc(idOf(a))}</small><br><small>${esc(a.last_ip)} · <span class="${connClass}">${esc(status)}</span>${extra ? ' · ' + extra : ''}</small>${waiting}${fold}</td>
+            <td>${esc(a.group_name || t('endpoint.groups.none'))}</td>
             <td>${esc(os)}</td><td>${esc(a.agent_version || '—')}</td><td>${esc(when(a.last_seen))}</td>
             ${postureCell(a)}${healthCells(a)}<td><div class="endpoint-actions">${actionButtons(a, view)}</div></td></tr>`;
     }
@@ -227,11 +228,18 @@
             <p class="endpoint-warning">${esc(t('endpoint.agents.duplicates_warning', { hosts: hosts.join(', ') }))}</p></details>`;
     }
 
-    /// The live groups the page filter keeps (views/endpoint_summary.js); all of them without it.
+    /// Whether the agent is in the chosen group: 'all', 'none' (no group) or a group id (views/endpoint_groups.js).
+    function inGroup(agent, groupFilter) {
+        if (!groupFilter || groupFilter === 'all') return true;
+        const none = agent.group_id === null || agent.group_id === undefined;
+        return groupFilter === 'none' ? none : String(agent.group_id) === String(groupFilter);
+    }
+
+    /// The live groups the page filters keep: the status filter (views/endpoint_summary.js) and the group filter.
     function filtered(groups, view) {
         const summary = Omnia.endpoint.summary;
-        if (!summary || !view.filter || view.filter === 'all') return groups;
-        return groups.filter(g => summary.matches(g.agent, view.filter, view.alerts));
+        const byStatus = summary && view.filter && view.filter !== 'all' ? groups.filter(g => summary.matches(g.agent, view.filter, view.alerts)) : groups;
+        return byStatus.filter(g => inGroup(g.agent, view.groupFilter));
     }
 
     /// What Revoke, Uninstall at next contact and Delete do: one line each (Admin only, they are Admin buttons).
@@ -253,7 +261,8 @@
 
     /// The whole list part: heading with the live count, notes, the table and the retired agents.
     /// `view`: { admin, busy, openHosts (Set of live agent ids showing their earlier agents), showRetired,
-    /// filter ('all', 'online', 'offline', 'alert'), alerts (Set of live agent ids with warnings) }.
+    /// filter ('all', 'online', 'offline', 'alert'), alerts (Set of live agent ids with warnings),
+    /// groupFilter ('all', 'none' or a group id) }.
     function html(all, view) {
         const { groups, retired } = group(all);
         const byId = new Map((Array.isArray(all) ? all : []).filter(a => a && idOf(a)).map(a => [idOf(a), a]));
@@ -262,8 +271,8 @@
             <p class="endpoint-muted">${esc(t('endpoint.agent.connection_note'))}</p>`;
         if (!groups.length && !retired.length) return `${heading}<p class="endpoint-muted">${esc(t('endpoint.agents.empty'))}</p>`;
         const shown = filtered(groups, view);
-        const count = view.filter && view.filter !== 'all'
-            ? `<p class="endpoint-muted">${esc(t('endpoint.filter.shown', { n: shown.length, total: groups.length }))}</p>` : '';
+        const narrowed = (view.filter && view.filter !== 'all') || (view.groupFilter && view.groupFilter !== 'all');
+        const count = narrowed ? `<p class="endpoint-muted">${esc(t('endpoint.filter.shown', { n: shown.length, total: groups.length }))}</p>` : '';
         const rows = shown.map(g => {
             const open = openHosts.has(idOf(g.agent));
             const own = renderRow(g.agent, view, byId, { count: g.earlier.length, open });

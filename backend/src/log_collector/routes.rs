@@ -8,6 +8,7 @@ use super::store::{self, LogSettings, Origin, Search};
 use super::wazuh::{self, WazuhSettings};
 use super::{fim, ingest, rules, syslog};
 use crate::context::AppContext;
+use crate::endpoint_groups;
 use crate::py_compat::internal_server_error;
 use axum::body::Bytes;
 use axum::extract::{ConnectInfo, Path, Query, State};
@@ -160,13 +161,18 @@ pub async fn fim_agents(State(ctx): State<AppContext>) -> Response {
     let mut out = Vec::new();
     for (id, hostname, os, revoked, last_seen) in list {
         let os = os_of(&os);
-        let (paths, custom) = match fim::watched(&ctx.pool, id, os).await {
+        // `own_paths` is the editable list; `paths` adds the paths of the agent's endpoint group
+        let (own, custom) = match fim::own_watched(&ctx.pool, id, os).await {
             Ok(w) => w,
+            Err(e) => return failed("FIM list not read", e),
+        };
+        let paths = match endpoint_groups::with_group_paths(&ctx.pool, id, own.clone()).await {
+            Ok(p) => p,
             Err(e) => return failed("FIM list not read", e),
         };
         let baseline = fim::baseline_count(&ctx.pool, id).await.unwrap_or(0);
         let hostname = super::clean(&hostname, super::MAX_FIELD_CHARS);
-        out.push(json!({ "id": id, "hostname": hostname, "os": os, "revoked": revoked, "last_seen": last_seen, "paths": paths, "custom": custom, "baseline_files": baseline }));
+        out.push(json!({ "id": id, "hostname": hostname, "os": os, "revoked": revoked, "last_seen": last_seen, "paths": paths, "own_paths": own, "custom": custom, "baseline_files": baseline }));
     }
     Json(json!({ "agents": out, "defaults": { "linux": fim::defaults("linux"), "windows": fim::defaults("windows"), "macos": fim::defaults("macos") }, "max_paths": fim::MAX_PATHS, "max_entries": fim::max_entries(ctx.settings.lite) })).into_response()
 }

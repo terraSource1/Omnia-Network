@@ -62,6 +62,19 @@ const CAUSES = [
 ];
 for (const [stored, want] of CAUSES) assert.strictEqual(S.text(stored), want, stored);
 
+// An unknown vendor or device stored in German (threats, port scans) reads in the user's language.
+for (const [stored, key, params] of [['Unbekannt', 'stored_value.unknown'], ['Unbekanntes Gerät', 'stored_value.unknown_device'],
+    ['Unbekannter Hersteller', 'stored_value.unknown_vendor'], ['Unbekanntes Gerät (192.0.2.7)', 'stored_value.unknown_device_ip', { ip: '192.0.2.7' }]]) {
+    assert.strictEqual(S.text(stored), LOCALES.en[key].replace('{ip}', (params || {}).ip || ''), stored);
+}
+assert.strictEqual(S.text('Unbekannt-ish'), 'Unbekannt-ish', 'only whole stored values are translated');
+
+// The server's English twin (backend/src/stored_text.rs) uses the same English words as en.js.
+const twin = read('backend/src/stored_text.rs');
+for (const key of ['stored_value.unknown', 'stored_value.unknown_device', 'stored_value.unknown_vendor', 'stored_value.cause.mobile_standby', 'stored_value.cause.ping_timeout']) {
+    assert(twin.includes(`"${LOCALES.en[key]}"`), `stored_text.rs differs from en.js for ${key}`);
+}
+
 // Every fixed text of diagnosed_cause() in transitions.rs is recognised (a changed Rust text fails here).
 const rust = read('backend/src/network_monitor/transitions.rs');
 const body = rust.slice(rust.indexOf('fn diagnosed_cause'), rust.indexOf('pub(super) async fn offline'));

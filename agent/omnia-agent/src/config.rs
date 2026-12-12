@@ -54,6 +54,8 @@ pub struct Config {
     pub queue_max_bytes: u64,
     /// What the agent collects (all on by default); the central configuration may switch modules off.
     pub modules: Modules,
+    /// Active response: blocking an attacking address on this PC. Local only (never from the server).
+    pub response: ResponseConfig,
 }
 
 impl Default for Config {
@@ -80,6 +82,54 @@ impl Default for Config {
             queue_max_files: 2000,
             queue_max_bytes: 32 * 1024 * 1024,
             modules: Modules::default(),
+            response: ResponseConfig::default(),
+        }
+    }
+}
+
+// --- active response (contract 034) ---
+
+/// Most addresses the agent blocks at once (the server's limit too).
+pub const MAX_RESPONSE_BLOCKS: usize = 256;
+/// Most addresses the Admin may list as never blocked.
+pub const MAX_NEVER_BLOCK: usize = 64;
+/// The methods `response.method` accepts: `off` keeps the feature off even when enabled.
+pub const RESPONSE_METHODS: [&str; 4] = ["auto", "nftables", "crowdsec", "off"];
+
+/// `agent.json` section `response`. Off unless `enabled` is true here; the server cannot switch it on.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ResponseConfig {
+    pub enabled: bool,
+    /// `auto` (CrowdSec when usable, else nftables; Windows Firewall on Windows), `nftables`,
+    /// `crowdsec` or `off`.
+    pub method: String,
+    /// Single addresses that are never blocked, on top of the automatic protections.
+    pub never_block: Vec<String>,
+    /// Blocks held at once (1 to 256).
+    pub max_blocks: usize,
+}
+
+impl Default for ResponseConfig {
+    fn default() -> Self {
+        Self { enabled: false, method: "auto".into(), never_block: Vec::new(), max_blocks: MAX_RESPONSE_BLOCKS }
+    }
+}
+
+impl ResponseConfig {
+    pub fn validate(&self) -> Result<(), String> {
+        if !RESPONSE_METHODS.contains(&self.method.as_str()) {
+            return Err("response.method must be auto, nftables, crowdsec or off".into());
+        }
+        if self.max_blocks == 0 || self.max_blocks > MAX_RESPONSE_BLOCKS {
+            return Err(format!("response.max_blocks must be between 1 and {MAX_RESPONSE_BLOCKS}"));
+        }
+        if self.never_block.len() > MAX_NEVER_BLOCK {
+            return Err(format!("response.never_block holds at most {MAX_NEVER_BLOCK} addresses"));
+        }
+        match self.never_block.iter().find(|a| a.trim().parse::<std::net::IpAddr>().is_err()) {
+            Some(bad) => Err(format!("response.never_block: not a single IP address: {:?}", bad.chars().take(64).collect::<String>())),
+            None => Ok(()),
         }
     }
 }
@@ -184,7 +234,7 @@ impl Config {
         if let Some(bad) = self.scan_paths.iter().chain(&self.fim_paths).find(|p| !is_local_absolute(p)) {
             return Err(format!("not a local absolute path: {:?}", bad.chars().take(80).collect::<String>()));
         }
-        Ok(())
+        self.response.validate()
     }
 
     /// The certificate pin, normalised (None: no pin).
@@ -466,5 +516,24 @@ mod tests {
         std::fs::create_dir_all(base.join("Omnia Agent")).unwrap();
         assert_eq!(pick_windows_dir(&base), base.join("Omnia Agent"), "once installed again");
         let _ = std::fs::remove_dir_all(&base);
+    }
+}
+
+#[cfg(test)]
+mod response_config_tests {
+    use super::*;
+
+    #[test]
+    fn active_response_is_off_by_default_and_its_values_are_checked() {
+        let old: Config = serde_json::from_str(r#"{"server_url":"https://x","public_key":"00"}"#).unwrap();
+        assert!(!old.response.enabled, "an agent.json without the section stays off");
+        assert_eq!((old.response.method.as_str(), old.response.max_blocks), ("auto", 256));
+        let base = ResponseConfig::default();
+        assert!(ResponseConfig { method: "iptables".into(), ..base.clone() }.validate().is_err());
+        assert!(ResponseConfig { max_blocks: 0, ..base.clone() }.validate().is_err());
+        assert!(ResponseConfig { max_blocks: 257, ..base.clone() }.validate().is_err());
+        assert!(ResponseConfig { never_block: vec!["10.0.0.0/8".into()], ..base.clone() }.validate().is_err(), "single addresses only");
+        assert!(ResponseConfig { never_block: vec!["198.51.100.7".into(), "2001:db8::7".into()], ..base.clone() }.validate().is_ok());
+        assert!(ResponseConfig { enabled: true, method: "off".into(), ..base }.validate().is_ok());
     }
 }

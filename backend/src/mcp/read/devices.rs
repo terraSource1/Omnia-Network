@@ -70,9 +70,12 @@ pub async fn overview(pool: &SqlitePool) -> ToolResult {
         .await?;
         vulns = Value::Object(rows.into_iter().next().unwrap_or_default());
     }
+    // with no CVE list stored, "0 vulnerabilities" means "not checked", not "safe"
+    vulns["cve_lists_downloaded"] = json!(crate::vuln::store::cve_lists_downloaded(pool).await);
 
     let awaiting = if Table::load(pool, "automation_log", "l").await?.exists() {
-        db::count(pool, "SELECT COUNT(*) FROM automation_log WHERE status = 'awaiting_confirmation'", &[]).await?
+        // stale ones expire when the log is next read: never count them as waiting
+        db::count(pool, "SELECT COUNT(*) FROM automation_log WHERE status = 'awaiting_confirmation' AND created_at >= ?", &[json!(crate::automation_log::open_since())]).await?
     } else {
         0
     };

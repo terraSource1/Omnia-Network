@@ -90,6 +90,8 @@ pub struct Agent {
     last_fim: Option<Instant>,
     /// The last FIM list from the server.
     fim_server: Option<protocol::FimPaths>,
+    /// The "local fim_paths not in the server's list" warning was written in this run.
+    fim_warned: bool,
     last_software: Option<Instant>,
     /// Set by the service on Stop/Shutdown; the folder scan checks it before every file.
     stop: Arc<AtomicBool>,
@@ -97,6 +99,8 @@ pub struct Agent {
     collect: CollectState,
     /// Central configuration, token renewal, uninstall (session 20b-conn B).
     pub remote: crate::remote::State,
+    /// Active response (contract 034): the server's list and the firewall reconcile.
+    response: crate::response::Responder,
     #[cfg(windows)]
     events: crate::win::eventlog::Cursor,
     #[cfg(unix)]
@@ -125,6 +129,8 @@ impl Agent {
     /// check rightly refuses on Windows (the user's temp folder grants that user access).
     fn open(dir: &Path, config: Config, token: &str) -> Result<Agent, String> {
         let queue = Queue::open(dir, config.queue_max_files, config.queue_max_bytes)?;
+        // the server's last list of blocks is kept from the start too (contract 034)
+        let response = crate::response::Responder::new(dir);
         // the server's last signed settings apply from the start (session 20b-conn B)
         let (remote, config) = crate::remote::State::load(dir, &config, token);
         let bundle = bundle::load_verified(dir, &config.public_key);
@@ -144,10 +150,12 @@ impl Agent {
             last_scan: None,
             last_fim: None,
             fim_server: None,
+            fim_warned: false,
             last_software: None,
             stop: Arc::new(AtomicBool::new(false)),
             collect: CollectState::new(),
             remote,
+            response,
             #[cfg(windows)]
             events: crate::win::eventlog::Cursor::load(dir),
             #[cfg(unix)]
@@ -189,6 +197,14 @@ impl Agent {
     fn reached(&mut self) {
         if self.last_error.is_connection() {
             self.last_error = LastError::None;
+        }
+    }
+
+    /// A heartbeat when one is due (the main round, and between the files of a long scan).
+    fn heartbeat_if_due(&mut self) {
+        if Self::due(self.last_heartbeat, Duration::from_secs(self.config.heartbeat_seconds.max(15))) {
+            self.last_heartbeat = Some(Instant::now());
+            self.heartbeat();
         }
     }
 
@@ -278,9 +294,12 @@ impl Agent {
 
     /// Scans the configured folders now and queues the results (in batches).
     pub fn scan_now(&mut self) -> Option<scan::Outcome> {
-        let scanner = self.scanner.as_ref()?;
+        // the scanner is taken out for the scan, so the heartbeat can still run between files
+        let scanner = self.scanner.take()?;
         let roots: Vec<PathBuf> = self.config.scan_paths.iter().map(PathBuf::from).collect();
-        let outcome = scanner.scan(&roots, &self.limits());
+        let limits = self.limits();
+        let outcome = scanner.scan_with(&roots, &limits, &mut || self.heartbeat_if_due());
+        self.scanner = Some(scanner);
         if outcome.stopped {
             // partial: nothing is reported (never a false "all clean"); the next start scans again
             return Some(outcome);
@@ -296,8 +315,9 @@ impl Agent {
     }
 
     /// Takes a FIM snapshot of the server's list (`GET /api/endpoint/fim-paths`, the last one kept
-    /// while offline) plus the local `fim_paths`; queues the full list when something changed (or
-    /// the first time), marked complete when it fits in one message.
+    /// while offline) plus the local `fim_paths`; queues the full list when the watch changed (the
+    /// paths, the metadata-only ones, the server's baseline generation), when the snapshot changed
+    /// or the first time, marked complete when it fits in one message.
     pub fn fim_now(&mut self) {
         match self.client.fim_paths() {
             Ok(list) => {
@@ -317,17 +337,31 @@ impl Agent {
         if wanted.is_empty() {
             return;
         }
+        self.warn_uncovered_once(&server);
+        let watch = fim::watch_key(&wanted, &server.metadata_only, server.baseline_generation);
         let paths: Vec<PathBuf> = wanted.iter().map(PathBuf::from).collect();
         let current = fim::snapshot_with(&paths, &server.metadata_only);
-        let previous = fim::load(&self.dir);
-        let changed = previous.as_ref().is_none_or(|p| !fim::diff(p, &current).is_empty());
-        if changed {
+        if fim::needs_send(fim::load(&self.dir).as_ref(), &watch, &current) {
             let entries: Vec<_> = current.values().cloned().collect();
             for message in protocol::fim_messages(&entries, server.max_entries) {
                 self.enqueue(protocol::ROUTE_FIM, message);
             }
-            let _ = fim::store(&self.dir, &current);
+            let _ = fim::store(&self.dir, &fim::Stored { watch, entries: current });
         }
+    }
+
+    /// Once per run: the local `fim_paths` the server's list does not cover are dropped by the
+    /// server, so the Admin has to add them there. Only once the server's list is known.
+    fn warn_uncovered_once(&mut self, server: &protocol::FimPaths) {
+        if self.fim_warned || self.fim_server.is_none() {
+            return;
+        }
+        let uncovered = fim::uncovered(&server.paths, &self.config.fim_paths);
+        if uncovered.is_empty() {
+            return;
+        }
+        self.fim_warned = true;
+        crate::log::line(&self.dir, &format!("FIM: the server drops {} local fim_paths that its list does not cover ({}). Add them in Omnia > Logs > File integrity.", uncovered.len(), uncovered.join(", ")));
     }
 
     fn flush(&mut self) {
@@ -377,10 +411,8 @@ impl Agent {
         if self.remote_round() {
             return;
         }
-        if Self::due(self.last_heartbeat, Duration::from_secs(self.config.heartbeat_seconds.max(15))) {
-            self.last_heartbeat = Some(Instant::now());
-            self.heartbeat();
-        }
+        self.response_round();
+        self.heartbeat_if_due();
         if Self::due(self.last_rules, RULES_REFRESH) {
             self.last_rules = Some(Instant::now());
             self.refresh_rules();
@@ -522,7 +554,24 @@ impl Agent {
             }
         }
         self.remote.uninstall = doc.uninstall;
+        // a document without `response` leaves the blocks as they are (an older server)
+        if let Some(response) = &doc.response {
+            self.response.set_wanted(response);
+        }
         true
+    }
+
+    /// Active response (contract 034): screens the server's blocks and reconciles the firewall
+    /// (every minute, or at once after a new list); the state goes to Omnia when it changed or hourly.
+    fn response_round(&mut self) {
+        if !self.response.due(Instant::now()) {
+            return;
+        }
+        let host = crate::response::System::new(&self.dir);
+        let report = self.response.run(&host, &self.config, now() as i64);
+        if self.response.report_due(&report, Instant::now()) {
+            self.enqueue(crate::protocol::ROUTE_RESPONSE_STATE, report.to_json());
+        }
     }
 
     /// Confirms the uninstall to Omnia (which revokes the agent), then removes the token, the
@@ -540,6 +589,8 @@ impl Agent {
             _ => return,
         }
         crate::log::line(&self.dir, "uninstall asked by Omnia: removing the service and files");
+        // Omnia's firewall blocks first (the nftables table, its CrowdSec decisions, its Windows rules)
+        crate::response::uninstall(&self.dir);
         let failed = crate::remote::run_plan(&crate::remote::uninstall_plan(&self.remote.host));
         if !failed.is_empty() {
             eprintln!("omnia-agent uninstall: not removed: {}", failed.join("; "));
@@ -668,8 +719,8 @@ mod tests {
         a.fim_now();
         let expected = usize::from(fim::default_paths().iter().any(|p| Path::new(p).exists()));
         assert_eq!(a.health().queue_len, expected as u64);
-        if let Some(snapshot) = fim::load(&dir) {
-            assert!(snapshot.get("/etc/shadow").is_none_or(|e| e.sha256.is_none()), "password hashes are never hashed");
+        if let Some(stored) = fim::load(&dir) {
+            assert!(stored.entries.get("/etc/shadow").is_none_or(|e| e.sha256.is_none()), "password hashes are never hashed");
         }
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -699,6 +750,23 @@ mod tests {
         // a restart keeps the server's settings
         let again = Agent::open(&dir, a.remote.local.clone(), "oat_ab12").unwrap();
         assert!(!again.config.modules.fim && again.remote.serial == Some(10.0) && !again.remote.uninstall);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_signed_response_list_is_kept_across_documents_without_it_and_restarts() {
+        let key = SigningKey::from_bytes(&[23u8; 32]);
+        let (mut a, dir) = agent("response", &key);
+        a.remote.config_dir = dir.clone();
+        let mut with = crate::remote::tests::doc("oat_test", 2.0);
+        with["response"] = serde_json::json!({ "blocks": [{ "ip": "203.0.113.9", "until": 4102444800i64 }] });
+        assert!(a.accept_config(&crate::remote::tests::signed(&key, &with)));
+        assert_eq!(a.response.wanted().len(), 1);
+        // an older server's document has no response: the blocks in force stay as they are
+        assert!(a.accept_config(&crate::remote::tests::signed(&key, &crate::remote::tests::doc("oat_test", 3.0))));
+        assert_eq!(a.response.wanted().len(), 1);
+        let again = Agent::open(&dir, a.remote.local.clone(), "oat_test").unwrap();
+        assert_eq!(again.response.wanted().len(), 1, "the stored document is read again at start");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

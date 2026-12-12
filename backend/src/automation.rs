@@ -72,6 +72,8 @@ pub const CATALOGUE: &[Activity] = &[
     activity("device_quarantine", "network", Confirm, Off),
     activity("wake_on_lan", "network", Confirm, Off),
     activity("network_config_change", "network", Suggest, Off),
+    // agent active response (0.3.4): an agent's firewall blocks a brute-forcing address, a person confirms
+    activity("endpoint_response", "network", Confirm, Off),
     // Omnia Shield (session 12): blocking a port in this host's firewall, always confirmed by an Admin
     activity("virtual_patch", "network", Confirm, Off),
 ];
@@ -277,6 +279,7 @@ mod tests {
                 "device_quarantine",
                 "wake_on_lan",
                 "network_config_change",
+                "endpoint_response",
                 "virtual_patch"
             ]
         );

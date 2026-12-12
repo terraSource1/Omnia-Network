@@ -214,6 +214,14 @@ CrowdSec and the dnf-automatic timers, the apt `Unattended-Upgrade` setting and
 the command that fixes it, the same way for both sources, and shows the "to fix" list on the
 server inventory page (Omnia never runs those commands). Listening ports are the message's `ports`.
 
+**File integrity paths** (`fim_paths` in `agent.json`): the agent watches the paths the server
+gives (Omnia > Logs > File integrity, per agent) plus the local `fim_paths` of `agent.json`. The
+server keeps only the reports of paths its own list covers, so a local path that is not in that
+list is dropped: the agent writes one line in `agent.log` per run, naming those paths, and asks
+you to add them in Omnia > Logs > File integrity. The agent sends its full list again when the
+watched list changes (the server's list, the local paths, the metadata-only files) or when the
+Admin presses "Nuovo riferimento" (the server's `baseline_generation` changes).
+
 **Website folder** (session 20a-net): FIM folders are read down to 8 levels (links never
 followed, at most 20,000 files on the agent; the server keeps its baseline cap). In Logs → file
 integrity, an Admin is offered the website folder of each Linux agent (`/var/www/` by default,
@@ -264,6 +272,29 @@ seen for 10 minutes or more are revoked automatically with the reason `replaced 
 agent seen in the last 10 minutes is never touched. The list shows them as "replaced by #N" (a
 link to the new agent) and hides them unless "Show replaced agents" is on; delete them there when
 their history is no longer needed.
+
+## 5b. Active response (off by default)
+
+Omnia can propose to block an attacking IP address on this PC after repeated failed logins. Nothing
+is blocked until an Admin confirms it in Omnia. The agent blocks only when its own `agent.json` says so:
+
+```json
+"response": { "enabled": true, "method": "auto", "never_block": [], "max_blocks": 256 }
+```
+
+- `method`: `auto` (CrowdSec when `cscli decisions list` answers, else nftables; Windows Firewall on
+  Windows), `nftables`, `crowdsec` or `off`. `enabled: false` (the default) removes everything Omnia
+  added. The server cannot switch it on.
+- **nftables (Linux):** only Omnia's table `inet omnia_agent` (two timeout sets, drop rules in its
+  input and forward chains). Ufw, firewalld and fail2ban tables are never listed, changed or reloaded.
+- **CrowdSec:** a decision with the reason `omnia-agent`; the agent deletes only those.
+- **Windows Firewall:** rules named `Omnia agent block <ip>`. When every profile is off the agent
+  changes nothing (`firewall_off`); it never switches the firewall on or off.
+- Protected, never blocked: loopback, LAN and other non-public addresses, the agent's own
+  addresses, its gateway and DNS servers, the Omnia server, the peers of current SSH (22) and RDP
+  (3389) sessions, and `never_block`. Blocks last at most 30 days; the agent removes them when they expire.
+- Uninstalling the agent removes Omnia's table, CrowdSec decisions and Windows rules.
+  Package removal deletes the nftables table. A Windows rule outlives the agent only while the agent is stopped.
 
 ## 6. Resources
 

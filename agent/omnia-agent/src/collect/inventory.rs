@@ -35,6 +35,35 @@ pub fn keep_disk(fs: &str, mount: &str, total_bytes: u64) -> bool {
         && !mount.starts_with("/Library/Developer/CoreSimulator/")
 }
 
+/// The indexes of `(device, mount)` to keep, already filtered by [`keep_disk`]: one entry per
+/// mount and per Unix block device, `/` first. A bind mount (the agent's own systemd sandbox
+/// folders, `/var/tmp`, a container volume) repeats its device and the size of `/`: it is not a
+/// disk. Only `/dev/...` devices are compared (Windows names are labels, often all the same).
+pub fn distinct_disks(items: &[(String, String)]) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..items.len()).collect();
+    order.sort_by_key(|&i| items[i].1 != "/");
+    let mut kept: Vec<usize> = Vec::new();
+    for i in order {
+        let (device, mount) = &items[i];
+        let same_mount = kept.iter().any(|&k| items[k].1 == *mount);
+        let same_device = device.starts_with("/dev/") && kept.iter().any(|&k| items[k].0 == *device);
+        if !same_mount && !same_device {
+            kept.push(i);
+        }
+    }
+    kept.sort_unstable();
+    kept
+}
+
+/// The real disks of `list`, in their order (see [`keep_disk`] and [`distinct_disks`]).
+pub fn real_disks(list: &Disks) -> Vec<&sysinfo::Disk> {
+    let candidates: Vec<&sysinfo::Disk> =
+        list.iter().filter(|d| keep_disk(&d.file_system().to_string_lossy(), &d.mount_point().to_string_lossy(), d.total_space())).collect();
+    let items: Vec<(String, String)> =
+        candidates.iter().map(|d| (d.name().to_string_lossy().into_owned(), d.mount_point().to_string_lossy().into_owned())).collect();
+    distinct_disks(&items).into_iter().map(|i| candidates[i]).collect()
+}
+
 /// The contract's arch names.
 pub fn arch_name(arch: &str) -> String {
     match arch {
@@ -237,11 +266,9 @@ fn os_info() -> OsInfo {
 fn disks() -> Vec<DiskInfo> {
     let Ok(list) = Disks::new_with_refreshed_list() else { return Vec::new() };
     let mut out: Vec<DiskInfo> = Vec::new();
-    for d in list.iter() {
+    for d in real_disks(&list) {
         let (mount, fs) = (d.mount_point().to_string_lossy(), d.file_system().to_string_lossy());
-        if keep_disk(&fs, &mount, d.total_space()) && !out.iter().any(|o| o.mount == mount) {
-            out.push(DiskInfo { mount: cap_text(&mount), fs: cap_text(&fs), total_gb: gb(d.total_space()) });
-        }
+        out.push(DiskInfo { mount: cap_text(&mount), fs: cap_text(&fs), total_gb: gb(d.total_space()) });
         if out.len() >= MAX_DISKS {
             break;
         }

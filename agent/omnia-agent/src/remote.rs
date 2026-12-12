@@ -44,6 +44,9 @@ pub struct Document {
     pub uninstall: bool,
     #[serde(default)]
     pub new_token: Option<String>,
+    /// Active response (contract 034): `{"blocks": [{"ip", "until"}]}`. Absent: nothing changes.
+    #[serde(default)]
+    pub response: Option<serde_json::Value>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -254,6 +257,8 @@ fn cmd_safe(path: &Path) -> Option<String> {
 pub fn uninstall_plan(host: &Host) -> UninstallPlan {
     let mut files: Vec<PathBuf> = [crate::config::TOKEN_FILE, crate::config::CONFIG_FILE, crate::config::CA_FILE].iter().map(|f| host.config_dir.join(f)).collect();
     files.push(host.data_dir.join(REMOTE_FILE));
+    files.push(host.data_dir.join(crate::response::STATE_FILE));
+    files.push(host.data_dir.join(crate::response::LIST_FILE));
     let mut dirs = Vec::new();
     if !host.custom_dir {
         dirs.push(host.data_dir.clone());
@@ -271,7 +276,7 @@ pub fn uninstall_plan(host: &Host) -> UninstallPlan {
         ("linux", true) if host.openrc => {
             // OpenRC (supervise-daemon): a detached shell stops and removes the service once the
             // agent has exited; the RC_ variables are dropped so rc-service runs as from a terminal
-            let mut script = String::from("unset RC_SVCNAME RC_SERVICE; sleep 2; rc-service omnia-agent stop; rc-update del omnia-agent default");
+            let mut script = String::from("unset RC_SVCNAME RC_SERVICE; sleep 2; rc-service omnia-agent stop; rc-update del omnia-agent default; nft delete table inet omnia_agent >/dev/null 2>&1");
             if exe == LINUX_BIN || exe == format!("{LINUX_LIB_DIR}/omnia-agent") {
                 script.push_str(&format!("; rm -f {LINUX_BIN} {LINUX_BIN}.sig {LINUX_OPENRC_SCRIPT}; rm -rf {LINUX_LIB_DIR}"));
             }
@@ -280,7 +285,8 @@ pub fn uninstall_plan(host: &Host) -> UninstallPlan {
         }
         ("linux", true) => {
             // the service is sandboxed (ProtectSystem=strict): a transient unit outside it removes the unit and binary
-            let mut script = String::from("sleep 2; systemctl disable --now omnia-agent.service");
+            // the active-response table (contract 034): Omnia's own, the other firewall tables stay
+            let mut script = String::from("sleep 2; systemctl disable --now omnia-agent.service; nft delete table inet omnia_agent >/dev/null 2>&1");
             if exe == LINUX_BIN || exe == format!("{LINUX_LIB_DIR}/omnia-agent") {
                 script.push_str(&format!("; rm -f {LINUX_BIN} {LINUX_BIN}.sig {LINUX_UNIT}; rm -rf {LINUX_LIB_DIR}; systemctl daemon-reload"));
             }
@@ -423,6 +429,18 @@ pub mod tests {
     }
 
     #[test]
+    fn a_document_with_response_is_read_and_one_without_it_has_none() {
+        let key = SigningKey::from_bytes(&[14u8; 32]);
+        let public = hex::encode(key.verifying_key().to_bytes());
+        let mut with = doc("oat_aa", 4.0);
+        with["response"] = json!({ "blocks": [{ "ip": "203.0.113.9", "until": 1797000000 }] });
+        let read = verify(&signed(&key, &with), &public, "oat_aa", None).unwrap();
+        assert_eq!(read.response.unwrap()["blocks"][0]["ip"], json!("203.0.113.9"));
+        let old = verify(&signed(&key, &doc("oat_aa", 5.0)), &public, "oat_aa", None).unwrap();
+        assert!(old.response.is_none(), "an older server's document has no response section");
+    }
+
+    #[test]
     fn the_stored_configuration_is_checked_again_and_survives_a_token_renewal() {
         let dir = std::env::temp_dir().join(format!("omnia-agent-remote-{}", std::process::id()));
         crate::config::create_private_dir(&dir).unwrap();
@@ -493,6 +511,16 @@ pub mod tests {
         assert!(!elsewhere.args[1].contains("rm -f") && elsewhere.args[1].contains("rc-update del"), "{:?}", elsewhere.args);
         // not started by OpenRC: nothing to stop
         assert_eq!(uninstall_plan(&Host { openrc: true, ..host("linux", LINUX_BIN, false, false) }).helper, None);
+    }
+
+    #[test]
+    fn the_linux_plan_removes_the_response_table_and_its_state() {
+        let plan = uninstall_plan(&host("linux", LINUX_BIN, true, false));
+        assert!(plan.files.contains(&PathBuf::from("/var/lib/omnia-agent/response_state.json")));
+        let script = plan.helper.unwrap().args.last().unwrap().clone();
+        assert!(script.contains("nft delete table inet omnia_agent") && !script.contains("nft flush") && !script.contains("ruleset"), "{script}");
+        let openrc = uninstall_plan(&Host { openrc: true, ..host("linux", LINUX_BIN, true, false) }).helper.unwrap();
+        assert!(openrc.args[1].contains("nft delete table inet omnia_agent"), "{:?}", openrc.args);
     }
 
     #[test]

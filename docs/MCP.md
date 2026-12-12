@@ -152,6 +152,10 @@ Reading (nothing changes):
 | `list_reports`, `get_report` | Stored summaries (morning summary, weekly report) as text |
 | `list_scan_history` | When the scans ran and what they found |
 | `list_automation_log` | What Omnia's automations proposed and did |
+| `list_endpoint_agents` | The endpoint agents (PCs and servers): hostname, OS, agent version, online, stale or offline, revoked, warning and critical posture checks. Administrator only, as the agent registry is |
+| `get_endpoint_agent` | One agent: latest status sample, samples of the last 24 hours and the gaps between them, reboots seen, posture checks, inventory summary, file-integrity watch list |
+| `list_fim_changes` | File-integrity changes the agents reported (added, changed, removed), newest first |
+| `list_endpoint_events` | Log lines the agents sent (failed logins, sshd sessions...), newest first |
 
 Action requests (each one waits for a person):
 

@@ -116,9 +116,19 @@ impl Asset {
         self.state.clone().filter(|s| !s.is_empty()).unwrap_or_else(|| "Connesso".into())
     }
 
+    /// A phone or tablet by its type or name, or any device with a private (random) Wi-Fi
+    /// address: phones and tablets use one, and their Wi-Fi sleeps when the screen is off, so a
+    /// missed ping is standby, not a fault.
     pub(super) fn is_mobile(&self) -> bool {
-        correlation::is_mobile(self.kind.as_deref().unwrap_or(""), self.name.as_deref().unwrap_or(""))
+        correlation::is_mobile(self.kind.as_deref().unwrap_or(""), self.name.as_deref().unwrap_or("")) || is_random_mac(&self.mac)
     }
+}
+
+/// A locally administered MAC address (second-lowest bit of the first byte set): the private,
+/// random address phones, tablets and some laptops use on Wi-Fi instead of their burned-in one.
+pub(super) fn is_random_mac(mac: &str) -> bool {
+    let first = mac.trim().get(0..2).and_then(|h| u8::from_str_radix(h, 16).ok());
+    first.is_some_and(|b| b & 0x02 != 0 && b & 0x01 == 0)
 }
 
 #[cfg(test)]
@@ -149,11 +159,11 @@ mod tests {
     #[test]
     fn assets_read_from_rows_like_python() {
         let row = json!({
-            "ID": 7, "Nome": "Muletto 7", "Tipo_Dispositivo": "PC", "Reparto": null, "MAC_Address": "aa:bb",
+            "ID": 7, "Nome": "Muletto 7", "Tipo_Dispositivo": "PC", "Reparto": null, "MAC_Address": "a8:bb",
             "IP_Address": "10.0.0.7", "Stato_Connessione": "", "Fallimenti_Ping": 1.0, "Conteggio_Disconnessioni": "x",
         });
         let a = Asset::from_row(row.as_object().unwrap());
-        assert_eq!((a.fails, a.disconnections, a.ip(), a.mac.as_str()), (1, 0, "10.0.0.7", "aa:bb"));
+        assert_eq!((a.fails, a.disconnections, a.ip(), a.mac.as_str()), (1, 0, "10.0.0.7", "a8:bb"));
         assert_eq!(a.previous_state(), "Connesso");
         assert_eq!(a.id, json!(7));
         assert!(a.name.as_deref() == Some("Muletto 7") && a.dept.is_none() && !a.is_mobile());
@@ -161,5 +171,13 @@ mod tests {
         assert_eq!(opt_json(&a.name), json!("Muletto 7"));
         let tablet = Asset::from_row(json!({ "Tipo_Dispositivo": "Tablet", "Stato_Connessione": "Disconnesso" }).as_object().unwrap());
         assert!(tablet.is_mobile() && tablet.previous_state() == "Disconnesso" && tablet.ip().is_empty() && tablet.mac.is_empty());
+    }
+
+    #[test]
+    fn a_private_wifi_address_counts_as_mobile() {
+        assert!(is_random_mac("DA:A1:19:00:00:0C") && is_random_mac("d2:00:5e:00:00:20") && is_random_mac("1E:00:5E:00:00:6A"));
+        assert!(!is_random_mac("F8:75:A4:BC:55:6D") && !is_random_mac("70:DF:F7:CC:B5:53"), "burned-in vendor addresses");
+        assert!(!is_random_mac("01:00:5E:00:00:01") && !is_random_mac("03:00:00:00:00:01"), "multicast is not a device");
+        assert!(!is_random_mac("") && !is_random_mac("zz:00"));
     }
 }

@@ -985,7 +985,7 @@
   },
   {
     "file": "views/endpoint_agents.js",
-    "reason": "The sections are built by this module's templates, where every server value goes through esc() (escapeHTML); enrolCommands() is this module's template with esc()'d values, code is one of its results. caVariant() gets a command built only from esc()'d values (server origin, public key) and fixed text. renderList() returns Omnia.endpoint.agentList.html() (views/endpoint_agent_list.js), whose templates escape every agent value. Omnia.monitoringNotice.shortHtml() (monitoring_notice.js) returns one paragraph whose only text is a t(...) string passed through escapeHTML. Session 4m: renderSettings(s), renderToolbar(s), renderChips() and renderHitsPart() are this module's templates (fixed key tables, esc()'d texts and counts, args through esc(JSON.stringify(...))); open is the constant ' open' or ''.",
+    "reason": "The sections are built by this module's templates, where every server value goes through esc() (escapeHTML); enrolCommands() is this module's template with esc()'d values, code is one of its results. caVariant() gets a command built only from esc()'d values (server origin, public key) and fixed text. renderList() returns Omnia.endpoint.agentList.html() (views/endpoint_agent_list.js), whose templates escape every agent value. Omnia.monitoringNotice.shortHtml() (monitoring_notice.js) returns one paragraph whose only text is a t(...) string passed through escapeHTML. Session 4m: renderSettings(s), renderToolbar(s), renderChips() and renderHitsPart() are this module's templates (fixed key tables, esc()'d texts and counts, args through esc(JSON.stringify(...))); open is the constant ' open' or ''. renderGroupFilter() is the group select: the group names are escaped with esc(), the values are ids or the words all and none.",
     "exprs": [
       "renderKey()",
       "renderEnrol()",
@@ -1002,7 +1002,8 @@
       "renderToolbar(s)",
       "renderChips()",
       "renderHitsPart()",
-      "open"
+      "open",
+      "renderGroupFilter()"
     ]
   },
   {
@@ -1265,7 +1266,7 @@
   },
   {
     "file": "views/endpoint_agent_detail.js",
-    "reason": "field() escapes its label (t() of a literal key) and its value with esc(); renderChart() only puts numbers (toFixed) into SVG points, escaped as well; the other helpers are this module's templates where every device value goes through esc() (renderMissingUpdates() too: a Number() count in a translated text); STATE_CLASS[...] is a constant class name.",
+    "reason": "field() escapes its label (t() of a literal key) and its value with esc(); renderChart() only puts numbers (toFixed) into SVG points, escaped as well; the other helpers are this module's templates where every device value goes through esc() (renderMissingUpdates() too: a Number() count in a translated text); STATE_CLASS[...] is a constant class name. agentPicker() (views/endpoint_groups.js) escapes the group names and numbers its ids.",
     "exprs": [
       "renderMissingUpdates()",
       "field('endpoint.inv.os', osName)",
@@ -1294,7 +1295,8 @@
       "renderPosture()",
       "body",
       "field('endpoint.inv.bios', bios)",
-      "field('endpoint.inv.board', board)"
+      "field('endpoint.inv.board', board)",
+      "Omnia.endpoint.groups.agentPicker(state.id)"
     ]
   },
   {
@@ -2345,6 +2347,28 @@
       "proposalsHtml(rowsOf(data.proposals))",
       "blocksHtml(rowsOf(data.blocks))",
       "bodyHtml()"
+    ]
+  },
+  {
+    "file": "views/endpoint_groups.js",
+    "reason": "renderCreate(), renderTable(), renderGroup() and the row cell return markup built from templates this check covers; every value they print goes through esc() or t().",
+    "exprs": [
+      "cell",
+      "groups.map(renderGroup).join('')",
+      "renderCreate()",
+      "renderTable(groupsOf())"
+    ]
+  },
+  {
+    "file": "views/endpoint_response.js",
+    "reason": "renderLocal(), renderBlocks(), renderRefused(), renderForm() and body return markup built from templates this check covers; every value they print (the agent's firewall names, reasons and addresses, the block reasons and the Admin's text) goes through esc() or t(); found is the esc()-ed list of firewall names.",
+    "exprs": [
+      "found",
+      "renderLocal(data.state)",
+      "renderBlocks(data.blocks)",
+      "renderRefused(data.state && data.state.refused)",
+      "renderForm()",
+      "body"
     ]
   }
 ]

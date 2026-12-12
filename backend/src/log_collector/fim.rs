@@ -125,8 +125,8 @@ pub async fn ensure_tables(pool: &SqlitePool) -> Result<(), sqlx::Error> {
          mtime REAL NOT NULL, PRIMARY KEY (agent_id, path))",
     )
     .execute(pool)
-    .await
-    .map(|_| ())
+    .await?;
+    sqlx::query("CREATE TABLE IF NOT EXISTS fim_generation (agent_id INTEGER PRIMARY KEY, generation INTEGER NOT NULL)").execute(pool).await.map(|_| ())
 }
 
 /// An Admin-entered path: absolute (`/...` or `X:\...`), no empty, `.` or `..` segments (a
@@ -169,8 +169,15 @@ pub fn parse_paths(body: &Value) -> Result<Vec<String>, &'static str> {
     Ok(out)
 }
 
-/// The watched list of an agent: the Admin's choice, else the OS defaults. (list, custom?)
+/// The watched list of an agent: its own list plus its endpoint group's paths (endpoint_groups.rs).
+/// (list, custom?) where custom tells whether the agent has its own list.
 pub async fn watched(pool: &SqlitePool, agent_id: i64, os: &str) -> Result<(Vec<String>, bool), sqlx::Error> {
+    let (own, custom) = own_watched(pool, agent_id, os).await?;
+    Ok((crate::endpoint_groups::with_group_paths(pool, agent_id, own).await?, custom))
+}
+
+/// The agent's own list: the Admin's choice, else the OS defaults. (list, custom?)
+pub async fn own_watched(pool: &SqlitePool, agent_id: i64, os: &str) -> Result<(Vec<String>, bool), sqlx::Error> {
     ensure_tables(pool).await?;
     let raw: Option<String> = sqlx::query_scalar("SELECT paths_json FROM fim_watch WHERE agent_id = ?").bind(agent_id).fetch_optional(pool).await?;
     Ok(match raw.and_then(|r| serde_json::from_str::<Vec<String>>(&r).ok()) {
@@ -204,9 +211,22 @@ pub async fn set_watched(pool: &SqlitePool, agent_id: i64, os: &str, paths: Opti
     Ok(())
 }
 
+/// Empties the baseline and bumps the agent's baseline generation, which the agent reads from
+/// `fim-paths` and answers with its full list again. Returns the number of baseline rows removed.
 pub async fn reset_baseline(pool: &SqlitePool, agent_id: i64) -> Result<u64, sqlx::Error> {
     ensure_tables(pool).await?;
-    Ok(sqlx::query("DELETE FROM fim_baseline WHERE agent_id = ?").bind(agent_id).execute(pool).await?.rows_affected())
+    let mut tx = pool.begin().await?;
+    let removed = sqlx::query("DELETE FROM fim_baseline WHERE agent_id = ?").bind(agent_id).execute(&mut *tx).await?.rows_affected();
+    sqlx::query("INSERT INTO fim_generation (agent_id, generation) VALUES (?, 1) ON CONFLICT(agent_id) DO UPDATE SET generation = generation + 1").bind(agent_id).execute(&mut *tx).await?;
+    tx.commit().await?;
+    Ok(removed)
+}
+
+/// How many baseline resets the agent has had (0 before the first one).
+pub async fn baseline_generation(pool: &SqlitePool, agent_id: i64) -> Result<i64, sqlx::Error> {
+    ensure_tables(pool).await?;
+    let generation: Option<i64> = sqlx::query_scalar("SELECT generation FROM fim_generation WHERE agent_id = ?").bind(agent_id).fetch_optional(pool).await?;
+    Ok(generation.unwrap_or(0))
 }
 
 pub async fn baseline_count(pool: &SqlitePool, agent_id: i64) -> Result<i64, sqlx::Error> {
@@ -406,7 +426,8 @@ pub async fn apply_report(pool: &SqlitePool, agent_id: i64, host: &str, report: 
 pub async fn agent_view(pool: &SqlitePool, agent_id: i64, os: &str, lite: bool) -> Result<Value, sqlx::Error> {
     let (paths, custom) = watched(pool, agent_id, os).await?;
     let metadata_only: Vec<&String> = paths.iter().filter(|p| is_metadata_only(p)).collect();
-    Ok(json!({ "paths": paths, "custom": custom, "metadata_only": metadata_only, "report_minutes": REPORT_MINUTES, "max_entries": max_entries(lite) }))
+    let generation = baseline_generation(pool, agent_id).await?;
+    Ok(json!({ "paths": paths, "custom": custom, "metadata_only": metadata_only, "report_minutes": REPORT_MINUTES, "max_entries": max_entries(lite), "baseline_generation": generation }))
 }
 
 #[cfg(test)]
@@ -511,6 +532,18 @@ mod tests {
         assert_eq!(watched(&pool, 1, "linux").await.unwrap(), (list(&["/etc/passwd"]), true));
         set_watched(&pool, 1, "linux", None).await.unwrap();
         assert!(!watched(&pool, 1, "linux").await.unwrap().1);
+    }
+
+    #[tokio::test]
+    async fn a_baseline_reset_tells_the_agent_to_send_its_list_again() {
+        let pool = store::test_pool().await;
+        let generation = |view: Value| view["baseline_generation"].as_u64();
+        assert_eq!(generation(agent_view(&pool, 4, "linux", false).await.unwrap()), Some(0));
+        reset_baseline(&pool, 4).await.unwrap();
+        assert_eq!(generation(agent_view(&pool, 4, "linux", false).await.unwrap()), Some(1));
+        reset_baseline(&pool, 4).await.unwrap();
+        assert_eq!(generation(agent_view(&pool, 4, "linux", false).await.unwrap()), Some(2));
+        assert_eq!(generation(agent_view(&pool, 5, "linux", false).await.unwrap()), Some(0), "per agent");
     }
 
     #[tokio::test]

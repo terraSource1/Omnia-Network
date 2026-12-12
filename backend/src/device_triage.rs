@@ -77,6 +77,13 @@ pub struct Signals {
     pub quarantined: bool,
 }
 
+/// Whether a device is risky for more than its MAC: its IP belongs to another registered device,
+/// or its MAC is quarantined. A private (randomised) Wi-Fi address alone is not.
+pub async fn risky_beyond_mac(ctx: &AppContext, ip: &str, mac: &str) -> bool {
+    exists(ctx, "SELECT 1 FROM Asset_Hardware WHERE TRIM(IP_Address) = ? AND UPPER(TRIM(MAC_Address)) != ? LIMIT 1", &[ip, mac]).await
+        || exists(ctx, "SELECT 1 FROM Quarantined_Devices WHERE UPPER(TRIM(mac_address)) = ? LIMIT 1", &[mac]).await
+}
+
 /// Locally administered (randomised) or multicast MAC: the first octet's two low bits.
 fn mac_is_not_burned_in(mac: &str) -> bool {
     u8::from_str_radix(mac.get(..2).unwrap_or(""), 16).map_or(true, |first| first & 0x03 != 0)
@@ -224,6 +231,30 @@ pub fn after_scan(ctx: &AppContext, devices: Vec<Value>, scan_id: Option<i64>) {
     });
 }
 
+/// The reason written on the proposals a registration closes.
+pub const ALREADY_REGISTERED: &str = "already registered";
+
+/// A person registered (or sorted) the device `mac` at `ip`: its open registration proposal and
+/// its open quarantine proposals (matched by MAC, or by the IP they target) expire, so nothing
+/// keeps waiting for a person about a device that is already in the inventory. Returns how many
+/// registration and quarantine entries were closed.
+pub async fn close_for_registered(ctx: &AppContext, mac: &str, ip: &str, user: &str) -> Result<(u64, u64), sqlx::Error> {
+    let registrations = automation_log::close_open(ctx, ACTIVITY, ACTION, mac, ALREADY_REGISTERED, user).await?;
+    let quarantines = automation_log::close_open_for_device(
+        ctx,
+        crate::quarantine_proposal::ACTIVITY,
+        crate::quarantine_proposal::ACTION,
+        // registering authorises the device: only the "unauthorized device" quarantine goes
+        crate::rogue_watch::THREAT_TYPE,
+        mac,
+        ip,
+        ALREADY_REGISTERED,
+        user,
+    )
+    .await?;
+    Ok((registrations, quarantines))
+}
+
 /// Handler `register_device` (payload = the entry's details). Uses only the MAC and IP it
 /// validates itself and a type from the fixed list; the hostname is never read.
 pub(crate) async fn register_device(ctx: &AppContext, payload: &Value) -> HandlerOutcome {
@@ -235,7 +266,11 @@ pub(crate) async fn register_device(ctx: &AppContext, payload: &Value) -> Handle
     };
     // in the inventory, or sorted by a person into IoT, OT or SNMP since it was proposed
     if mac_registered(ctx, &mac).await || crate::hardware_triage::is_handled_elsewhere(&ctx.pool, &mac).await {
-        return HandlerOutcome::Failed("already registered".into());
+        // the device is registered, so its quarantine proposals no longer wait for a person either
+        if let Err(e) = close_for_registered(ctx, &mac, &ip.to_string(), ACTOR).await {
+            tracing::warn!("register_device: proposals of {mac} not closed: {e}");
+        }
+        return HandlerOutcome::Failed(ALREADY_REGISTERED.into());
     }
     let kind = payload["suggested_type"].as_str().filter(|k| KNOWN_TYPES.contains(k)).unwrap_or(UNKNOWN_TYPE);
     let name = payload["suggested_name"].as_str().map(shown_text).filter(|n| !n.is_empty()).unwrap_or_else(|| format!("Device {}", &mac[9..]));
@@ -251,7 +286,7 @@ pub(crate) async fn register_device(ctx: &AppContext, payload: &Value) -> Handle
         .await;
     match inserted {
         Ok(done) => HandlerOutcome::DoneWithUndo(json!({ "asset_id": done.last_insert_rowid(), "mac": mac })),
-        Err(sqlx::Error::Database(e)) if e.is_unique_violation() => HandlerOutcome::Failed("already registered".into()),
+        Err(sqlx::Error::Database(e)) if e.is_unique_violation() => HandlerOutcome::Failed(ALREADY_REGISTERED.into()),
         Err(e) => {
             tracing::warn!("register_device: insert failed: {e}");
             HandlerOutcome::Failed("not registered".into())

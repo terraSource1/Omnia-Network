@@ -87,8 +87,13 @@ async fn rows_of(app: &TestApp, table: &str, id: i64) -> i64 {
 
 /// Status of the SERVER_OFFLINE threat of agent `id`, if any.
 async fn offline_threat(app: &TestApp, id: i64) -> Option<String> {
-    sqlx::query_scalar("SELECT status FROM Network_Threats WHERE threat_type = 'SERVER_OFFLINE' AND hostname = ? ORDER BY id DESC LIMIT 1")
+    // server threats name the agent by its hostname (the internal target only when it has none)
+    sqlx::query_scalar(
+        "SELECT status FROM Network_Threats WHERE threat_type = 'SERVER_OFFLINE' \
+         AND hostname IN (?, (SELECT hostname FROM endpoint_agents WHERE id = ?)) ORDER BY id DESC LIMIT 1",
+    )
         .bind(server_history::target(ServerSource::Agent, &id.to_string()))
+        .bind(id)
         .fetch_optional(&app.pool)
         .await
         .unwrap()

@@ -7,7 +7,7 @@
 //! network throughput (`status_io`) and the common server services (SSH, web, databases, Docker,
 //! fail2ban, CrowdSec, cron) when systemd runs them.
 
-use super::inventory::{gb, keep_disk};
+use super::inventory::{gb, keep_disk, real_disks};
 use super::status_io::{self, Counters, IoSampler};
 use crate::protocol::{cap_text, DiskUsage, ServiceState, Status, MAX_DISKS, MAX_SERVICES};
 use sysinfo::{Disks, System};
@@ -137,11 +137,8 @@ pub fn uptime_since(now: f64, last_boot: Option<f64>, ticks: u64) -> u64 {
 
 fn disk_usage(disks: &Disks) -> Vec<DiskUsage> {
     let mut out: Vec<DiskUsage> = Vec::new();
-    for d in disks.iter() {
+    for d in real_disks(disks) {
         let mount = d.mount_point().to_string_lossy();
-        if !keep_disk(&d.file_system().to_string_lossy(), &mount, d.total_space()) || out.iter().any(|o| o.mount == mount) {
-            continue;
-        }
         let total = d.total_space();
         out.push(DiskUsage {
             mount: cap_text(&mount),

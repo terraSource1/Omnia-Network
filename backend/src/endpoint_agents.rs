@@ -47,7 +47,7 @@ pub const ENROL_PATH: &str = "/api/endpoint/enrol";
 /// Routes an agent calls with its token instead of a user session. Each handler takes an
 /// [`AgentIdentity`] (extractor, runs [`authenticate`]); `access_control` only lets the exact
 /// (method, path) pairs of [`AGENT_ROUTES`] past the session check, and only with a non-empty token.
-pub const INGEST_PATHS: [&str; 12] = [
+pub const INGEST_PATHS: [&str; 13] = [
     "/api/endpoint/heartbeat",
     "/api/endpoint/rules",
     "/api/endpoint/scan-results",
@@ -61,11 +61,13 @@ pub const INGEST_PATHS: [&str; 12] = [
     // central configuration, token renewal and uninstall (session 20b-conn B)
     crate::endpoint_agent_config::CONFIG_PATH,
     crate::endpoint_agent_config::UNINSTALLED_PATH,
+    // active response: the state of the agent's firewall blocks (session 0.3.4)
+    crate::endpoint_response::STATE_PATH,
 ];
 
 /// The only (method, path) pairs an agent may call without a user session. The enrolment needs no
 /// token (its handler checks the one-time code); the others need a non-empty token header.
-pub const AGENT_ROUTES: [(&str, &str); 15] = [
+pub const AGENT_ROUTES: [(&str, &str); 16] = [
     ("POST", ENROL_PATH),
     ("POST", "/api/endpoint/heartbeat"),
     ("GET", "/api/endpoint/rules"),
@@ -83,6 +85,7 @@ pub const AGENT_ROUTES: [(&str, &str); 15] = [
     // central configuration, token renewal and uninstall (session 20b-conn B)
     ("GET", crate::endpoint_agent_config::CONFIG_PATH),
     ("POST", crate::endpoint_agent_config::UNINSTALLED_PATH),
+    ("POST", crate::endpoint_response::STATE_PATH),
 ];
 
 /// One-time enrolment codes live this long.
@@ -549,6 +552,7 @@ pub async fn list_agents(State(ctx): State<AppContext>) -> Response {
         purge_expired_codes(&ctx.pool).await?;
         let mut agents = agent_rows(&ctx.pool).await?;
         add_connection_and_posture(&ctx.pool, &mut agents).await?;
+        crate::endpoint_groups::add_to_agents(&ctx.pool, &mut agents).await?;
         let pending: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM endpoint_enrol_codes").fetch_one(&ctx.pool).await?;
         Ok::<_, sqlx::Error>((agents, pending))
     }
@@ -663,6 +667,7 @@ pub async fn delete_agent(State(ctx): State<AppContext>, ConnectInfo(peer): Conn
             crate::host_inventory::agent::delete_snapshot(&ctx.pool, id).await?;
             crate::agent_update::delete_history(&ctx.pool, id).await?;
             crate::endpoint_agent_config::delete_for_agent(&ctx.pool, id).await?;
+            crate::endpoint_groups::forget_agent(&ctx.pool, id).await?;
         }
         Ok::<_, sqlx::Error>(done)
     }

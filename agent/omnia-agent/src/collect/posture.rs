@@ -124,7 +124,7 @@ pub fn collect(updates: &[PostureCheck], now: f64) -> (Posture, Option<String>) 
 /// note for `agent.log` when the query gave no usable result (Windows only for now).
 pub fn updates() -> (Vec<PostureCheck>, Option<super::posture_linux::SecurityList>, Option<String>) {
     #[cfg(target_os = "linux")]
-    let ((check, security), note) = (os::updates_and_security(), None);
+    let ((check, security), note) = os::updates_and_security();
     #[cfg(windows)]
     let ((check, note), security) = (os::updates_pending(), None);
     #[cfg(not(any(target_os = "linux", windows)))]

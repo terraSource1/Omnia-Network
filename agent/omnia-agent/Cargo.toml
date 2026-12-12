@@ -1,6 +1,6 @@
 [package]
 name = "omnia-agent"
-version = "0.3.3"
+version = "0.3.4"
 edition = "2021"
 license = "AGPL-3.0-only"
 description = "Omnia endpoint agent for Windows, macOS and Linux: YARA/hash folder scan, auth/event logs, FIM, installed software, inventory, status and posture. Read-only; sends results only, never files."
@@ -107,6 +107,8 @@ pre_uninstall_script = """
 if [ "$1" = 0 ]; then
     systemctl stop omnia-agent.service >/dev/null 2>&1 || :
     systemctl disable omnia-agent.service >/dev/null 2>&1 || :
+    # active response (contract 034): Omnia's own nftables table only
+    nft delete table inet omnia_agent >/dev/null 2>&1 || :
 fi
 """
 post_uninstall_script = """

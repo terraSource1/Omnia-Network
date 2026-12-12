@@ -181,6 +181,8 @@ pub const FREE: &[(&str, &str)] = &[
     ("GET", "/api/automations/network-check"),
     ("GET", "/api/digests/settings"),
     ("GET", "/api/endpoint/settings"),
+    // agent groups: names and file paths of the groups, no site rows
+    ("GET", "/api/endpoint/groups"),
     ("GET", "/api/endpoint/rules"),
     ("GET", "/api/endpoint/signing-key"),
     // the agent package and its install scripts (session 20d): files, no site data

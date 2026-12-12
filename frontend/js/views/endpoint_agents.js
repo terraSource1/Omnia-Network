@@ -18,6 +18,8 @@
 // top of the page set them too) and the "Accept Omnia agents" switch sit above the list; the
 // suspicious files and the public key are closed parts under it. After each load the page counters
 // are told (Omnia.endpoint.page.changed).
+// Agent groups (views/endpoint_groups.js): the group filter sits by the status chips, the "Groups"
+// panel under the list gets the groups loaded with GET /api/endpoint/groups.
 // Architecture: Modular Javascript Architecture (<= 500 lines per module)
 
 (function(window) {
@@ -31,7 +33,8 @@
 
     const state = {
         slot: null, detailSlot: null, data: null, key: null, hits: [], status: 'loading', busy: false, code: null,
-        openHosts: new Set(), showRetired: false, timer: null, seq: 0, filter: 'all', connectOpen: false
+        openHosts: new Set(), showRetired: false, timer: null, seq: 0, filter: 'all', connectOpen: false,
+        groupsData: null, groupFilter: 'all'
     };
 
     function isAdmin() {
@@ -63,6 +66,18 @@
         return `${env}<p class="endpoint-state-line"><strong>${esc(stateText)}</strong></p>${locked}`;
     }
 
+    /// The group filter: all, no group, or one group id (the groups loaded with the agents).
+    function groupOptions() {
+        const groups = state.groupsData && Array.isArray(state.groupsData.groups) ? state.groupsData.groups : [];
+        return [['all', t('endpoint.groups.filter_all')], ['none', t('endpoint.groups.none')]].concat(groups.map(g => [String(g.id), g.name]));
+    }
+
+    function renderGroupFilter() {
+        const options = groupOptions().map(([value, label]) => `<option value="${esc(value)}"${state.groupFilter === value ? ' selected' : ''}>${esc(label)}</option>`).join('');
+        return `<label class="endpoint-group-filter">${esc(t('endpoint.groups.filter_label'))}
+            <select id="endpoint-agents-group-filter" data-on-change="Omnia.endpoint.agents.setGroupFilter" data-args="${esc(JSON.stringify(['$value']))}">${options}</select></label>`;
+    }
+
     function renderChips() {
         return Object.entries(FILTER_KEYS).map(([f, key]) => `<button type="button" class="endpoint-chip" aria-pressed="${state.filter === f ? 'true' : 'false'}"
             data-on-click="Omnia.endpoint.agents.setFilter" data-args="${esc(JSON.stringify([f]))}">${esc(t(key))}</button>`).join('');
@@ -80,6 +95,7 @@
                  data-on-change="Omnia.endpoint.agents.toggle"> ${esc(t('endpoint.settings.enabled'))}</label>` : '';
         return `<div class="endpoint-toolbar">${connect}
             <div class="endpoint-chips" id="endpoint-agents-chips" role="group" aria-label="${esc(t('endpoint.filter.label'))}">${renderChips()}</div>
+            ${renderGroupFilter()}
             <span class="endpoint-spacer"></span>${toggle}</div>`;
     }
 
@@ -177,7 +193,7 @@
         const all = state.data.agents || [];
         const summary = Omnia.endpoint.summary;
         const alerts = summary ? summary.alertIds(all, state.hits) : new Set();
-        return list.html(all, { admin: isAdmin(), busy: state.busy, openHosts: state.openHosts, showRetired: state.showRetired, filter: state.filter, alerts });
+        return list.html(all, { admin: isAdmin(), busy: state.busy, openHosts: state.openHosts, showRetired: state.showRetired, filter: state.filter, alerts, groupFilter: state.groupFilter });
     }
 
     /// Redraws only the agents table (an open enrolment, the connect panel and the details stay).
@@ -198,6 +214,7 @@
             body = `${renderToolbar(s)}${renderSettings(s)}
                 <div id="endpoint-connect-area" class="endpoint-connect-area"${connectOpen() ? '' : ' hidden'}><div id="endpoint-connect-slot"></div>${renderEnrol()}</div>
                 <div id="endpoint-agents-list" aria-live="off">${renderList()}</div>
+                <div id="endpoint-groups-slot"></div>
                 ${renderHitsPart()}${renderKey()}`;
         }
         state.slot.innerHTML = `
@@ -211,18 +228,22 @@
             </section>`;
         // "Connect a PC or server" (views/endpoint_connect.js) keeps its own state and redraws here
         if (Omnia.endpoint.connect) Omnia.endpoint.connect.attach(state.slot.querySelector('#endpoint-connect-slot'), state.data);
+        if (Omnia.endpoint.groups) Omnia.endpoint.groups.attach(state.slot.querySelector('#endpoint-groups-slot'), state.groupsData);
     }
 
     async function load() {
         const seq = ++state.seq;
-        const [list, key, hits] = await Promise.all([
+        const [list, key, hits, groups] = await Promise.all([
             Omnia.api.get(BASE + 'agents', { withStatus: true }).catch(() => null),
             Omnia.api.get(BASE + 'signing-key', { withStatus: true }).catch(() => null),
-            Omnia.api.get(BASE + 'scan-hits', { withStatus: true }).catch(() => null)
+            Omnia.api.get(BASE + 'scan-hits', { withStatus: true }).catch(() => null),
+            Omnia.api.get(BASE + 'groups', { withStatus: true }).catch(() => null)
         ]);
         if (seq !== state.seq) return; // a newer load answered first
         state.status = list && list.ok ? 'ok' : list && list.status === 403 ? 'forbidden' : 'error';
         state.data = list && list.ok ? list.data : null;
+        state.groupsData = groups && groups.ok ? groups.data : null;
+        if (!groupOptions().some(([value]) => value === state.groupFilter)) state.groupFilter = 'all';
         state.key = key && key.ok ? key.data : null;
         state.hits = hits && hits.ok && Array.isArray(hits.data.hits) ? hits.data.hits : [];
         render();
@@ -334,6 +355,12 @@
         redrawList();
     }
 
+    /// The group filter: "all", "none" or a group id (from the select).
+    function setGroupFilter(value) {
+        state.groupFilter = groupOptions().some(([option]) => option === String(value)) ? String(value) : 'all';
+        redrawList();
+    }
+
     function toggleConnect() {
         state.connectOpen = !connectOpen();
         render();
@@ -387,7 +414,10 @@
         state.openHosts = new Set();
         state.showRetired = false;
         state.filter = 'all';
+        state.groupFilter = 'all';
+        state.groupsData = null;
         state.connectOpen = false;
+        if (Omnia.endpoint.groups) Omnia.endpoint.groups.reset();
         stopRefresh();
         state.timer = window.setInterval(tick, REFRESH_MS);
         render();
@@ -396,7 +426,7 @@
 
     Omnia.endpoint = Omnia.endpoint || {};
     Omnia.endpoint.agents = {
-        mount, load, refresh, toggle, toggleHost, toggleRetired, toggleConnect, setFilter, openList, createCode, copyCode, revoke, remove, uninstall,
+        mount, load, refresh, toggle, toggleHost, toggleRetired, toggleConnect, setFilter, setGroupFilter, openList, createCode, copyCode, revoke, remove, uninstall,
         cancelUninstall, details, state
     };
 })(window);

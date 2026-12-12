@@ -15,6 +15,7 @@
     const ROW_NOTES = {
         device_quarantine: 'automation.note.never_auto',
         wake_on_lan: 'automation.note.never_auto',
+        endpoint_response: 'automation.note.never_auto',
         network_config_change: 'automation.note.suggest_only'
     };
 

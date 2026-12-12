@@ -22,6 +22,8 @@ pub mod protocol;
 pub mod queue;
 // release signatures of agent binaries, the offline Omnia release key (threat T-014)
 pub mod release;
+// active response: blocks of one attacking address on this PC, on the Admin's decision (contract 034)
+pub mod response;
 // central configuration, token renewal, uninstall at next contact (session 20b-conn B)
 pub mod remote;
 pub mod runner;

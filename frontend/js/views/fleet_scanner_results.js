@@ -57,6 +57,8 @@ Omnia.fleet.loadLatestScanState = async function() {
 // Render unificato tabella dispositivi rilevati (Live o Storico)
 // -------------------------------------------------------------
 Omnia.fleet.renderDiscoveredDevicesTable = function(devices, container, scanMeta = null) {
+    // the scan is a snapshot: "seen" at its time, the live state is the inventory monitor's
+    const seenHint = t('scanner.results.seen_hint', { time: (scanMeta && scanMeta.timestamp) || '' });
     if (!container) return;
     devices = Array.isArray(devices) ? devices : [];
 
@@ -122,9 +124,9 @@ Omnia.fleet.renderDiscoveredDevicesTable = function(devices, container, scanMeta
 
                         return `
                             <tr>
-                                <td>
+                                <td title="${escapeHTML(seenHint)}">
                                     <span class="tech-status-dot green"></span>
-                                    <strong class="us-fs-0_74rem us-c-fg-green-600">${t('scanner.results.online')}</strong>
+                                    <strong class="us-fs-0_74rem us-c-fg-green-600">${t('scanner.results.seen')}</strong>
                                 </td>
                                 <td>
                                     <strong class="us-c-fg-slate-900 us-fs-0_88rem">${escapeHTML(d.ip)}</strong>

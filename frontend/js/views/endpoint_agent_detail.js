@@ -259,8 +259,9 @@
         else {
             const duplicates = state.duplicates.length
                 ? `<p class="endpoint-warning" role="alert">⚠ ${esc(t('endpoint.detail.duplicate', { ids: state.duplicates.join(', #') }))}</p>` : '';
-            body = `${duplicates}${renderMissingUpdates()}<h4>${esc(t('endpoint.detail.inventory'))}</h4>${renderInventory()}
+            body = `${duplicates}${Omnia.endpoint.groups ? Omnia.endpoint.groups.agentPicker(state.id) : ''}${renderMissingUpdates()}<h4>${esc(t('endpoint.detail.inventory'))}</h4>${renderInventory()}
                 <h4>${esc(t('endpoint.detail.status'))}</h4>${renderStatus()}
+                <div id="endpoint-agent-response-slot"></div>
                 <div id="server-agent-details-slot"></div>
                 <h4>${esc(t('endpoint.detail.posture'))}</h4>${renderPosture()}
                 <div class="endpoint-actions"><button type="button" class="btn" data-on-click="Omnia.endpoint.agentDetail.openInventory">${esc(t('endpoint.detail.server_inventory'))}</button></div>
@@ -309,6 +310,8 @@
             state.checks = postureData ? list(postureData.checks) : [];
         }
         render();
+        // active response (0.3.4): the firewall blocks of this agent, Admin only
+        if (state.status === 'ok' && Omnia.endpoint.response) Omnia.endpoint.response.openAgent(state.slot.querySelector('#endpoint-agent-response-slot'), agentId);
         if (state.status === 'ok' && Omnia.serverAgent) Omnia.serverAgent.details.open(state.slot.querySelector('#server-agent-details-slot'), agentId);
         // configuration, token renewal and uninstall of this agent (session 20b-conn B), Admin only
         if (state.status === 'ok' && Omnia.agentConfig) Omnia.agentConfig.openAgent(state.slot.querySelector('#endpoint-agent-config-detail-slot'), agentId);

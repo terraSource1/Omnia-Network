@@ -298,8 +298,8 @@ pub async fn assign(ctx: &AppContext, peer: SocketAddr, headers: &HeaderMap, raw
         Ok(done) => done,
         Err(refusal) => return refusal,
     };
-    // a registration Omnia proposed for this device no longer waits in the action log (4h V1-15)
-    if let Err(e) = crate::automation_log::close_open(ctx, crate::device_triage::ACTIVITY, crate::device_triage::ACTION, &mac, "already registered", &by).await {
+    // a registration Omnia proposed for this device, and its quarantine proposals, no longer wait in the action log (4h V1-15)
+    if let Err(e) = crate::device_triage::close_for_registered(ctx, &mac, &ip, &by).await {
         tracing::warn!("hardware triage: proposals of {mac} not closed: {e}");
     }
     let text = format!("Device {mac} ({ip}) sorted into {}", a.area);

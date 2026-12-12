@@ -82,6 +82,23 @@ pub fn firewall(sources: &[(&str, Option<bool>)]) -> PostureCheck {
 
 /// `lsblk -J -o NAME,TYPE,MOUNTPOINT`: is the device mounted on `/` (or one of its parents) a
 /// `crypt` device? `None` when `/` is not a block device listed there.
+/// The checks that only make sense where a person sits at the machine: a server without a
+/// graphical session (a VPS, a rack server) has no screen to lock, rarely a real-time scanner,
+/// and its disk is the provider's. They are left out there instead of showing as warnings.
+pub const DESKTOP_ONLY: [&str; 3] = ["screen_lock", "av_realtime", "disk_encryption"];
+
+pub fn without_desktop_checks(checks: Vec<PostureCheck>, graphical: bool) -> Vec<PostureCheck> {
+    if graphical {
+        return checks;
+    }
+    checks.into_iter().filter(|c| !DESKTOP_ONLY.contains(&c.id.as_str())).collect()
+}
+
+/// A graphical session can be started: an X11 or Wayland session file is installed.
+pub fn has_graphical_sessions(dirs: &[&std::path::Path]) -> bool {
+    dirs.iter().any(|d| std::fs::read_dir(d).is_ok_and(|mut entries| entries.any(|e| e.is_ok_and(|e| e.path().extension().is_some_and(|x| x == "desktop")))))
+}
+
 pub fn parse_lsblk_root_encrypted(json: &str) -> Option<bool> {
     fn walk(node: &Value, encrypted_above: bool) -> Option<bool> {
         let encrypted = encrypted_above || node.get("type").and_then(Value::as_str) == Some("crypt");
@@ -101,6 +118,24 @@ pub fn disk_encryption(root_encrypted: Option<bool>) -> PostureCheck {
         Some(true) => check("disk_encryption", State::Ok, Value::Bool(true)),
         Some(false) => check("disk_encryption", State::Warning, Value::Bool(false)),
         None => super::posture::unknown("disk_encryption"),
+    }
+}
+
+/// The simulated upgrade. The agent runs as root under systemd `ProtectSystem=strict`, where
+/// `/var/cache/apt` is read-only: apt would fail writing its package caches, so empty cache paths
+/// keep them in memory only.
+pub const APT_SIMULATE_ARGS: &[&str] = &["-s", "-q", "-o", "Debug::NoLocking=1", "-o", "Dir::Cache::pkgcache=", "-o", "Dir::Cache::srcpkgcache=", "upgrade"];
+
+/// Why the simulated upgrade gave no usable result, for `agent.log`: the exit code and the first
+/// line of stderr. None when it succeeded.
+pub fn apt_simulate_note(run: &Result<super::cmd::Output, super::cmd::Failure>) -> Option<String> {
+    match run {
+        Ok(o) if o.code == Some(0) => None,
+        Ok(o) => {
+            let first = o.stderr.lines().next().unwrap_or("").trim();
+            Some(format!("apt-get simulated upgrade failed: exit code {:?}, stderr: {}", o.code, first.chars().take(200).collect::<String>()))
+        }
+        Err(e) => Some(format!("apt-get simulated upgrade gave no output: {e:?}")),
     }
 }
 
@@ -378,17 +413,20 @@ mod gather_linux {
         checks.push(auto_updates(&units));
         checks.push(posture::failed_logins(failed_logins(now)));
         checks.push(unknown("screen_lock"));
-        checks
+        let graphical = has_graphical_sessions(&[Path::new("/usr/share/xsessions"), Path::new("/usr/share/wayland-sessions")]);
+        without_desktop_checks(checks, graphical)
     }
 
     /// The `updates_pending` check and the packages with a security update waiting (session 19f;
     /// `None` when the query could not run). apt: one simulated upgrade gives both; dnf: the
     /// security advisories need `updateinfo` on top of `check-update`.
-    pub fn updates_and_security() -> (PostureCheck, Option<SecurityList>) {
+    pub fn updates_and_security() -> ((PostureCheck, Option<SecurityList>), Option<String>) {
         if let Some(apt) = unix_tool("apt-get") {
-            let out = cmd::run(&apt, &["-s", "-q", "-o", "Debug::NoLocking=1", "upgrade"], cmd::SLOW_TIMEOUT).filter(|o| o.code == Some(0));
+            let run = cmd::run_checked(&apt, APT_SIMULATE_ARGS, cmd::SLOW_TIMEOUT);
+            let note = apt_simulate_note(&run);
+            let out = run.ok().filter(|o| o.code == Some(0));
             let security = out.as_ref().map(|o| parse_apt_security(&o.stdout));
-            return (posture::updates_pending(out.map(|o| parse_apt_simulate(&o.stdout))), security);
+            return ((posture::updates_pending(out.map(|o| parse_apt_simulate(&o.stdout))), security), note);
         }
         if let Some(dnf) = unix_tool("dnf").or_else(|| unix_tool("dnf5")) {
             let out = cmd::run(&dnf, &["-q", "check-update"], cmd::SLOW_TIMEOUT);
@@ -396,9 +434,9 @@ mod gather_linux {
             let security = cmd::run(&dnf, &["-q", "updateinfo", "list", "--security"], cmd::SLOW_TIMEOUT)
                 .filter(|o| o.code == Some(0))
                 .map(|o| parse_dnf_security(&o.stdout));
-            return (check, security);
+            return ((check, security), None);
         }
-        (posture::updates_pending(None), None)
+        ((posture::updates_pending(None), None), None)
     }
 }
 

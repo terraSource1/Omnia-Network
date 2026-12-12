@@ -133,6 +133,27 @@ fn disks_and_macs_are_filtered() {
     assert!(!keep_disk("squashfs", "/snap/core22/1380", 100));
     assert!(!keep_disk("tmpfs", "/dev/shm", 100));
     assert!(!keep_disk("ext4", "/", 0));
+}
+
+#[test]
+fn bind_mounts_of_the_root_device_are_not_disks() {
+    // vps-example: the agent's systemd sandbox folders showed as three more 95.8 GB disks
+    let items: Vec<(String, String)> = [
+        ("/dev/sda1", "/etc/omnia-agent"),
+        ("/dev/sda1", "/"),
+        ("/dev/sda1", "/var/lib/omnia-agent"),
+        ("/dev/sda1", "/var/tmp"),
+        ("/dev/sdb1", "/data"),
+        ("/dev/sda15", "/boot/efi"),
+    ]
+    .iter()
+    .map(|(d, m)| (d.to_string(), m.to_string()))
+    .collect();
+    let kept: Vec<&str> = distinct_disks(&items).into_iter().map(|i| items[i].1.as_str()).collect();
+    assert_eq!(kept, ["/", "/data", "/boot/efi"]);
+    // Windows: names are labels, often equal; every drive letter stays
+    let windows: Vec<(String, String)> = [("Local Disk", "C:\\"), ("Local Disk", "D:\\")].iter().map(|(d, m)| (d.to_string(), m.to_string())).collect();
+    assert_eq!(distinct_disks(&windows), [0, 1]);
     let ifs = [
         ("eth0", "DC:A6:32:01:02:03"),
         ("wlan0", "dc:a6:32:01:02:04"),

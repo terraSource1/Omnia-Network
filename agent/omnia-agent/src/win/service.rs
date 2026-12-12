@@ -125,6 +125,8 @@ pub fn uninstall() -> Result<String, String> {
             std::thread::sleep(Duration::from_millis(500));
         }
     }
+    // the firewall rules Omnia added never expire on Windows: they go with the agent
+    crate::response::uninstall(&config::data_dir());
     service.delete().map_err(|e| format!("service not deleted: {e}"))?;
     Ok(format!("service {SERVICE_NAME} removed (the data folder {} is left for the uninstall script)", config::data_dir().display()))
 }

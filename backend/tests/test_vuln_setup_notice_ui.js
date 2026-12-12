@@ -215,6 +215,11 @@ const READY = { env_enabled: true, enabled: true, warnings: { email_ready: true,
     await ViewOmnia.vuln.reload();
     assert(root.html.includes(escapeHTML(tp('vuln.totals', { vulnerabilities: 120000, kev: 1781 }))));
     assert(!root.html.includes(EN['vuln.not_checked']));
+    assert(!root.html.includes(EN['vuln.none_identified']));
+    // lists stored, but no program of the device recognised (Ubuntu packages, vps-example): not "0"
+    answers['/api/vuln/assets'] = { lists_downloaded: true, assets: [{ kind: 'agent', id: 20, name: 'vps-example', items: 726, not_identified: 726, findings: 0, kev: 0, critical: 0, security_updates: 0, checked_at: 0 }] };
+    await ViewOmnia.vuln.reload();
+    assert(root.html.includes(`title="${escapeHTML(EN['vuln.none_identified'])}"`), 'nothing recognised reads "not checked", not 0');
 
     // ------------------------------------------------------------------ where it is mounted
     const vulnView = read('frontend/js/views/vuln_view.js');

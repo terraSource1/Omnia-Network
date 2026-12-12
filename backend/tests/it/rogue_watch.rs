@@ -167,7 +167,7 @@ async fn randomised_macs_are_flagged_and_capped() {
     let pushed: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM rogue_devices WHERE randomised = 1 AND muted = 0").fetch_one(&app.pool).await.unwrap();
     assert_eq!((pushed, muted), (caps.randomised_per_hour as i64, 2));
     let severities: Vec<String> = sqlx::query_scalar("SELECT DISTINCT severity FROM Network_Threats WHERE threat_type = ?").bind(THREAT_TYPE).fetch_all(&app.pool).await.unwrap();
-    assert_eq!(severities, ["HIGH"], "randomised MACs are suspicious for device_triage");
+    assert_eq!(severities, ["LOW"], "a private Wi-Fi address alone is a phone or tablet, not an attack");
 }
 
 #[tokio::test]

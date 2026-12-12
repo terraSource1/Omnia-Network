@@ -65,6 +65,12 @@ impl Scanner {
 
     /// Scans every folder in `roots`.
     pub fn scan(&self, roots: &[PathBuf], limits: &Limits) -> Outcome {
+        self.scan_with(roots, limits, &mut || {})
+    }
+
+    /// [`Self::scan`], calling `tick` after every file: a long scan must not stop the heartbeat
+    /// (Omnia would report a silent server, 2026-12-12).
+    pub fn scan_with(&self, roots: &[PathBuf], limits: &Limits, tick: &mut dyn FnMut()) -> Outcome {
         let mut outcome = Outcome::default();
         #[cfg(feature = "yara")]
         let mut yara = self.rules.as_ref().map(|r| {
@@ -133,6 +139,7 @@ impl Scanner {
                 if !limits.pause_per_file.is_zero() {
                     std::thread::sleep(limits.pause_per_file);
                 }
+                tick();
             }
         }
         outcome
@@ -224,6 +231,17 @@ mod tests {
         assert_eq!(outcome.hits[0].sha256, eicar_sha);
         assert!(outcome.hits[0].path.ends_with("eicar.com"));
         assert_eq!(std::fs::read(root.join("sub/deeper/eicar.com")).unwrap(), eicar(), "reported, not removed");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_scan_ticks_after_every_scanned_file_so_the_heartbeat_keeps_going() {
+        let root = tree("tick");
+        let bundle = Bundle { format: 1, version: "t".into(), created_at: 0.0, yara: vec![], sha256: vec![] };
+        let mut ticks = 0;
+        let outcome = Scanner::new(&bundle).scan_with(std::slice::from_ref(&root), &limits(), &mut || ticks += 1);
+        assert_eq!(ticks, outcome.scanned);
+        assert!(ticks > 0);
         let _ = std::fs::remove_dir_all(&root);
     }
 

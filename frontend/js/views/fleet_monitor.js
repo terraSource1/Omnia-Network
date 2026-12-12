@@ -11,6 +11,7 @@ let currentDisconnections = [];
 
 Omnia.fleet.locVendor = Omnia.fleet.locVendor || function(vendor) {
     if (!vendor) return t('fleet.monitor.lan_device');
+    if (Omnia.storedValues && Omnia.storedValues.has(vendor)) return Omnia.storedValues.text(vendor);
     const lang = (window.currentLang || (typeof localStorage !== 'undefined' && localStorage.getItem('omnia_lang')) || 'en').toLowerCase();
     if (lang.startsWith('de')) {
         return vendor

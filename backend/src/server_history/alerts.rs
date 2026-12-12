@@ -162,8 +162,21 @@ fn firing_text(kind: Kind, server: &str, value: Option<f64>, rule: Option<Rule>,
     (text, msg.with("server", server).with("value", v).with("threshold", threshold).with("minutes", minutes))
 }
 
+/// The name a person knows the server by: the agent's hostname, the SSH host's name, the node's
+/// own id; the internal `srv:<source>:<id>` only when nothing else is known. Agent and SSH names
+/// come from the machines: cleaned here, escaped where shown.
+async fn shown_name(pool: &SqlitePool, source: ServerSource, id: &str) -> String {
+    let sql = match source {
+        ServerSource::Agent => "SELECT hostname FROM endpoint_agents WHERE CAST(id AS TEXT) = ?",
+        ServerSource::Ssh => "SELECT name FROM ssh_hosts WHERE CAST(id AS TEXT) = ?",
+        ServerSource::Node => return crate::device_triage::shown_text(id),
+    };
+    let name: Option<String> = sqlx::query_scalar(sql).bind(id).fetch_optional(pool).await.ok().flatten();
+    name.map(|n| crate::device_triage::shown_text(&n)).filter(|n| !n.is_empty()).unwrap_or_else(|| target(source, id))
+}
+
 async fn notify_firing(ctx: &AppContext, source: ServerSource, id: &str, kind: Kind, value: Option<f64>, rule: Option<Rule>, since: f64) -> Option<i64> {
-    let server = target(source, id);
+    let server = shown_name(&ctx.pool, source, id).await;
     let (details, msg) = firing_text(kind, &server, value, rule, since);
     let threat = NewThreat {
         threat_type: kind.threat_type().into(),
@@ -242,7 +255,7 @@ pub async fn evaluate(ctx: &AppContext, source: ServerSource, id: &str, samples:
         let threat = match event {
             Event::Firing => notify_firing(ctx, source, id, kind, value, Some(rule), now).await,
             Event::Resolved => {
-                notify_resolved(ctx, target(source, id), kind, value, threat).await;
+                notify_resolved(ctx, shown_name(&ctx.pool, source, id).await, kind, value, threat).await;
                 None
             }
             Event::None if !next.firing => None,
@@ -338,7 +351,7 @@ pub async fn offline_resolved(ctx: &AppContext, source: ServerSource, id: &str, 
         }
         let (next, event) = triggers::step(state, Some(false), now, 0.0);
         if event == Event::Resolved {
-            notify_resolved(ctx, target(source, id), Kind::Offline, None, threat).await;
+            notify_resolved(ctx, shown_name(&ctx.pool, source, id).await, Kind::Offline, None, threat).await;
         }
         save(&ctx.pool, source, id, Kind::Offline, (next, None), None, now).await
     };

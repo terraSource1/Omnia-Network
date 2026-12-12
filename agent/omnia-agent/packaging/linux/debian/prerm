@@ -7,6 +7,10 @@ if [ "$1" = "remove" ] && [ -d /run/systemd/system ]; then
     systemctl stop omnia-agent.service >/dev/null 2>&1 || true
     systemctl disable omnia-agent.service >/dev/null 2>&1 || true
 fi
+# active response (contract 034): Omnia's own nftables table only, when it is there
+if [ "$1" = "remove" ] && command -v nft >/dev/null 2>&1; then
+    nft delete table inet omnia_agent >/dev/null 2>&1 || true
+fi
 
 #DEBHELPER#
 

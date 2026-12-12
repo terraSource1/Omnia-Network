@@ -190,7 +190,8 @@ async fn current_serial(pool: &SqlitePool) -> Result<f64, sqlx::Error> {
 
 static SERIAL_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-async fn bump_serial(pool: &SqlitePool) -> Result<f64, sqlx::Error> {
+/// Moves the serial on: the agents fetch a new document within their refresh interval.
+pub async fn bump_serial(pool: &SqlitePool) -> Result<f64, sqlx::Error> {
     let _guard = SERIAL_LOCK.lock().await;
     let serial = next_serial(current_serial(pool).await?, now_secs());
     sqlx::query("INSERT INTO system_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
@@ -202,7 +203,9 @@ async fn bump_serial(pool: &SqlitePool) -> Result<f64, sqlx::Error> {
 }
 
 /// The signed document's bytes. `kind` keeps it apart from a rule bundle signed by the same key.
-pub fn document_bytes(serial: f64, token_sha256: &str, settings: &Value, uninstall: bool, new_token: Option<&str>, now: f64) -> Vec<u8> {
+/// `response` is the agent's active response section (`endpoint_response::document_response`): an
+/// empty list of blocks means "remove all of Omnia's blocks", and an agent without the key keeps them.
+pub fn document_bytes(serial: f64, token_sha256: &str, settings: &Value, response: &Value, uninstall: bool, new_token: Option<&str>, now: f64) -> Vec<u8> {
     let doc = json!({
         "format": 1,
         "kind": "agent_config",
@@ -210,6 +213,7 @@ pub fn document_bytes(serial: f64, token_sha256: &str, settings: &Value, uninsta
         "issued_at": now.floor(),
         "token_sha256": token_sha256,
         "settings": settings,
+        "response": response,
         "uninstall": uninstall,
         "new_token": new_token,
     });
@@ -332,9 +336,10 @@ pub async fn agent_config(State(ctx): State<AppContext>, headers: HeaderMap, age
             r.get::<Option<f64>, _>("uninstall_requested_at").is_some() && r.get::<Option<f64>, _>("uninstall_confirmed_at").is_none()
         });
         let new_token = row.as_ref().and_then(|r| r.get::<Option<String>, _>("new_token_sealed")).and_then(|s| crate::secret_box::open(&s).ok());
+        let response = crate::endpoint_response::document_response(&ctx.pool, agent.agent_id, now_secs()).await?;
         // what the agent fetched, shown on its panel
         upsert_action(&ctx.pool, agent.agent_id, "delivered_serial = ?, delivered_at = ?", Vec::new(), vec![Some(serial), Some(now_secs())]).await?;
-        Ok::<_, sqlx::Error>(document_bytes(serial, &token_hash, &settings, uninstall, new_token.as_deref(), now_secs()))
+        Ok::<_, sqlx::Error>(document_bytes(serial, &token_hash, &settings, &response, uninstall, new_token.as_deref(), now_secs()))
     }
     .await;
     let bytes = match built {
@@ -739,9 +744,10 @@ mod tests {
 
     #[test]
     fn the_document_is_bound_to_the_token_and_marked_as_configuration() {
-        let bytes = document_bytes(5.0, "ab", &defaults(), true, Some("oat_new"), 10.5);
+        let bytes = document_bytes(5.0, "ab", &defaults(), &json!({ "blocks": [{ "ip": "203.0.113.9", "until": 1797000000 }] }), true, Some("oat_new"), 10.5);
         let doc: Value = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(doc["kind"], json!("agent_config"));
+        assert_eq!(doc["response"], json!({ "blocks": [{ "ip": "203.0.113.9", "until": 1797000000 }] }));
         assert_eq!(doc["token_sha256"], json!("ab"));
         assert_eq!(doc["serial"], json!(5.0));
         assert_eq!(doc["uninstall"], json!(true));

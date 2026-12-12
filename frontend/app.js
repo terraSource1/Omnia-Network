@@ -298,6 +298,9 @@
         'js/views/endpoint_summary.js',
         'js/views/endpoint_agents.js',
         'js/views/endpoint_agent_detail.js',
+        // agent groups: the Groups panel and an agent's group choice (Admin)
+        'js/views/endpoint_groups.js',
+        'js/views/endpoint_response.js',
         'js/views/winrm_form.js',
         'js/views/winrm_prepare.js',
         'js/views/winrm_hosts.js',

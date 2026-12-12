@@ -552,12 +552,25 @@ async fn switch_port_of(pool: &SqlitePool, mac: &str) -> Option<String> {
         .map(|p| format!("{} / {}", p.switch_name, p.port_name))
 }
 
+/// A phone or tablet with a private (randomised) Wi-Fi address is LOW: iOS and Android use one
+/// by default. It stays HIGH when the device is risky for more than its MAC (an IP of another
+/// registered device, a quarantined MAC). Other devices: HIGH when suspicious, else MEDIUM.
+fn severity(risk: &str, randomised: bool, risky_beyond_mac: bool) -> &'static str {
+    match (randomised, risky_beyond_mac, risk) {
+        (true, true, _) => "HIGH",
+        (true, false, _) => "LOW",
+        (false, _, "suspicious") => "HIGH",
+        _ => "MEDIUM",
+    }
+}
+
 /// The details text (stored as before, Italian like the other detectors) and its code.
 fn details(n: &Neighbour, vendor: &str, port: Option<&str>, randomised: bool) -> (String, Msg) {
     let place = port.map(|p| format!(", porta switch {p}")).unwrap_or_default();
     let flag = if randomised { " MAC casuale (amministrato localmente)." } else { "" };
     let text = format!("Dispositivo non autorizzato in rete: IP {}, MAC {}, produttore {vendor}{place}.{flag}", n.ip, n.mac);
-    let msg = Msg::new("rogue.unauthorized_device")
+    // two literal codes: the locale test finds every code the server sends by its literal
+    let msg = (if randomised { Msg::new("rogue.private_address_device") } else { Msg::new("rogue.unauthorized_device") })
         .with("ip", n.ip.to_string())
         .with("mac", n.mac.as_str())
         .with("vendor", vendor)
@@ -579,6 +592,7 @@ async fn alert(ctx: &AppContext, watcher: &mut Watcher, n: &Neighbour, now: f64,
     let triaged = device_triage::triage(ctx, &device, None, AutomationLevel::Confirm).await;
     let risk = triaged.as_ref().map_or(if randomised { "suspicious" } else { "unknown" }, |(r, _)| r.as_str());
     let (text, msg) = details(n, &vendor, port.as_deref(), randomised);
+    let risky = randomised && device_triage::risky_beyond_mac(ctx, &n.ip.to_string(), &n.mac).await;
     let threat = ctx
         .threats
         .record_threat(NewThreat {
@@ -587,7 +601,7 @@ async fn alert(ctx: &AppContext, watcher: &mut Watcher, n: &Neighbour, now: f64,
             source_mac: Some(n.mac.clone()),
             details: text,
             details_msg: Some(msg),
-            severity: if risk == "suspicious" { "HIGH" } else { "MEDIUM" }.into(),
+            severity: severity(risk, randomised, risky).into(),
             switch_port: port.clone(),
             hostname: Some(hostname.clone()).filter(|h| !h.is_empty()),
             broadcast: muted.then_some(false),
@@ -818,6 +832,16 @@ mod tests {
         assert_eq!(msg.params["port"]["code"], "rogue.port_unknown");
         let (_, msg) = details(&nb("192.168.1.50", "02:1B:63:11:22:33"), "x", Some("sw1 / Gi0/7"), true);
         assert_eq!(msg.params["port"], "sw1 / Gi0/7");
+        assert_eq!(msg.code, "rogue.private_address_device");
         assert_eq!(msg.params["randomised"], true);
+    }
+
+    #[test]
+    fn a_phone_with_a_private_address_is_low_unless_risky_for_more() {
+        assert_eq!(severity("suspicious", true, false), "LOW");
+        assert_eq!(severity("suspicious", true, true), "HIGH");
+        assert_eq!(severity("suspicious", false, false), "HIGH");
+        assert_eq!(severity("unknown", false, false), "MEDIUM");
+        assert_eq!(severity("low", false, false), "MEDIUM");
     }
 }

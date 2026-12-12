@@ -12,6 +12,8 @@ DELETE /api/cloud/accounts/:id Admin
 DELETE /api/crawler/results Admin
 DELETE /api/departments/:name Management
 DELETE /api/endpoint/agents/:id Admin
+DELETE /api/endpoint/agents/:id/response/blocks/:block_id Admin
+DELETE /api/endpoint/groups/:id Admin
 DELETE /api/endpoint/server-tunnel/:id Admin
 DELETE /api/fleet/maintenance/evaluations/:eval_id Management
 DELETE /api/fleet/sector-rooms/:id Management
@@ -121,6 +123,7 @@ GET /api/endpoint/agents/:id/config Admin
 GET /api/endpoint/agents/:id/details Read
 GET /api/endpoint/agents/:id/inventory Read
 GET /api/endpoint/agents/:id/posture Read
+GET /api/endpoint/agents/:id/response Admin
 GET /api/endpoint/agents/:id/status Read
 GET /api/endpoint/agents/:id/update-history Admin
 GET /api/endpoint/agents/config Admin
@@ -128,6 +131,7 @@ GET /api/endpoint/agents/install-packages Admin
 GET /api/endpoint/agents/updates Admin
 GET /api/endpoint/config Read
 GET /api/endpoint/fim-paths Read
+GET /api/endpoint/groups Read
 GET /api/endpoint/install/:script Read
 GET /api/endpoint/install/package/:platform Read
 GET /api/endpoint/install/package/:platform/sha256 Read
@@ -397,6 +401,7 @@ POST /api/departments Management
 POST /api/digests/morning/run Admin
 POST /api/digests/weekly/run Admin
 POST /api/endpoint/agents/:id/renew-token Admin
+POST /api/endpoint/agents/:id/response/blocks Admin
 POST /api/endpoint/agents/:id/revoke Admin
 POST /api/endpoint/agents/:id/uninstall Admin
 POST /api/endpoint/agents/:id/update Admin
@@ -404,11 +409,13 @@ POST /api/endpoint/agents/enrolment-codes Admin
 POST /api/endpoint/config/uninstalled Admin
 POST /api/endpoint/enrol Admin
 POST /api/endpoint/fim Admin
+POST /api/endpoint/groups Admin
 POST /api/endpoint/heartbeat Admin
 POST /api/endpoint/inventory Admin
 POST /api/endpoint/logs Admin
 POST /api/endpoint/network Admin
 POST /api/endpoint/posture Admin
+POST /api/endpoint/response-state Admin
 POST /api/endpoint/scan-results Admin
 POST /api/endpoint/server-tunnel Admin
 POST /api/endpoint/software Admin
@@ -579,8 +586,10 @@ PUT /api/compliance/incident-plan Admin
 PUT /api/digests/settings Admin
 PUT /api/egress/consent Admin
 PUT /api/endpoint/agents/:id/config Admin
+PUT /api/endpoint/agents/:id/group Admin
 PUT /api/endpoint/agents/config Admin
 PUT /api/endpoint/agents/updates/settings Admin
+PUT /api/endpoint/groups/:id Admin
 PUT /api/endpoint/settings Admin
 PUT /api/fleet/sector-rooms/:id Management
 PUT /api/fleet/sectors/:sector_id Management

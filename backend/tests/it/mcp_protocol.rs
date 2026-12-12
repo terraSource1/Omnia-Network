@@ -489,3 +489,33 @@ async fn settings_routes_are_admin_only() {
     assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
     assert_eq!(sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM system_settings WHERE key = 'mcp_enabled'").fetch_one(&app.pool).await.unwrap(), 0);
 }
+
+fn tool_names(body: &Value) -> Vec<String> {
+    body["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect()
+}
+
+#[tokio::test]
+async fn endpoint_tools_need_the_token_to_list_them_and_an_administrator_for_the_agent_list() {
+    let app = TestApp::new("mcp-endpoint-scope").await;
+    switch(&app, true).await;
+    let (_, viewer) = new_token(&app, json!({"name": "viewer", "role": "Viewer", "tools": ["list_endpoint_agents", "get_endpoint_agent"]})).await;
+    let (_, lists_fim) = new_token(&app, json!({"name": "fim only", "role": "Administrator", "tools": ["list_fim_changes"]})).await;
+    let (_, lists_agents) = new_token(&app, json!({"name": "agents", "role": "Administrator", "tools": ["list_endpoint_agents"]})).await;
+
+    // the Viewer sees the reading tool it lists, and not the Administrator-only agent list
+    let listed = json_body(Mcp::new(&viewer).post(&app, request(1, "tools/list", json!({}))).await).await;
+    let names = tool_names(&listed);
+    assert!(names.contains(&"get_endpoint_agent".to_string()), "{names:?}");
+    assert!(!names.contains(&"list_endpoint_agents".to_string()), "{names:?}");
+
+    let call = |id: i64, name: &str| request(id, "tools/call", json!({"name": name, "arguments": {}}));
+    // listed on the token, but the role is too low
+    let body = json_body(Mcp::new(&viewer).post(&app, call(2, "list_endpoint_agents")).await).await;
+    assert_eq!(body["result"]["isError"], true, "{body}");
+    // an Administrator token that does not list the tool
+    let body = json_body(Mcp::new(&lists_fim).post(&app, call(3, "list_endpoint_agents")).await).await;
+    assert_eq!(body["result"]["isError"], true, "{body}");
+    // an Administrator token that lists it may call it
+    let body = json_body(Mcp::new(&lists_agents).post(&app, call(4, "list_endpoint_agents")).await).await;
+    assert_eq!(body["result"]["isError"], false, "{body}");
+}

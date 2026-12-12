@@ -3804,7 +3804,8 @@ def test_scheduler_runs_a_due_scan_exactly_once(servers, calendar, loopback_lan)
 # Only loopback (127.0.0.0/8) and TEST-NET addresses are probed. Device names are two
 # characters long, so the pinger's hostname matching (NIC roaming) can never pick a LAN host.
 
-NM = "AA:00:00:00:24:"
+# a vendor (globally administered) prefix: a private Wi-Fi address would make the device a phone
+NM = "A8:00:00:00:24:"
 NM_AP = "AP:00:00:00:24:01"
 NM_VOLATILE = {"timestamp", "rtt", "rtt_ms", "latenza_ms", "durata_sec", "tempo_online_pre_errore", "elapsed_seconds",
                "scan_id", "detected_at"}
@@ -4136,7 +4137,7 @@ def test_ping_single_matches_python(servers, monitored):
     _nm_seed([{"Nome": "S1", "Tipo_Dispositivo": "Sensore", "MAC_Address": NM + "41", "IP_Address": "127.0.0.2"},
               {"Nome": "S2", "Tipo_Dispositivo": "Sensore", "MAC_Address": NM + "42", "IP_Address": "-c 9 127.0.0.2"},
               {"Nome": "S3", "Tipo_Dispositivo": "Sensore", "MAC_Address": NM + "43", "IP_Address": "127.0.0.1"}])
-    for target in ("127.0.0.2", "127.0.0.1", "aa:00:00:00:24:41", "s1", "S3", "S2", "-f", "1.2.3.4;id", "$(id)", "127.0.0.2%20",
+    for target in ("127.0.0.2", "127.0.0.1", "a8:00:00:00:24:41", "s1", "S3", "S2", "-f", "1.2.3.4;id", "$(id)", "127.0.0.2%20",
                    "nobody", "%0a127.0.0.2"):
         direct, rust = _both(servers, "GET", f"/api/it-assets/ping-single/{target}")
         assert rust.status_code == direct.status_code == 200, target

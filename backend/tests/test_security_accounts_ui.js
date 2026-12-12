@@ -63,6 +63,8 @@ global.Omnia = {
         post: async (url, body, opts) => { calls.push(['POST', url, body, opts]); return answer('POST', url); },
         delete: async (url, body, opts) => { calls.push(['DELETE', url, body, opts]); return answer('DELETE', url); },
     },
+    // stored texts are shown as they are here (frontend/js/stored_values.js translates the German ones)
+    storedValues: { text: value => String(value) },
 };
 
 for (const file of ['threat_quarantine.js', 'file_quarantine.js', 'my_password.js']) {

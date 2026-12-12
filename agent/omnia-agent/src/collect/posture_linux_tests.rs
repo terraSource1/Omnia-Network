@@ -3,6 +3,7 @@
 //! Linux posture parsers on sample output in the format each tool prints.
 
 use super::*;
+use crate::collect::cmd;
 
 #[test]
 fn ufw_and_firewalld() {
@@ -127,4 +128,43 @@ fn clamav() {
     let c = antivirus(&clam);
     assert_eq!(c.iter().map(|c| c.state.as_str()).collect::<Vec<_>>(), vec!["ok", "ok", "warning", "ok"]);
     assert_eq!(c[0].value, "ClamAV");
+}
+
+#[test]
+fn the_apt_simulation_keeps_its_package_caches_in_memory() {
+    // root under ProtectSystem=strict cannot write /var/cache/apt: the cache paths are empty
+    assert!(APT_SIMULATE_ARGS.windows(2).any(|w| w == ["-o", "Dir::Cache::pkgcache="]));
+    assert!(APT_SIMULATE_ARGS.windows(2).any(|w| w == ["-o", "Dir::Cache::srcpkgcache="]));
+    assert!(APT_SIMULATE_ARGS.windows(2).any(|w| w == ["-o", "Debug::NoLocking=1"]));
+    assert_eq!(APT_SIMULATE_ARGS.last(), Some(&"upgrade"));
+    assert!(APT_SIMULATE_ARGS.contains(&"-s"));
+}
+
+#[test]
+fn a_failed_apt_simulation_is_noted_with_its_exit_code_and_first_stderr_line() {
+    let ok = cmd::Output { code: Some(0), stdout: "0 upgraded, 0 newly installed\n".into(), stderr: String::new() };
+    assert_eq!(apt_simulate_note(&Ok(ok)), None);
+    let failed = cmd::Output { code: Some(100), stdout: String::new(), stderr: "E: Failed to write cache\nE: second line\n".into() };
+    let note = apt_simulate_note(&Ok(failed)).expect("a note");
+    assert!(note.contains("exit code Some(100)") && note.contains("E: Failed to write cache") && !note.contains("second line"), "{note}");
+    assert!(apt_simulate_note(&Err(cmd::Failure::TimedOut(std::time::Duration::from_secs(1)))).is_some());
+}
+
+#[test]
+fn a_server_without_a_graphical_session_skips_the_desktop_checks() {
+    let checks = || vec![
+        check("firewall_enabled", State::Ok, serde_json::Value::Bool(true)),
+        check("disk_encryption", State::Warning, serde_json::Value::Bool(false)),
+        check("av_realtime", State::Warning, serde_json::Value::Bool(false)),
+        super::super::posture::unknown("screen_lock"),
+    ];
+    let ids = |c: Vec<crate::protocol::PostureCheck>| c.into_iter().map(|c| c.id).collect::<Vec<_>>();
+    assert_eq!(ids(without_desktop_checks(checks(), false)), ["firewall_enabled"]);
+    assert_eq!(ids(without_desktop_checks(checks(), true)).len(), 4, "a desktop keeps them");
+    let dir = std::env::temp_dir().join(format!("omnia-xsessions-{}", std::process::id()));
+    let _ = std::fs::create_dir_all(&dir);
+    assert!(!has_graphical_sessions(&[&dir]), "an empty folder");
+    std::fs::write(dir.join("gnome.desktop"), "[Desktop Entry]").unwrap();
+    assert!(has_graphical_sessions(&[&dir, std::path::Path::new("/nonexistent")]));
+    let _ = std::fs::remove_dir_all(&dir);
 }
