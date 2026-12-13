@@ -457,6 +457,9 @@ impl Agent {
                 for batch in protocol::batches(&events) {
                     self.enqueue(protocol::ROUTE_LOGS, serde_json::json!({ "events": batch }));
                 }
+                if self.events.unreadable > 0 {
+                    crate::log::line(&self.dir, &format!("event log: {} event(s) passed over, their XML could not be read", self.events.unreadable));
+                }
                 let _ = self.events.store(&self.dir);
             }
             Err(_) => self.last_error = LastError::EventlogFailed,

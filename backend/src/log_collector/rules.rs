@@ -138,42 +138,41 @@ pub fn user_of(message: &str) -> Option<String> {
     Some(super::clean(user, MAX_USER_CHARS)).filter(|u| !u.is_empty())
 }
 
-/// A brute-force threshold reached by one source address (`accept`).
+/// Brute-force thresholds reached by a single event (`accept`).
 struct Tripped {
     ip: IpAddr,
-    count: usize,
     host: String,
     rule_id: String,
-    /// The agent whose line tripped it (`None` for syslog, Wazuh or a line without an agent).
-    agent_id: Option<i64>,
+    threat: Option<usize>,
+    proposal: Option<(i64, usize)>,
 }
 
-/// Failed logins per source address, bounded (`TRACKED_SOURCES`, half in Lite).
-pub struct BruteForce {
-    seen: Mutex<HashMap<IpAddr, VecDeque<f64>>>,
+/// Failed logins per key, bounded (`TRACKED_SOURCES`, half in Lite).
+pub struct BruteForce<K> {
+    seen: Mutex<HashMap<K, VecDeque<f64>>>,
 }
 
-impl BruteForce {
+impl<K: std::hash::Hash + Eq + Copy> BruteForce<K> {
     fn new() -> Self {
         Self { seen: Mutex::new(HashMap::new()) }
     }
 
     /// Counts a failure; Some(count) when the threshold is reached (the count starts again).
-    pub fn note(&self, ip: IpAddr, now: f64, threshold: usize, window_secs: f64, lite: bool) -> Option<usize> {
+    pub fn note(&self, key: K, now: f64, threshold: usize, window_secs: f64, lite: bool) -> Option<usize> {
         let cap = if lite { TRACKED_SOURCES / 2 } else { TRACKED_SOURCES };
         let mut seen = self.seen.lock().unwrap_or_else(|e| e.into_inner());
-        if !seen.contains_key(&ip) && seen.len() >= cap {
+        if !seen.contains_key(&key) && seen.len() >= cap {
             seen.retain(|_, times| times.back().is_some_and(|t| now - t < window_secs));
             // still full: only the source seen longest ago goes, so a flood of new addresses
             // cannot wipe the counters of a real attack
             if seen.len() >= cap {
-                let oldest = seen.iter().min_by(|a, b| a.1.back().unwrap_or(&0.0).total_cmp(b.1.back().unwrap_or(&0.0))).map(|(ip, _)| *ip);
+                let oldest = seen.iter().min_by(|a, b| a.1.back().unwrap_or(&0.0).total_cmp(b.1.back().unwrap_or(&0.0))).map(|(key, _)| *key);
                 if let Some(oldest) = oldest {
                     seen.remove(&oldest);
                 }
             }
         }
-        let times = seen.entry(ip).or_default();
+        let times = seen.entry(key).or_default();
         while times.front().is_some_and(|t| now - t >= window_secs) {
             times.pop_front();
         }
@@ -182,14 +181,15 @@ impl BruteForce {
             times.pop_front();
         }
         if times.len() >= threshold {
-            seen.remove(&ip);
+            seen.remove(&key);
             return Some(threshold);
         }
         None
     }
 }
 
-pub static BRUTE_FORCE: LazyLock<BruteForce> = LazyLock::new(BruteForce::new);
+pub static BRUTE_FORCE: LazyLock<BruteForce<IpAddr>> = LazyLock::new(BruteForce::new);
+pub static BRUTE_FORCE_BY_AGENT: LazyLock<BruteForce<(i64, IpAddr)>> = LazyLock::new(BruteForce::new);
 
 /// A source worth counting: not loopback, unspecified or multicast (a local line names no attacker).
 fn countable(ip: IpAddr) -> bool {
@@ -219,24 +219,35 @@ pub async fn accept(ctx: &AppContext, events: Vec<NewEvent>) -> Result<usize, sq
     }
     let settings = store::LogSettings::load(&ctx.pool).await;
     let window_secs = settings.brute_window_minutes as f64 * 60.0;
+    let threshold = settings.brute_threshold as usize;
     let mut tripped: Vec<Tripped> = Vec::new();
     for event in events.iter().filter(|e| e.failure) {
         let Some(ip) = event.src_ip.filter(|ip| countable(*ip)) else { continue };
-        if let Some(count) = BRUTE_FORCE.note(ip, event.received_at, settings.brute_threshold as usize, window_secs, ctx.settings.lite) {
-            let agent_id = if event.origin == Origin::Agent { event.agent_id } else { None };
-            tripped.push(Tripped { ip, count, host: event.host.clone(), rule_id: event.rule_id.clone().unwrap_or_default(), agent_id });
+        let threat = BRUTE_FORCE.note(ip, event.received_at, threshold, window_secs, ctx.settings.lite);
+        let proposal = if event.origin == Origin::Agent {
+            event.agent_id.and_then(|agent_id| {
+                BRUTE_FORCE_BY_AGENT.note((agent_id, ip), event.received_at, threshold, window_secs, ctx.settings.lite)
+                    .map(|count| (agent_id, count))
+            })
+        } else {
+            None
+        };
+        if threat.is_some() || proposal.is_some() {
+            tripped.push(Tripped { ip, host: event.host.clone(), rule_id: event.rule_id.clone().unwrap_or_default(), threat, proposal });
         }
     }
     let stored = store::insert_events(&ctx.pool, &events, ctx.settings.lite).await?;
     for hit in tripped {
-        record_brute_force(ctx, hit.ip, hit.count, settings.brute_window_minutes, &hit.host, &hit.rule_id).await;
-        if let Some(agent_id) = hit.agent_id {
+        if let Some(count) = hit.threat {
+            record_brute_force(ctx, hit.ip, count, settings.brute_window_minutes, &hit.host, &hit.rule_id).await;
+        }
+        if let Some((agent_id, count)) = hit.proposal {
             // a block is only proposed; every guard is checked there (endpoint_response.rs)
             let proposal = endpoint_response::Hit {
                 agent_id,
                 ip: hit.ip,
                 hostname: &hit.host,
-                count: hit.count,
+                count,
                 minutes: settings.brute_window_minutes,
                 rule_id: &hit.rule_id,
             };
@@ -315,6 +326,17 @@ mod tests {
         }
         assert!(bf.seen.lock().unwrap().len() <= TRACKED_SOURCES);
         assert!(!countable("127.0.0.1".parse().unwrap()) && countable("10.0.0.1".parse().unwrap()));
+    }
+
+    #[test]
+    fn proposals_count_per_agent_and_source() {
+        let bf: BruteForce<(i64, IpAddr)> = BruteForce::new();
+        let ip: IpAddr = "198.51.100.4".parse().unwrap();
+        for i in 0..4 {
+            assert_eq!(bf.note((1, ip), 1000.0 + f64::from(i), 5, 300.0, false), None);
+        }
+        assert_eq!(bf.note((2, ip), 1003.0, 5, 300.0, false), None);
+        assert_eq!(bf.note((1, ip), 1004.0, 5, 300.0, false), Some(5));
     }
 
     #[test]

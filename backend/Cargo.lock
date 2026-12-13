@@ -3053,7 +3053,7 @@ dependencies = [
 
 [[package]]
 name = "omnia_backend_rust"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "aes",
  "argon2",

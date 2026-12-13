@@ -225,10 +225,13 @@ pub fn local() -> Option<Local> {
     let ports = tool_output("sshd", &["-T"]).map(|text| sshd_ports(&text)).unwrap_or_default();
     let sessions = tool_output("ss", &["-tnH", "state", "established", &ss_port_filter(&ports)])?;
     let resolv = std::fs::read_to_string("/etc/resolv.conf").unwrap_or_default();
+    // systemd-resolved: /etc/resolv.conf then holds only the stub 127.0.0.53; the real upstream
+    // servers are in this file (missing file is fine)
+    let upstream = std::fs::read_to_string("/run/systemd/resolve/resolv.conf").unwrap_or_default();
     Some(Local {
         own: parse_ip_addr(&addresses),
         gateways: parse_gateways(&format!("{gateways4}\n{gateways6}")),
-        dns: parse_resolv(&resolv),
+        dns: parse_resolv(&resolv).into_iter().chain(parse_resolv(&upstream)).collect(),
         admins: parse_peers(&sessions),
     })
 }
@@ -324,6 +327,13 @@ mod tests {
         let tagged = parse_tagged("own 203.0.113.5\ngateway 198.51.100.1\ndns 8.8.8.8\nadmin 198.51.100.20\nown fe80::1%12\nunknown 1.2.3.4\nadmin nonsense\n");
         assert_eq!(tagged.own, vec![ip("203.0.113.5"), ip("fe80::1")]);
         assert_eq!((tagged.gateways, tagged.dns, tagged.admins), (vec![ip("198.51.100.1")], vec![ip("8.8.8.8")], vec![ip("198.51.100.20")]));
+    }
+
+    #[test]
+    fn resolved_upstream_servers_are_read_from_the_resolved_file() {
+        let resolved = "# This is /run/systemd/resolve/resolv.conf managed by man:systemd-resolved(8).\nnameserver 192.0.2.53\nnameserver 2001:db8::53\nsearch lan\n";
+        assert_eq!(parse_resolv(resolved), vec![ip("192.0.2.53"), ip("2001:db8::53")]);
+        assert_eq!(parse_resolv("nameserver 127.0.0.53\noptions edns0 trust-ad\n"), vec![ip("127.0.0.53")], "the stub is parsed; the guard protects it as loopback");
     }
 
     #[test]

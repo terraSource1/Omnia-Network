@@ -68,8 +68,10 @@ impl Default for Config {
             public_key: String::new(),
             scan_paths: Vec::new(),
             fim_paths: Vec::new(),
-            // the ids the server's detection rules know (failed logon, account created,
-            // added to admin group, log cleared, service installed)
+            // the ids the server's detection rules know (failed logon, account created, added to
+            // admin group, log cleared, service installed). 4624 (successful logon) is not in the
+            // default list: a file server logs thousands, all read before the remote ones are kept
+            // (eventxml::is_forwarded); an Admin may add it where logons are few
             event_ids: vec![4625, 4720, 4732, 1102, 7045],
             scan_interval_minutes: 360,
             fim_interval_minutes: 15,

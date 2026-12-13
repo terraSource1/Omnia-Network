@@ -55,10 +55,14 @@ pub struct Cscli {
     program: PathBuf,
 }
 
-/// The backend when `cscli` is installed and its decision list reads: what `auto` uses first.
-pub fn usable() -> Option<Cscli> {
-    let program = program()?;
-    list(&program).map(|_| Cscli { program })
+/// `Ok(None)` when `cscli` is not installed (absent). `Err` when it is installed but its decision
+/// list does not read: CrowdSec may still hold Omnia's decisions, so that is not "absent".
+pub fn usable() -> Result<Option<Cscli>, Fail> {
+    let Some(program) = program() else {
+        return Ok(None);
+    };
+    list(&program).ok_or(Fail::Apply)?;
+    Ok(Some(Cscli { program }))
 }
 
 /// Only decisions made with cscli (`decisions add` sets the origin `cscli`), all of them: the

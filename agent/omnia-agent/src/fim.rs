@@ -82,7 +82,7 @@ fn hash(path: &Path, size: u64) -> Option<String> {
 
 fn entry(path: &Path, metadata_only: &[String]) -> Option<FimEntry> {
     let meta = std::fs::symlink_metadata(path).ok()?;
-    if !meta.is_file() {
+    if !meta.is_file() || hidden_by_sandbox(&meta) {
         return None;
     }
     let mtime = meta.modified().ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_secs_f64()).unwrap_or(0.0);
@@ -94,6 +94,29 @@ fn entry(path: &Path, metadata_only: &[String]) -> Option<FimEntry> {
 /// The current state of the watched paths.
 pub fn snapshot(paths: &[PathBuf]) -> Snapshot {
     snapshot_with(paths, &[])
+}
+
+/// The empty, mode-000 file systemd puts over a path listed in `InaccessiblePaths=` (it lives on
+/// /run, so its mtime is the boot time): not the real file, so it is not watched. Without this,
+/// every reboot reported `/etc/shadow` as changed on a sandboxed agent.
+#[cfg(unix)]
+fn hidden_by_sandbox(meta: &std::fs::Metadata) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let reference = std::fs::metadata("/run/systemd/inaccessible/reg").ok().map(|r| (r.dev(), r.ino()));
+    is_placeholder(meta, reference)
+}
+
+/// The very placeholder node (same device and inode), empty and mode 000; when the node cannot be
+/// read nothing is skipped, so an empty mode-000 file is never hidden on a guess.
+#[cfg(unix)]
+fn is_placeholder(meta: &std::fs::Metadata, reference: Option<(u64, u64)>) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    meta.len() == 0 && meta.mode() & 0o7777 == 0 && reference == Some((meta.dev(), meta.ino()))
+}
+
+#[cfg(not(unix))]
+fn hidden_by_sandbox(_meta: &std::fs::Metadata) -> bool {
+    false
 }
 
 /// Like [`snapshot`], but the files in `metadata_only` are never read (size and mtime only).
@@ -224,6 +247,30 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
         assert_eq!(back.entries, snap);
         assert!(diff(&back.entries, &snap).is_empty());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn only_systemds_own_placeholder_node_is_skipped() {
+        use std::os::unix::fs::{MetadataExt, PermissionsExt};
+        let root = std::env::temp_dir().join(format!("omnia-agent-fim-hidden-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let make = |name: &str| {
+            let path = root.join(name);
+            std::fs::write(&path, b"").unwrap();
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o000)).unwrap();
+            std::fs::symlink_metadata(&path).unwrap()
+        };
+        let placeholder = make("shadow");
+        let lookalike = make("gshadow");
+        let node = Some((placeholder.dev(), placeholder.ino()));
+        assert!(is_placeholder(&placeholder, node), "the placeholder node itself");
+        assert!(!is_placeholder(&lookalike, node), "another empty mode-000 file stays watched");
+        assert!(!is_placeholder(&placeholder, None), "no reference: nothing is skipped");
+        for name in ["shadow", "gshadow"] {
+            std::fs::set_permissions(root.join(name), std::fs::Permissions::from_mode(0o600)).unwrap();
+        }
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

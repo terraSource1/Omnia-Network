@@ -182,6 +182,9 @@ async fn cycle(ctx: &AppContext, flaps: &mut FlapHistory, force_check: bool, res
                 arp.iter().filter(|(ip, _)| !online_elsewhere.contains(*ip)).map(|(ip, mac)| (ip.to_string(), mac.to_string())).collect();
             ctx.monitor.prefetch_hostnames(candidates.iter().map(|(ip, _)| ip.clone()).collect()).await;
             for (arp_ip, table_mac) in candidates {
+                if is_own_nic_and_address(&asset, &arp_ip, &table_mac) {
+                    continue;
+                }
                 let hostname = ctx.monitor.resolve_hostname(&arp_ip).await;
                 if !hostname_matches_asset(hostname.as_deref(), asset.name.as_deref().unwrap_or("")) {
                     continue;
@@ -227,6 +230,10 @@ async fn cycle(ctx: &AppContext, flaps: &mut FlapHistory, force_check: bool, res
     Ok(())
 }
 
+fn is_own_nic_and_address(asset: &Asset, arp_ip: &str, table_mac: &str) -> bool {
+    asset.ip() == arp_ip && table_mac.eq_ignore_ascii_case(&asset.mac)
+}
+
 async fn update_by_id(ctx: &AppContext, ip: &str, mac: &str, id: &Value) -> Result<(), sqlx::Error> {
     let query = sqlx::query("UPDATE Asset_Hardware SET IP_Address = ?, MAC_Address = ?, Conflitto_IP_Rilevato = 0 WHERE ID = ?").bind(ip).bind(mac);
     crate::db_json::bind_values(query, std::slice::from_ref(id)).execute(&ctx.pool).await?;
@@ -242,5 +249,17 @@ mod tests {
         let results = CycleResults { scanned: 3, online: 2, offline: 1, alerts: vec![json!({"a": 1})] };
         assert_eq!(results.to_json(), json!({ "scanned": 3, "online": 2, "offline": 1, "alerts_triggered": [{"a": 1}] }));
         assert_eq!(CycleResults::default().to_json(), json!({ "scanned": 0, "online": 0, "offline": 0, "alerts_triggered": [] }));
+    }
+
+    #[test]
+    fn nic_roaming_skips_the_assets_own_address_and_mac() {
+        let asset = Asset::from_row(
+            json!({"ID": 1, "Nome": "iPhone2", "MAC_Address": "A8:00:00:00:00:10", "IP_Address": "192.0.2.10"})
+                .as_object()
+                .unwrap(),
+        );
+        assert!(is_own_nic_and_address(&asset, "192.0.2.10", "a8:00:00:00:00:10"));
+        assert!(!is_own_nic_and_address(&asset, "192.0.2.10", "A8:00:00:00:00:11"));
+        assert!(!is_own_nic_and_address(&asset, "192.0.2.11", "A8:00:00:00:00:10"));
     }
 }

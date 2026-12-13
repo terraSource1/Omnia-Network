@@ -51,37 +51,69 @@ fn set_of(ip: IpAddr) -> &'static str {
 
 /// The addresses in Omnia's two sets of `nft -j list table inet omnia_agent`. Other tables and
 /// other sets are ignored. Elements come as `"elem": [{"elem": {"val": ...}}]` (checked with nft 1.0.9).
-pub fn parse_elements(text: &str) -> Vec<IpAddr> {
-    let Ok(value) = serde_json::from_str::<Value>(text) else { return Vec::new() };
-    value
-        .get("nftables")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(|item| item.get("set"))
-        .filter(|set| set.get("table").and_then(Value::as_str) == Some(TABLE))
-        .filter(|set| matches!(set.get("name").and_then(Value::as_str), Some("block4" | "block6")))
-        .flat_map(|set| set.get("elem").and_then(Value::as_array).into_iter().flatten())
-        .filter_map(element_ip)
-        .collect()
+/// None when the listing is not that JSON or an element of Omnia's sets is not an address: an
+/// unreadable listing is never "nothing blocked", which would forget blocks still in the kernel.
+pub fn parse_elements(text: &str) -> Option<Vec<IpAddr>> {
+    let value: Value = serde_json::from_str(text).ok()?;
+    let mut out = Vec::new();
+    let mut own_table = false;
+    for item in value.get("nftables")?.as_array()? {
+        if item.get("table").and_then(|t| t.get("name")).and_then(Value::as_str) == Some(TABLE) {
+            own_table = true;
+        }
+        let Some(set) = item.get("set") else { continue };
+        if set.get("table").and_then(Value::as_str) != Some(TABLE) || !matches!(set.get("name").and_then(Value::as_str), Some("block4" | "block6")) {
+            continue;
+        }
+        let Some(elements) = set.get("elem") else { continue };
+        for element in elements.as_array()? {
+            if let Some(ip) = element_ip(element)? {
+                out.push(ip);
+            }
+        }
+    }
+    // a listing without Omnia's table declaration is incomplete, not an empty table
+    own_table.then_some(out)
 }
 
-fn element_ip(item: &Value) -> Option<IpAddr> {
+/// One set element: Some(address), Some(None) for a prefix or range (never added by Omnia, not one
+/// of its blocks), None when it is not understood.
+fn element_ip(item: &Value) -> Option<Option<IpAddr>> {
     match item {
-        Value::String(text) => text.parse().ok(),
-        Value::Object(map) => map.get("val").or_else(|| map.get("elem")).and_then(element_ip),
+        Value::String(text) => text.parse().ok().map(Some),
+        Value::Object(map) if map.contains_key("prefix") || map.contains_key("range") => Some(None),
+        Value::Object(map) => element_ip(map.get("val").or_else(|| map.get("elem"))?),
         _ => None,
     }
 }
 
-/// Whether the table exists (a missing table is an error for `nft list`).
-pub fn table_exists(program: &Path) -> bool {
-    run(program, &["-j", "list", "table", "inet", TABLE]).is_some()
+/// Names of the `table` entries of `nft -j list tables inet`; None when the text is not that JSON.
+fn table_names(text: &str) -> Option<Vec<String>> {
+    let value: Value = serde_json::from_str(text).ok()?;
+    let items = value.get("nftables")?.as_array()?;
+    let mut names = Vec::new();
+    for item in items {
+        // only metainfo and named tables are expected; anything else means the answer cannot be
+        // trusted, never "no table"
+        if item.get("metainfo").is_some() {
+            continue;
+        }
+        names.push(item.get("table")?.get("name")?.as_str()?.to_owned());
+    }
+    Some(names)
+}
+
+/// Whether Omnia's table is in the kernel. A listing that fails is an error, never "absent": the
+/// table may still hold blocks.
+pub fn table_exists(program: &Path) -> Result<bool, Fail> {
+    let text = run(program, &["-j", "list", "tables", "inet"]).ok_or(Fail::Apply)?;
+    let names = table_names(&text).ok_or(Fail::Apply)?;
+    Ok(names.iter().any(|name| name == TABLE))
 }
 
 /// Removes Omnia's table (the only thing this backend ever deletes); nothing when it is absent.
 pub fn delete_table(program: &Path) -> Result<(), Fail> {
-    if !table_exists(program) {
+    if !table_exists(program)? {
         return Ok(());
     }
     run(program, &["delete", "table", "inet", TABLE]).map(|_| ()).ok_or(Fail::Apply)
@@ -113,7 +145,11 @@ impl Firewall for Nft {
 
     fn list_own(&mut self) -> Result<Vec<IpAddr>, Fail> {
         // no table yet: nothing is blocked (prepare creates it before the first add)
-        Ok(run(&self.program, &["-j", "list", "table", "inet", TABLE]).map(|text| parse_elements(&text)).unwrap_or_default())
+        if !table_exists(&self.program)? {
+            return Ok(Vec::new());
+        }
+        let text = run(&self.program, &["-j", "list", "table", "inet", TABLE]).ok_or(Fail::Apply)?;
+        parse_elements(&text).ok_or(Fail::Apply)
     }
 
     fn add(&mut self, ip: IpAddr, seconds: u64) -> Result<(), Fail> {
@@ -144,9 +180,22 @@ mod tests {
 
     #[test]
     fn only_omnia_sets_are_read_back() {
-        assert_eq!(parse_elements(LISTING), vec!["203.0.113.9".parse::<IpAddr>().unwrap(), "203.0.113.10".parse().unwrap(), "2001:db8::5".parse().unwrap()]);
-        assert_eq!(parse_elements("not json"), Vec::<IpAddr>::new());
-        assert_eq!(parse_elements(r#"{"nftables": [{"metainfo": {}}]}"#), Vec::<IpAddr>::new(), "a table without sets");
+        assert_eq!(parse_elements(LISTING), Some(vec!["203.0.113.9".parse::<IpAddr>().unwrap(), "203.0.113.10".parse().unwrap(), "2001:db8::5".parse().unwrap()]));
+        assert_eq!(parse_elements("not json"), None, "an unreadable listing is an error");
+        assert_eq!(parse_elements(r#"{"nftables": [{"metainfo": {}}, {"table": {"family": "inet", "name": "omnia_agent"}}]}"#), Some(Vec::new()), "a table without sets");
+        assert_eq!(parse_elements(r#"{"nftables": [{"metainfo": {}}]}"#), None, "no table declaration: incomplete listing");
+        assert_eq!(parse_elements(r#"{"nftables": [{"table": {"name": "omnia_agent"}}, {"set": {"table": "omnia_agent", "name": "block4", "elem": [{"weird": 1}]}}]}"#), None, "an element that is not an address is an error");
+        assert_eq!(parse_elements(r#"{"nftables": {}}"#), None, "a changed layout is an error");
+    }
+
+    #[test]
+    fn table_names_reads_every_listed_table() {
+        let text = r#"{"nftables": [{"metainfo": {}}, {"table": {"family": "inet", "name": "omnia_agent"}}, {"table": {"family": "inet", "name": "ufw"}}]}"#;
+        assert_eq!(table_names(text), Some(vec!["omnia_agent".to_string(), "ufw".to_string()]));
+        assert_eq!(table_names(r#"{"nftables": [{"metainfo": {}}]}"#), Some(Vec::new()), "no table at all");
+        assert_eq!(table_names("not json"), None, "an unreadable listing is an error, not an empty one");
+        assert_eq!(table_names(r#"{"nftables": [{"table": {}}]}"#), None, "a table entry without a name is an error");
+        assert_eq!(table_names(r#"{"nftables": [null]}"#), None, "an unexpected entry is an error");
     }
 
     #[test]

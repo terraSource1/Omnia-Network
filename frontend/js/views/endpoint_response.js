@@ -72,10 +72,10 @@
         const off = `<p class="endpoint-muted">${esc(t('endpoint.response.off'))}</p>
             <p class="endpoint-muted"><small>${esc(t('endpoint.response.off_hint'))}</small></p>`;
         if (!report) return `<p class="endpoint-muted">${esc(t('endpoint.response.no_report'))}</p>`;
-        if (report.enabled !== true) return off;
+        const failure = ERROR_KEYS[report.error] ? `<p class="endpoint-bad" role="alert">${esc(t(ERROR_KEYS[report.error]))}</p>` : '';
+        if (report.enabled !== true) return off + failure;
         const method = METHOD_KEYS[report.method] ? t(METHOD_KEYS[report.method]) : t(METHOD_KEYS.none);
         const found = listOf(report.detected).map(name => esc(name)).join(', ') || '—';
-        const failure = ERROR_KEYS[report.error] ? `<p class="endpoint-bad" role="alert">${esc(t(ERROR_KEYS[report.error]))}</p>` : '';
         return `<p>${esc(t('endpoint.response.on', { method }))}</p>
             <dl class="endpoint-facts">
                 <div><dt>${esc(t('endpoint.response.found'))}</dt><dd>${found}</dd></div>

@@ -293,6 +293,11 @@ is blocked until an Admin confirms it in Omnia. The agent blocks only when its o
 - Protected, never blocked: loopback, LAN and other non-public addresses, the agent's own
   addresses, its gateway and DNS servers, the Omnia server, the peers of current SSH (22) and RDP
   (3389) sessions, and `never_block`. Blocks last at most 30 days; the agent removes them when they expire.
+- A firewall or CrowdSec listing that fails is an error (`apply_failed`), not "nothing there": the agent keeps
+  its record and retries on the next run. The method changes only after the old method's blocks are removed.
+- Windows: the server's "logged in here in the last 24 h" guard needs event 4624, which is not in the default
+  `event_ids` (a file server logs thousands). Add `4624` to `event_ids` where logons are few: only remote
+  logons are then forwarded: NetworkCleartext (type 8, e.g. an OpenSSH password logon) and RemoteInteractive (type 10, RDP), from a real address.
 - Uninstalling the agent removes Omnia's table, CrowdSec decisions and Windows rules.
   Package removal deletes the nftables table. A Windows rule outlives the agent only while the agent is stopped.
 

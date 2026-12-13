@@ -353,6 +353,7 @@ impl Responder {
             Ok(fw) => fw,
             Err(fail) => {
                 report.error = fail.code();
+                keep_previous(&mut report, previous.as_ref());
                 return report;
             }
         };
@@ -362,6 +363,7 @@ impl Responder {
             // the method changed: what the other method added is removed first
             if let Err(fail) = host.remove_everything() {
                 report.error = fail.code();
+                keep_previous(&mut report, previous.as_ref());
                 return report;
             }
             before.clear();
@@ -415,6 +417,19 @@ pub fn uninstall(dir: &Path) {
 
 fn keep_unexpired(blocks: &[Block], now: i64) -> Vec<Block> {
     blocks.iter().filter(|b| b.until > now).copied().collect()
+}
+
+/// A run that stopped before the firewall was read reports what is still in force: the method and
+/// the blocks of the last state file, not the method it could not switch to.
+fn keep_previous(report: &mut Report, previous: Option<&StateFile>) {
+    let Some(previous) = previous else { return };
+    report.method = match previous.method.as_str() {
+        "crowdsec" => "crowdsec",
+        "nftables" => "nftables",
+        "windows_firewall" => "windows_firewall",
+        _ => "none",
+    };
+    report.applied = previous.applied.clone();
 }
 
 fn read_state(dir: &Path) -> Option<StateFile> {
@@ -509,21 +524,24 @@ mod platform {
             return Err(Fail::NoPermission);
         }
         if settings.method != "nftables" {
-            if let Some(cscli) = crowdsec::usable() {
-                return Ok(Box::new(cscli));
-            }
-            if settings.method == "crowdsec" {
-                return Err(Fail::Apply);
+            match crowdsec::usable() {
+                Ok(Some(cscli)) => return Ok(Box::new(cscli)),
+                Ok(None) if settings.method == "crowdsec" => return Err(Fail::Apply),
+                Err(fail) if settings.method == "crowdsec" => return Err(fail),
+                // "auto" falls back to nftables; run() refuses that switch while CrowdSec may hold decisions
+                Ok(None) | Err(_) => {}
             }
         }
         let program = nft::program().ok_or(Fail::NftMissing)?;
         Ok(Box::new(nft::Nft::new(program, dir.to_path_buf())))
     }
 
+    /// Removes Omnia's entries from both backends, preserving the first failure. A CrowdSec that is
+    /// installed but cannot be read is a failure: its decisions may still be there.
     pub fn remove_everything() -> Result<(), Fail> {
         let nft_program = nft::program();
         let cscli = crowdsec::usable();
-        if nft_program.is_none() && cscli.is_none() {
+        if nft_program.is_none() && matches!(cscli, Ok(None)) {
             return Ok(());
         }
         if !is_root() {
@@ -533,10 +551,7 @@ mod platform {
         if let Some(program) = nft_program {
             result = result.and(nft::delete_table(&program));
         }
-        if let Some(cscli) = cscli {
-            result = result.and(cscli.remove_all());
-        }
-        result
+        result.and(cscli.and_then(|found| found.map_or(Ok(()), |cscli| cscli.remove_all())))
     }
 }
 
@@ -644,6 +659,7 @@ mod tests {
     struct FakeHost {
         world: Shared,
         context_fails: bool,
+        clear_fails: bool,
     }
 
     impl Host for FakeHost {
@@ -663,6 +679,9 @@ mod tests {
         }
 
         fn remove_everything(&self) -> Result<(), Fail> {
+            if self.clear_fails {
+                return Err(Fail::Apply);
+            }
             let mut world = self.world.borrow_mut();
             world.cleared += 1;
             world.own.clear();
@@ -671,7 +690,7 @@ mod tests {
     }
 
     fn host(world: &Shared) -> FakeHost {
-        FakeHost { world: world.clone(), context_fails: false }
+        FakeHost { world: world.clone(), context_fails: false, clear_fails: false }
     }
 
     fn config(enabled: bool) -> Config {
@@ -813,7 +832,7 @@ mod tests {
         let shared = world(&["203.0.113.9"]);
         let mut responder = Responder::new(&dir);
         responder.set_wanted(&doc(json!([{"ip": "203.0.113.8", "until": NOW + 3600}])));
-        let failing_guard = FakeHost { world: shared.clone(), context_fails: true };
+        let failing_guard = FakeHost { world: shared.clone(), context_fails: true, clear_fails: false };
         let report = responder.run(&failing_guard, &config(true), NOW);
         assert_eq!(report.error, "apply_failed");
         assert_eq!(report.applied, vec![Block { ip: ip("203.0.113.9"), until: NOW + 600 }]);
@@ -831,6 +850,27 @@ mod tests {
         let report = responder.run(&host(&shared), &config(true), NOW);
         assert_eq!((shared.borrow().cleared, report.error), (1, ""));
         assert_eq!(report.applied, vec![Block { ip: ip("203.0.113.8"), until: NOW + 3600 }]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_method_change_is_refused_while_the_old_method_cannot_be_cleared() {
+        let dir = temp("method-clear-fails");
+        let old_block = Block { ip: ip("203.0.113.9"), until: NOW + 600 };
+        write_state(&dir, "crowdsec", &[old_block]);
+        let shared = world(&["203.0.113.9"]);
+        let failing_clear = FakeHost { clear_fails: true, ..host(&shared) };
+        let mut responder = Responder::new(&dir);
+        responder.set_wanted(&doc(json!([{"ip": "203.0.113.8", "until": NOW + 3600}])));
+
+        let report = responder.run(&failing_clear, &config(true), NOW);
+
+        assert_eq!(report.error, "apply_failed");
+        assert_eq!((report.method, report.applied.clone()), ("crowdsec", vec![old_block]), "the report names what is still in force");
+        let state = read_state(&dir).unwrap();
+        assert_eq!(state.method, "crowdsec");
+        assert_eq!(state.applied, vec![old_block]);
+        assert!(shared.borrow().calls.is_empty());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
